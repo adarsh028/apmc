@@ -1,0 +1,12 @@
+{% extends "auth/_layout.html" %}
+{% block title %}{{ _('Forgot password') }}{% endblock %}
+{% block auth %}
+<div class="card"><div class="card-b" style="padding:1.6rem">
+  <h2>{{ _('Reset password') }}</h2>
+  <p class="muted">{{ _('Enter your username, email or mobile. A reset link valid for 60 minutes will be sent.') }}</p>
+  <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><input type="text" name="identifier" required autofocus></div>
+    <button class="btn primary block" type="submit">{{ _('Send reset link') }}</button></form>
+  <p class="mt" style="text-align:center"><a href="{{ url_for('auth.login') }}">← {{ _('Back to sign in') }}</a></p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block public %}
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div style="font-size:2.4rem">🔏</div>
+    <h1>{{ _('Seal at Source. Sell Remotely. Regulate Digitally.') }}</h1>
+    <p style="opacity:.85;max-width:520px">{{ _('Online APMC-based Farmer Produce Seal & Transaction System — produce is inspected and digitally sealed at the farm, bought by verified buyers anywhere, and supervised end-to-end by your APMC.') }}</p>
+    <ul>
+      <li>{{ _('QR / RFID digital seal with cryptographic signature') }}</li>
+      <li>{{ _('Live online auctions with APMC approval') }}</li>
+      <li>{{ _('Escrow payments — farmer paid after verified delivery') }}</li>
+      <li>{{ _('GPS-tracked dispatch and tamper-evident ledger') }}</li>
+    </ul>
+    <div class="row mt">
+      {% for code, label in languages.items() %}<a class="btn sm" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)" href="?lang={{ code }}">{{ label }}</a>{% endfor %}
+    </div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% include "macros/_flashes.html" %}
+      {% block auth %}{% endblock %}
+      <p class="muted mt" style="text-align:center;font-size:.78rem"><a href="{{ url_for('public.verify_lookup') }}">{{ _('Verify a produce seal') }}</a> · {{ _('Helpline') }} 1800-000-0000</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

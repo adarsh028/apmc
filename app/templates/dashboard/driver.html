@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('My trips') }}{% endblock %}
+{% block content %}
+{% if d.profile_missing %}
+  <div class="alert warning">{{ _('Your login is not linked to a driver record. Ask your transporter to link your account.') }}</div>
+{% else %}
+{{ ui.page_head(_('My trips'), d.driver.name ~ ' · DL ' ~ d.driver.dl_number ~ ' (' ~ _('valid to') ~ ' ' ~ (d.driver.dl_valid_to|d) ~ ')') }}
+{% for s in d.trips %}
+<div class="card mb"><div class="card-h"><h3>{{ s.shipment_no }}</h3>{{ ui.badge(s.status) }}</div><div class="card-b">
+  {{ ui.kv([(_('Seal'), s.seal.seal_id), (_('Commodity'), s.lot.commodity.name ~ ' · ' ~ s.load_kg|int ~ ' kg'), (_('From'), s.origin_label), (_('To'), s.destination_label), (_('Vehicle'), s.vehicle.reg_no), (_('Gate pass'), s.gate_pass_no)]) }}
+  <a class="btn primary mt" href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ _('Open trip') }} →</a>
+</div></div>
+{% else %}<div class="card">{{ ui.empty(_('No active trips.')) }}</div>{% endfor %}
+{% if d.history %}<div class="card"><div class="card-h"><h3>{{ _('Completed trips') }}</h3></div><table class="t">{% for s in d.history %}<tr><td>{{ s.shipment_no }}</td><td>{{ s.destination_label }}</td><td>{{ s.delivered_at|dt }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endif %}
+{% endblock %}

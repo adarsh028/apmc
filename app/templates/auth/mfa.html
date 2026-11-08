@@ -1,0 +1,17 @@
+{% extends "auth/_layout.html" %}
+{% block title %}{{ _('Verification') }}{% endblock %}
+{% block auth %}
+<div class="card"><div class="card-b" style="padding:1.6rem">
+  <h2>{{ _('Two-step verification') }}</h2>
+  <p class="muted">{% if user.mfa_method == 'SMS' %}{{ _('Enter the 6-digit OTP sent to your registered mobile.') }}{% else %}{{ _('Enter the 6-digit code from your authenticator app.') }}{% endif %}</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><input type="text" name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" required autofocus autocomplete="one-time-code" style="font-size:1.4rem;letter-spacing:.4em;text-align:center"></div>
+    <button class="btn primary block lg" type="submit">{{ _('Verify') }}</button>
+  </form>
+  {% if user.mfa_method == 'SMS' %}
+  <form method="post" class="mt-s" data-no-lock><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="resend" value="1"><button class="btn ghost block" type="submit">{{ _('Resend OTP') }}</button></form>
+  {% endif %}
+  <p class="mt" style="text-align:center"><a href="{{ url_for('auth.login') }}">← {{ _('Back to sign in') }}</a></p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+{% if d.profile_missing %}
+  <div class="card" style="max-width:640px;margin:2rem auto"><div class="card-b" style="text-align:center;padding:2rem">
+    <div style="font-size:2.5rem">🚛</div><h2>{{ _('Welcome!') }}</h2><p>{{ _('Complete your transporter profile, KYC and bank details, then add drivers and vehicles for APMC approval.') }}</p>
+    <a class="btn primary lg" href="{{ url_for('auth.onboarding') }}">{{ _('Complete registration') }}</a></div></div>
+{% else %}
+{% set t = d.transporter %}
+{% call ui.page_head(t.name, t.code) %}{{ ui.badge(t.status) }}<a class="btn" href="{{ safe_url('transporters.my_fleet') }}">🛻 {{ _('Fleet & drivers') }}</a>{% endcall %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Assignments to confirm'), d.kpi.to_confirm, None, true) }}
+  {{ ui.stat(_('Active trips'), d.kpi.active) }}
+  {{ ui.stat(_('Completed / on-time'), d.kpi.completed ~ ' / ' ~ ((d.kpi.on_time ~ '%') if d.kpi.on_time is not none else '-'), _('Rating') ~ ' ' ~ d.kpi.rating ~ ' ★') }}
+  {{ ui.stat(_('Earnings received'), d.kpi.earned|inr, d.kpi.vehicles ~ ' ' ~ _('vehicles') ~ ' · ' ~ d.kpi.drivers ~ ' ' ~ _('drivers')) }}
+</div>
+{% if d.expiring %}<div class="alert warning mb">⚠️ {{ _('Documents expiring within 30 days') }}: {% for x in d.expiring %}<strong>{{ x.reg_no if x.reg_no is defined else x.name }}</strong>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+<div class="card"><div class="card-h"><h3>🚚 {{ _('Assignments & trips') }}</h3></div>
+  {% if d.active %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Shipment') }}</th><th>{{ _('Route') }}</th><th>{{ _('Vehicle / driver') }}</th><th>{{ _('Pickup') }}</th><th>{{ _('Status') }}</th></tr>
+    {% for s in d.active %}<tr><td><a href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a><br><small>{{ s.lot.commodity.name }} · {{ s.load_kg|int }} kg</small></td><td>{{ s.origin_label }} → {{ s.destination_label }}<br><small>{{ s.distance_km }} km</small></td><td>{{ s.vehicle.reg_no }}<br><small>{{ s.driver.name }}</small></td><td>{{ s.planned_dispatch_at|dt }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}</table></div>
+  {% else %}{{ ui.empty(_('No active assignments.')) }}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

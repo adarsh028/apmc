@@ -1,0 +1,119 @@
+{# Reusable UI macros. Import with: {% import "macros/ui.html" as ui %} #}
+
+{% macro badge(value, label=None) -%}
+<span class="badge {{ value|status_class }}">{{ label or (value or '-')|replace('_',' ') }}</span>
+{%- endmacro %}
+
+{% macro page_head(title, sub=None, crumbs=None) -%}
+<div class="page-head">
+  <div>
+    {% if crumbs %}<div class="breadcrumb">{% for label, url in crumbs %}<a href="{{ url }}">{{ label }}</a> › {% endfor %}</div>{% endif %}
+    <h1>{{ title }}</h1>
+    {% if sub %}<div class="sub">{{ sub }}</div>{% endif %}
+  </div>
+  <div class="row">{{ caller() if caller else '' }}</div>
+</div>
+{%- endmacro %}
+
+{% macro stat(label, value, delta=None, accent=False) -%}
+<div class="card stat {{ 'accent' if accent }}"><span class="label">{{ label }}</span><span class="value">{{ value }}</span>{% if delta %}<span class="delta">{{ delta }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{% macro sort_th(label, field, cls='') -%}
+{% set cur = request.args.get('sort') %}{% set dir = request.args.get('dir','desc') %}
+{% set args = request.args.to_dict() %}{% set _ = args.update({'sort': field, 'dir': 'asc' if (cur == field and dir == 'desc') else 'desc', 'page': 1}) %}
+<th class="{{ cls }}"><a href="?{{ args|urlencode }}">{{ label }}{% if cur == field %} {{ '▲' if dir == 'asc' else '▼' }}{% endif %}</a></th>
+{%- endmacro %}
+
+{% macro pagination(page) -%}
+{% if page.pages > 1 %}
+{% set args = request.args.to_dict() %}
+<div class="pagination">
+  <small style="margin-right:auto">{{ page.total }} record(s)</small>
+  {% if page.has_prev %}{% set _ = args.update({'page': page.page - 1}) %}<a href="?{{ args|urlencode }}">‹</a>{% endif %}
+  {% for n in page.iter_pages() %}
+    {% if n %}{% set _ = args.update({'page': n}) %}{% if n == page.page %}<span class="cur">{{ n }}</span>{% else %}<a href="?{{ args|urlencode }}">{{ n }}</a>{% endif %}
+    {% else %}<span>…</span>{% endif %}
+  {% endfor %}
+  {% if page.has_next %}{% set _ = args.update({'page': page.page + 1}) %}<a href="?{{ args|urlencode }}">›</a>{% endif %}
+</div>
+{% elif page.total %}<div class="pagination"><small style="margin-right:auto">{{ page.total }} record(s)</small></div>{% endif %}
+{%- endmacro %}
+
+{% macro search_bar(placeholder='Search…', filters=None) -%}
+<form class="toolbar" method="get">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="{{ placeholder }}">
+  {% if filters %}
+    {% for name, options in filters %}
+      <select name="{{ name }}" onchange="this.form.submit()">
+        <option value="">All {{ name|replace('_',' ') }}</option>
+        {% for opt in options %}{% set v = opt[0] if opt is not string else opt %}{% set l = opt[1] if opt is not string else opt|replace('_',' ') %}
+          <option value="{{ v }}" {{ 'selected' if request.args.get(name) == v|string }}>{{ l }}</option>{% endfor %}
+      </select>
+    {% endfor %}
+  {% endif %}
+  <button class="btn sm" type="submit">Filter</button>
+  {% if request.args %}<a class="btn sm ghost" href="{{ request.path }}">Clear</a>{% endif %}
+  {{ caller() if caller else '' }}
+</form>
+{%- endmacro %}
+
+{% macro empty(msg='No records found.') -%}<div class="empty">{{ msg }}</div>{%- endmacro %}
+
+{% macro field(name, label, type='text', value=None, required=False, hint=None, errors=None, options=None, cls='', attrs='') -%}
+{% set err = (errors or {}).get(name) %}
+<div class="field {{ cls }} {{ 'has-err' if err }}">
+  <label for="f_{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  {% if type == 'select' %}
+    <select id="f_{{ name }}" name="{{ name }}" {{ 'required' if required }} {{ attrs|safe }}>
+      <option value="">— Select —</option>
+      {% for opt in options or [] %}{% set v = opt[0] if opt is not string else opt %}{% set l = opt[1] if opt is not string else opt|replace('_',' ') %}
+        <option value="{{ v }}" {{ 'selected' if value is not none and value|string == v|string }}>{{ l }}</option>{% endfor %}
+    </select>
+  {% elif type == 'textarea' %}
+    <textarea id="f_{{ name }}" name="{{ name }}" {{ 'required' if required }} {{ attrs|safe }}>{{ value or '' }}</textarea>
+  {% else %}
+    <input id="f_{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}" {{ 'required' if required }} {{ attrs|safe }}>
+  {% endif %}
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+  {% if err %}<div class="err">{{ err if err is string else err|join(', ') }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro confirm_form(action, label, cls='btn sm', confirm='Are you sure?', fields=None, reason=False, reason_label='Reason') -%}
+<form method="post" action="{{ action }}" style="display:inline" data-confirm="{{ confirm }}">
+  {{ csrf() }}
+  {% for k, v in (fields or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% if reason %}<input type="text" name="reason" placeholder="{{ reason_label }}" required style="width:auto;display:inline-block;min-width:180px">{% endif %}
+  <button class="{{ cls }}" type="submit">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro kv(rows) -%}
+<table class="kv">{% for k, v in rows %}<tr><th>{{ k }}</th><td>{{ v if v not in (None, '') else '-' }}</td></tr>{% endfor %}</table>
+{%- endmacro %}
+
+{% macro seal_stepper(seal) -%}
+{% set flow = ['GENERATED','VERIFIED','ACTIVE','LISTED','AUCTIONED','SOLD','PAYMENT_AUTHORIZED','DISPATCHED','IN_TRANSIT','DELIVERED','COMPLETED'] %}
+{% set ref = seal.status if seal.status in flow else seal.status_before_suspension %}
+{% set idx = flow.index(ref) if ref in flow else -1 %}
+<div class="stepper">
+  {% for s in flow %}
+    {% set done = loop.index0 < idx or (loop.index0 == idx and s == 'COMPLETED') %}
+    <div class="step {{ 'done' if done }} {{ 'current' if loop.index0 == idx and s != 'COMPLETED' }}">
+      <div class="dot">{{ '✓' if done else loop.index }}</div>{{ s|replace('_',' ')|title }}
+    </div>
+  {% endfor %}
+</div>
+{% if seal.status in ('SUSPENDED','REVOKED') %}<div class="alert danger mt-s">Seal is <strong>{{ seal.status }}</strong>{% if seal.revocation_reason %}: {{ seal.revocation_reason }}{% endif %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro geo_capture(lat_name='lat', lng_name='lng', lat=None, lng=None) -%}
+<div class="row">
+  <input type="number" step="any" name="{{ lat_name }}" placeholder="Latitude" value="{{ lat if lat is not none else '' }}" style="max-width:150px">
+  <input type="number" step="any" name="{{ lng_name }}" placeholder="Longitude" value="{{ lng if lng is not none else '' }}" style="max-width:150px">
+  <button type="button" class="btn sm" data-geo="{{ lat_name }},{{ lng_name }}">📍 Use my location</button>
+</div>
+{%- endmacro %}

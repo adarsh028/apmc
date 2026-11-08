@@ -1,0 +1,31 @@
+{% extends "auth/_layout.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Register') }}{% endblock %}
+{% block auth %}
+<div class="card"><div class="card-b" style="padding:1.6rem">
+  <h2>{{ _('Create your account') }}</h2>
+  <form method="post" class="stack">
+    {{ ui.csrf() }}
+    <div class="field"><label>{{ _('I am a') }} <span class="req">*</span></label>
+      <div class="row">
+        {% for r, l, ic in [('farmer', _('Farmer'), '👨‍🌾'), ('buyer', _('Buyer / Trader'), '🏬'), ('transporter', _('Transporter'), '🚛')] %}
+        <label class="btn {{ 'primary' if data.role == r }}" style="flex:1"><input type="radio" name="role" value="{{ r }}" {{ 'checked' if data.role == r }} style="display:none" onchange="this.form.querySelectorAll('label.btn').forEach(x=>x.classList.remove('primary'));this.parentElement.classList.add('primary')">{{ ic }} {{ l }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {{ ui.field('full_name', _('Full name'), value=data.full_name, required=True, errors=errors) }}
+    <div class="form-grid">
+      {{ ui.field('username', _('Username'), value=data.username, required=True, errors=errors, hint=_('3–32 letters, digits, _ or .')) }}
+      {{ ui.field('phone', _('Mobile'), type='tel', value=data.phone, required=True, errors=errors) }}
+      {{ ui.field('email', _('Email'), type='email', value=data.email, errors=errors, cls='full') }}
+      {{ ui.field('apmc_id', _('APMC'), type='select', value=data.apmc_id, required=True, options=apmcs|opts('id','name'), errors=errors, cls='full') }}
+      {{ ui.field('password', _('Password'), type='password', required=True, errors=errors, hint=_('Min 8 chars with upper, lower and digit')) }}
+      {{ ui.field('confirm_password', _('Confirm password'), type='password', required=True, errors=errors) }}
+      {{ ui.field('preferred_lang', _('Preferred language'), type='select', value=data.preferred_lang or current_locale, options=languages.items()|list, cls='full') }}
+    </div>
+    <label class="check"><input type="checkbox" name="accept_terms" required> {{ _('I agree to the APMC terms of use and privacy notice. My government ID will be stored only in masked form.') }}</label>
+    <button class="btn primary block lg" type="submit">{{ _('Create account') }}</button>
+  </form>
+  <p class="mt" style="text-align:center">{{ _('Already registered?') }} <a href="{{ url_for('auth.login') }}">{{ _('Sign in') }}</a></p>
+</div></div>
+{% endblock %}

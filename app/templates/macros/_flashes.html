@@ -1,0 +1,7 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flashes">
+  {% for cat, msg in messages %}<div class="alert {{ cat if cat != 'message' else 'info' }}">{{ msg }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}

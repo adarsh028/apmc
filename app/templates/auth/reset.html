@@ -1,0 +1,11 @@
+{% extends "auth/_layout.html" %}
+{% block title %}{{ _('Choose new password') }}{% endblock %}
+{% block auth %}
+<div class="card"><div class="card-b" style="padding:1.6rem">
+  <h2>{{ _('Choose a new password') }}</h2>
+  <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>{{ _('New password') }}</label><input type="password" name="password" required></div>
+    <div class="field"><label>{{ _('Confirm') }}</label><input type="password" name="confirm" required></div>
+    <button class="btn primary block" type="submit">{{ _('Reset password') }}</button></form>
+</div></div>
+{% endblock %}

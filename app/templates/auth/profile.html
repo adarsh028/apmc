@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Profile') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('My profile'), current_user.role_label) }}
+<div class="grid g-2-1">
+  <form method="post" class="card">
+    <div class="card-h"><h2>{{ _('Account') }}</h2></div>
+    <div class="card-b form-grid">
+      {{ ui.csrf() }}
+      {{ ui.field('full_name', _('Full name'), value=current_user.full_name, required=True) }}
+      <div class="field"><label>{{ _('Username') }}</label><input type="text" value="{{ current_user.username }}" disabled></div>
+      {{ ui.field('email', _('Email'), type='email', value=current_user.email) }}
+      {{ ui.field('phone', _('Mobile'), type='tel', value=current_user.phone) }}
+      {{ ui.field('preferred_lang', _('Language for notifications'), type='select', value=current_user.preferred_lang, options=languages.items()|list) }}
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save') }}</button></div>
+  </form>
+  <div class="card"><div class="card-h"><h2>{{ _('Details') }}</h2></div><div class="card-b">
+    {{ ui.kv([(_('Role'), current_user.role_label), (_('APMC'), current_user.apmc.name if current_user.apmc else _('All')),
+              (_('Designation'), current_user.designation), (_('Last login'), current_user.last_login_at|dt),
+              (_('MFA'), _('Enabled') ~ ' (' ~ current_user.mfa_method ~ ')' if current_user.mfa_enabled else _('Disabled'))]) }}
+    {% if current_user.role in Role.SELF_REGISTER %}<a class="btn mt" href="{{ url_for('auth.onboarding') }}">{{ _('Profile, KYC & bank') }} →</a>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

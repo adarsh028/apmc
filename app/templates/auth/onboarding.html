@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Profile & KYC') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Profile, KYC & bank details'), _('Complete all three steps; the APMC will then review and approve your registration.')) %}
+  {% if party %}{{ ui.badge(party.status) }}{% endif %}
+{% endcall %}
+
+{% set has_kyc = kyc|selectattr('status','equalto','VERIFIED')|list|length > 0 %}
+{% set has_bank = banks|selectattr('verified')|list|length > 0 %}
+<div class="card mb"><div class="card-b">
+  <ul class="checklist" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">
+    <li><span class="ic {{ 'ok' if party else 'bad' }}">{{ '✓' if party else '1' }}</span> {{ _('Profile') }}</li>
+    <li><span class="ic {{ 'ok' if has_kyc else 'bad' }}">{{ '✓' if has_kyc else '2' }}</span> {{ _('Government ID (KYC)') }}</li>
+    <li><span class="ic {{ 'ok' if has_bank or current_user.role == 'buyer' and has_bank else 'bad' }}">{{ '✓' if has_bank else '3' }}</span> {{ _('Bank account') }}</li>
+    <li><span class="ic {{ 'ok' if party and party.status == 'APPROVED' else 'bad' }}">{{ '✓' if party and party.status == 'APPROVED' else '4' }}</span> {{ _('APMC approval') }}</li>
+  </ul>
+  {% if party and party.status_reason %}<div class="alert warning mt-s">{{ _('APMC remark') }}: {{ party.status_reason }}</div>{% endif %}
+</div></div>
+
+<div class="grid g-2-1">
+  <div class="card">
+    <div class="card-h"><h2>1. {{ _('Profile') }}</h2>{% if party %}<span class="mono">{{ party.farmer_code or party.buyer_code or party.code }}</span>{% endif %}</div>
+    <form method="post" class="card-b">
+      {{ ui.csrf() }}<input type="hidden" name="step" value="profile">
+      <div class="form-grid">
+        {% if not party %}{{ ui.field('apmc_id', _('APMC'), type='select', value=current_user.apmc_id, options=apmcs|opts('id','name'), required=True, cls='full') }}{% endif %}
+        {% if current_user.role == 'farmer' %}
+          {{ ui.field('full_name', _('Full name (as per ID)'), value=data.full_name or current_user.full_name, required=True, errors=errors) }}
+          {{ ui.field('father_or_spouse_name', _("Father's / spouse's name"), value=data.father_or_spouse_name) }}
+          {{ ui.field('dob', _('Date of birth'), type='date', value=data.dob) }}
+          {{ ui.field('gender', _('Gender'), type='select', value=data.gender, options=[('M',_('Male')),('F',_('Female')),('O',_('Other'))]) }}
+          {{ ui.field('category', _('Farmer category'), type='select', value=data.category, options=['MARGINAL','SMALL','MEDIUM','LARGE']) }}
+          {{ ui.field('mobile', _('Mobile'), type='tel', value=data.mobile or current_user.phone, required=True, errors=errors) }}
+          {{ ui.field('village', _('Village'), value=data.village, required=True, errors=errors) }}
+          {{ ui.field('taluka', _('Taluka'), value=data.taluka) }}
+          {{ ui.field('district', _('District'), value=data.district, required=True, errors=errors) }}
+          {{ ui.field('state', _('State'), value=data.state or 'Maharashtra', required=True) }}
+          {{ ui.field('pincode', _('PIN code'), value=data.pincode) }}
+          {{ ui.field('fpo_name', _('FPO / cooperative (if member)'), value=data.fpo_name) }}
+        {% elif current_user.role == 'buyer' %}
+          {{ ui.field('business_name', _('Business / buyer name'), value=data.business_name, required=True, errors=errors, cls='full') }}
+          {{ ui.field('buyer_type', _('Buyer type'), type='select', value=data.buyer_type, options=['INDIVIDUAL','TRADER','PROCESSOR','WHOLESALER','EXPORTER','RETAILER'], required=True) }}
+          {{ ui.field('entity_type', _('Entity'), type='select', value=data.entity_type, options=['INDIVIDUAL','ORGANIZATION']) }}
+          {{ ui.field('contact_name', _('Contact person'), value=data.contact_name or current_user.full_name, required=True) }}
+          {{ ui.field('mobile', _('Mobile'), type='tel', value=data.mobile or current_user.phone, required=True, errors=errors) }}
+          {{ ui.field('address', _('Address (delivery location)'), value=data.address, required=True, cls='full') }}
+          {{ ui.field('district', _('District'), value=data.district) }}
+          {{ ui.field('state', _('State'), value=data.state or 'Maharashtra', required=True) }}
+          <div class="field full"><label>{{ _('Delivery location (for transport distance)') }}</label>{{ ui.geo_capture('lat','lng', data.lat, data.lng) }}</div>
+          {{ ui.field('licence_no', _('APMC trader licence no.'), value=data.licence_no) }}
+          {{ ui.field('licence_category', _('Licence category'), value=data.licence_category) }}
+          {{ ui.field('licence_valid_from', _('Licence valid from'), type='date', value=data.licence_valid_from) }}
+          {{ ui.field('licence_valid_to', _('Licence valid to'), type='date', value=data.licence_valid_to) }}
+        {% else %}
+          {{ ui.field('name', _('Transport company name'), value=data.name, required=True, cls='full') }}
+          {{ ui.field('contact_name', _('Contact person'), value=data.contact_name or current_user.full_name, required=True) }}
+          {{ ui.field('mobile', _('Mobile'), type='tel', value=data.mobile or current_user.phone, required=True) }}
+          {{ ui.field('email', _('Email'), type='email', value=data.email or current_user.email) }}
+          {{ ui.field('address', _('Address'), value=data.address, required=True) }}
+        {% endif %}
+      </div>
+      <div class="row end mt"><button class="btn primary" type="submit">{{ _('Save profile') }}</button></div>
+    </form>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-h"><h2>2. {{ _('KYC') }}</h2></div>
+      <div class="card-b">
+        {% if not party %}<p class="muted">{{ _('Save your profile first.') }}</p>{% else %}
+        <form method="post" action="{{ url_for('auth.onboarding_kyc') }}" class="stack">
+          {{ ui.csrf() }}
+          {{ ui.field('id_type', _('ID type'), type='select', options=id_types|labeled(KycIdType.LABELS), required=True) }}
+          {{ ui.field('id_value', _('ID number'), required=True, hint=_('The full number is verified and then discarded — only a masked value is stored.')) }}
+          {{ ui.field('method', _('Method'), type='select', value='ONLINE', options=[('ONLINE',_('Online (issuer API)')),('DIGILOCKER','DigiLocker'),('OFFLINE_XML',_('Offline e-KYC XML'))]) }}
+          <label class="check"><input type="checkbox" name="consent" value="1" required> {{ _('I consent to verification of this ID with the issuing authority.') }}</label>
+          <button class="btn primary" type="submit">{{ _('Verify') }}</button>
+        </form>
+        {% if kyc %}<table class="t mt"><tr><th>{{ _('ID') }}</th><th>{{ _('Status') }}</th></tr>
+          {% for k in kyc %}<tr><td>{{ KycIdType.LABELS[k.id_type] }}<br><span class="mono">{{ k.masked_value }}</span></td><td>{{ ui.badge(k.status) }}{% if not k.is_current %} <small>(old)</small>{% endif %}<br><small>{{ k.remarks or '' }}</small></td></tr>{% endfor %}
+        </table>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>3. {{ _('Bank account') }}</h2></div>
+      <div class="card-b">
+        {% if not party %}<p class="muted">{{ _('Save your profile first.') }}</p>{% else %}
+        {% for b in banks %}<div class="row between" style="padding:.3rem 0;border-bottom:1px dashed var(--border)"><span>{{ b.bank_name }} <span class="mono">{{ b.account_masked }}</span> · {{ b.ifsc }}</span>{{ ui.badge('VERIFIED' if b.verified else 'PENDING') }}{% if b.is_primary %}<small>{{ _('primary') }}</small>{% endif %}</div>{% endfor %}
+        <form method="post" action="{{ url_for('auth.onboarding_bank') }}" class="stack mt">
+          {{ ui.csrf() }}
+          {{ ui.field('holder_name', _('Account holder name'), required=True) }}
+          {{ ui.field('account_no', _('Account number'), required=True) }}
+          {{ ui.field('ifsc', _('IFSC'), required=True, attrs='style="text-transform:uppercase"') }}
+          {{ ui.field('upi_vpa', _('UPI ID (optional)')) }}
+          <button class="btn primary" type="submit">{{ _('Verify & save (penny drop)') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

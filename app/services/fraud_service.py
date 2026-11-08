@@ -197,7 +197,7 @@ def on_bid(auction, bid, prev_price):
                     evidence={"auction": auction.auction_no}, apmc_id=auction.apmc_id, dedupe_key=auction.auction_no)
     secs_left = (auction.end_at - bid.created_at).total_seconds()
     if secs_left <= 5:
-        recent = (Bid.query.join(Auction).filter(Bid.buyer_id == bid.buyer_id,
+        recent = (Bid.query.join(Auction, Bid.auction_id == Auction.id).filter(Bid.buyer_id == bid.buyer_id,
                                                  Bid.created_at >= utcnow() - timedelta(days=7)).all())
         snipes = sum(1 for b in recent if (b.auction.end_at - b.created_at).total_seconds() <= 5)
         s3 = m.score_sniping(secs_left, snipes)

@@ -1,0 +1,21 @@
+{% extends "auth/_layout.html" %}
+{% block title %}{{ _('Sign in') }}{% endblock %}
+{% block auth %}
+<div class="card"><div class="card-b" style="padding:1.6rem">
+  <h2>{{ _('Sign in') }}</h2>
+  <p class="muted">{{ _('Farmers, buyers, transporters and APMC staff') }}</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>{{ _('Username, email or mobile') }}</label><input type="text" name="username" value="{{ username or '' }}" required autofocus autocomplete="username"></div>
+    <div class="field"><label>{{ _('Password') }}</label><input type="password" name="password" required autocomplete="current-password"></div>
+    <div class="row between"><label class="check"><input type="checkbox" name="remember"> {{ _('Remember me') }}</label><a href="{{ url_for('auth.forgot') }}">{{ _('Forgot password?') }}</a></div>
+    <button class="btn primary block lg" type="submit">{{ _('Sign in') }}</button>
+  </form>
+  <hr>
+  <p style="text-align:center">{{ _('New here?') }} <a href="{{ url_for('auth.register') }}">{{ _('Register as farmer, buyer or transporter') }}</a></p>
+</div></div>
+<details class="card mt"><summary class="card-b" style="cursor:pointer">🧪 {{ _('Demo accounts') }}</summary>
+  <div class="card-b" style="padding-top:0;font-size:.82rem">Password for all: <code>Demo@1234</code><br>
+  admin · officer · inspector · inspector2 · accounts · auditor · farmer · farmer2 · farmer3 · buyer · buyer2 · buyer3 · transporter · driver</div>
+</details>
+{% endblock %}

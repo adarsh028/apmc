@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Sessions') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Active sessions & devices'), _('Sign out any device you do not recognise.')) %}
+  {{ ui.confirm_form(url_for('auth.sessions'), _('Sign out all other devices'), 'btn danger sm', fields={'all': 1}) }}
+{% endcall %}
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>{{ _('Device') }}</th><th>IP</th><th>{{ _('Signed in') }}</th><th>{{ _('Last active') }}</th><th>MFA</th><th>{{ _('Status') }}</th><th></th></tr>
+  {% for s in rows %}
+  <tr><td>{{ s.device_label }}{% if s.session_key == current_key %} <span class="badge ok">{{ _('this device') }}</span>{% endif %}</td>
+      <td class="mono">{{ s.ip }}</td><td>{{ s.created_at|dt }}</td><td>{{ s.last_seen_at|dt }}</td><td>{{ '✓' if s.mfa_passed else '–' }}</td>
+      <td>{{ ui.badge('ACTIVE' if s.active else 'REVOKED') }}</td>
+      <td>{% if s.active and s.session_key != current_key %}{{ ui.confirm_form(url_for('auth.sessions'), _('Revoke'), 'btn sm', fields={'session_id': s.id}) }}{% endif %}</td></tr>
+  {% endfor %}
+</table></div></div>
+{% endblock %}

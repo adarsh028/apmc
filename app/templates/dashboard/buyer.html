@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+{% if d.profile_missing %}
+  <div class="card" style="max-width:640px;margin:2rem auto"><div class="card-b" style="text-align:center;padding:2rem">
+    <div style="font-size:2.5rem">🏬</div><h2>{{ _('Welcome!') }}</h2><p>{{ _('Complete your buyer profile, trader licence, KYC (PAN/GSTIN) and bank details to bid in APMC auctions.') }}</p>
+    <a class="btn primary lg" href="{{ url_for('auth.onboarding') }}">{{ _('Complete registration') }}</a></div></div>
+{% else %}
+{% set b = d.buyer %}
+{% call ui.page_head(b.business_name, b.buyer_code ~ ' · ' ~ _('Licence') ~ ' ' ~ (b.licence_no or '-') ~ ' ' ~ _('valid to') ~ ' ' ~ (b.licence_valid_to|d)) %}
+  {{ ui.badge(b.status) }}<a class="btn primary" href="{{ safe_url('auctions.index') }}">🔨 {{ _('Browse sealed produce') }}</a>
+{% endcall %}
+{% if b.status != 'APPROVED' %}<div class="alert warning mb">{{ _('Your registration is') }} <strong>{{ b.status }}</strong>. {{ b.status_reason or '' }}</div>{% endif %}
+{% for o in d.to_pay %}<div class="alert warning mb row between"><span>💳 {{ _('Payment due for') }} {{ o.order_no }}: <strong>{{ o.buyer_payable|inr }}</strong> {{ _('by') }} {{ o.payment_due_at|dt }}</span><a class="btn warn sm" href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ _('Pay now') }}</a></div>{% endfor %}
+
+<div class="grid g4 mb">
+  {{ ui.stat(_('Live auctions'), d.kpi.live, d.kpi.leading ~ ' ' ~ _('where you lead'), true) }}
+  {{ ui.stat(_('Available limit'), b.available_limit|inr, _('Deposit') ~ ' ' ~ b.security_deposit|inr) }}
+  {{ ui.stat(_('In transit to you'), d.kpi.in_transit) }}
+  {{ ui.stat(_('Purchased (30 days)'), d.kpi.purchased_30d|inr) }}
+</div>
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>🔨 {{ _('Live auctions') }}</h3></div>
+    {% if d.live %}<table class="t">{% for a in d.live %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=a.id) }}">{{ a.lot.commodity.name }} · {{ a.lot.grade.code if a.lot.grade else '' }}</a><br><small>{{ a.quantity }} {{ a.unit }} · {{ a.auction_no }}</small></td><td class="num">{{ a.current_price|inr }}{% if a.id in d.leading_ids %}<br><span class="badge ok">{{ _('leading') }}</span>{% endif %}</td><td><span data-countdown="{{ a.end_at.isoformat() }}Z"></span></td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No live auctions right now.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>🚚 {{ _('Incoming deliveries') }}</h3></div>
+    {% if d.deliveries %}<table class="t">{% for s in d.deliveries %}<tr><td><a href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a></td><td>{{ s.vehicle.reg_no }}</td><td>{{ _('ETA') }} {{ s.eta_at|dt }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('Nothing in transit.')) }}{% endif %}
+  </div>
+  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>🧾 {{ _('Recent purchases') }}</h3></div>
+    {% if d.recent_orders %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Order') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Qty') }}</th><th class="num">{{ _('Price') }}</th><th class="num">{{ _('Payable') }}</th><th>{{ _('Status') }}</th></tr>
+      {% for o in d.recent_orders %}<tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a></td><td>{{ o.commodity.name }}</td><td class="num">{{ o.quantity }} {{ o.unit }}</td><td class="num">{{ o.unit_price|inr }}</td><td class="num">{{ o.buyer_payable|inr }}</td><td>{{ ui.badge(o.status) }}</td></tr>{% endfor %}</table></div>
+    {% else %}{{ ui.empty(_('No purchases yet.')) }}{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

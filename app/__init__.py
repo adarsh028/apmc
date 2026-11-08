@@ -124,6 +124,38 @@ def _register_template_helpers(app):
                 "app_version": app.config["APP_VERSION"], "languages": app.config["LANGUAGES"],
                 "current_locale": str(get_locale()), "unread_notifications": unread}
 
+    from app.utils.nav import build_nav
+
+    app.jinja_env.globals["build_nav"] = build_nav
+    app.jinja_env.globals["has_endpoint"] = lambda ep: ep in app.view_functions
+
+    def safe_url(endpoint, **values):
+        from flask import url_for
+
+        if endpoint not in app.view_functions:
+            return "#"
+        try:
+            return url_for(endpoint, **values)
+        except Exception:  # noqa: BLE001
+            return "#"
+
+    app.jinja_env.globals["safe_url"] = safe_url
+
+    @app.template_filter("opts")
+    def opts(items, value="id", label=None):
+        """[(value, label)] for <select> options from model rows: rows|opts or rows|opts('id','name')."""
+        out = []
+        for it in items or []:
+            v = getattr(it, value)
+            lab = getattr(it, label) if label else str(it)
+            out.append((v, lab))
+        return out
+
+    @app.template_filter("labeled")
+    def labeled(codes, labels):
+        """['A','B']|labeled({'A':'Alpha'}) -> [('A','Alpha'), ('B','B')]"""
+        return [(c, labels.get(c, c)) for c in codes or []]
+
     @app.template_filter("inr")
     def inr(value):
         if value is None or value == "":

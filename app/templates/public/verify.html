@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Verify produce seal') }}{% endblock %}
+{% macro body() %}
+<div style="max-width:880px;margin:0 auto">
+  <div class="row between mb">
+    <div class="row"><span style="font-size:1.6rem">🔏</span><div><h1 style="margin:0">{{ _('Produce Seal Verification') }}</h1><small>{{ _('Issued under APMC supervision · tamper-evident digital seal') }}</small></div></div>
+    {% if not current_user.is_authenticated %}<a class="btn sm" href="{{ url_for('auth.login') }}">{{ _('Sign in') }}</a>{% endif %}
+  </div>
+  <form method="get" action="{{ url_for('public.verify_lookup') }}" class="card mb"><div class="card-b row">
+    <input type="search" name="code" value="{{ code }}" placeholder="{{ _('Enter Seal ID, UID code (XXXX-XXXX-XXXX) or RFID tag') }}" style="flex:1" required>
+    <button class="btn primary" type="submit">{{ _('Verify') }}</button>
+  </div></form>
+
+  {% if not_found %}
+    <div class="alert danger"><strong>{{ _('NOT REGISTERED') }}</strong> — {{ _('No APMC digital seal matches') }} "{{ code }}". {{ _('Do not accept this produce; report to the APMC helpline.') }}</div>
+  {% elif seal %}
+    {% set authentic = integ.ok and scan.result in ('VALID',) %}
+    <div class="card mb" style="border-left:6px solid {{ 'var(--ok)' if authentic else 'var(--bad)' }}"><div class="card-b row between">
+      <div>
+        <div style="font-size:1.4rem;font-weight:750;color:{{ 'var(--ok)' if authentic else 'var(--bad)' }}">{{ '✔ ' ~ _('AUTHENTIC SEAL') if authentic else '✖ ' ~ (scan.result|replace('_',' ')) }}</div>
+        <div class="muted">{{ scan.detail }}</div>
+      </div>
+      <div class="seal-badge">{{ seal.seal_id }}</div>
+    </div></div>
+
+    <div class="card mb"><div class="card-b">{{ ui.seal_stepper(seal) }}</div></div>
+
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><h3>{{ _('Sealed produce') }}</h3></div><div class="card-b">
+        {{ ui.kv([(_('Commodity'), seal.lot.commodity.local_name(current_locale) ~ (' · ' ~ payload.variety if payload.variety else '')),
+                  (_('Grade'), payload.grade), (_('Verified net quantity'), payload.net_qty ~ ' ' ~ payload.unit),
+                  (_('Bags / packages'), payload.bags), (_('Produce lot'), payload.lot_no),
+                  (_('APMC'), seal.apmc.name), (_('Inspection report'), payload.inspection_report),
+                  (_('Sealed on'), seal.created_at|dt), (_('Encoding'), seal.encoding ~ (' · tag ' ~ seal.tag_id if seal.tag_id else '')),
+                  (_('Current status'), ui.badge(seal.status))]) }}
+      </div></div>
+      <div class="card"><div class="card-h"><h3>{{ _('Cryptographic proof') }}</h3></div><div class="card-b">
+        <ul class="checklist">
+          <li><span class="ic {{ 'ok' if integ.hash_ok else 'bad' }}">{{ '✓' if integ.hash_ok else '✕' }}</span><div>{{ _('Record hash (SHA-256) matches') }}<br><span class="mono" style="font-size:.7rem;word-break:break-all">{{ seal.payload_hash }}</span></div></li>
+          <li><span class="ic {{ 'ok' if integ.signature_ok else 'bad' }}">{{ '✓' if integ.signature_ok else '✕' }}</span><div>{{ _('APMC digital signature (Ed25519) valid') }}<br><small>key {{ seal.key_id }} · <a href="{{ url_for('public.seal_public_key') }}">{{ _('public key') }}</a></small></div></li>
+          <li><span class="ic {{ 'ok' if ledger else 'bad' }}">{{ '✓' if ledger else '✕' }}</span><div>{{ _('Anchored on ledger') }}: {{ ledger|length }} {{ _('events') }}<br><span class="mono" style="font-size:.7rem">{{ seal.ledger_ref }}</span></div></li>
+          {% if request.args.get('h') %}<li><span class="ic {{ 'ok' if seal.payload_hash.startswith(request.args.get('h')) else 'bad' }}">{{ '✓' if seal.payload_hash.startswith(request.args.get('h')) else '✕' }}</span><div>{{ _('Printed QR fingerprint matches') }}</div></li>{% endif %}
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="card mt"><div class="card-h"><h3>{{ _('Chain of custody') }}</h3></div><div class="card-b">
+      <ul class="timeline">
+        {% for e in events %}<li class="{{ 'bad' if e.to_status in ('SUSPENDED','REVOKED') else '' }}"><strong>{{ (e.to_status or e.event_type)|replace('_',' ')|title }}</strong> — {{ e.note or '' }}<div class="when">{{ e.created_at|dt }}{% if e.location_label %} · {{ e.location_label }}{% endif %}{% if e.ledger_entry %} · ⛓ #{{ e.ledger_entry.seq }}{% endif %}</div></li>{% endfor %}
+      </ul>
+    </div></div>
+    {% if seal.previous_seal %}<p class="muted mt">{{ _('This seal replaces') }} {{ seal.previous_seal.seal_id }}.</p>{% endif %}
+  {% endif %}
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public_content %}<div style="padding-top:1rem">{{ body() }}</div>{% endblock %}

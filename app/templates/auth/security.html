@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Security') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Security & multi-factor authentication')) }}
+<div class="grid g2">
+  <form method="post" class="card">
+    <div class="card-h"><h2>{{ _('Change password') }}</h2></div>
+    <div class="card-b stack">
+      {{ ui.csrf() }}<input type="hidden" name="action" value="change_password">
+      {% if current_user.must_change_password %}<div class="alert warning">{{ _('You are using a temporary password. Please change it now.') }}</div>{% endif %}
+      {{ ui.field('current', _('Current password'), type='password', required=True) }}
+      {{ ui.field('new', _('New password'), type='password', required=True, hint=_('Min 8 characters with uppercase, lowercase and a digit')) }}
+      {{ ui.field('confirm', _('Confirm new password'), type='password', required=True) }}
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Update password') }}</button></div>
+  </form>
+
+  <div class="card">
+    <div class="card-h"><h2>{{ _('Multi-factor authentication') }}</h2>{{ ui.badge('ACTIVE' if current_user.mfa_enabled else 'PENDING', _('On') if current_user.mfa_enabled else _('Off')) }}</div>
+    <div class="card-b stack">
+      {% if current_user.mfa_enabled %}
+        <p>{{ _('MFA is enabled using') }} <strong>{{ 'Authenticator app' if current_user.mfa_method == 'TOTP' else 'SMS OTP' }}</strong>.</p>
+        <form method="post" class="row">{{ ui.csrf() }}<input type="hidden" name="action" value="disable_mfa">
+          <input type="password" name="password" placeholder="{{ _('Confirm password') }}" required style="max-width:220px"><button class="btn danger" type="submit">{{ _('Disable MFA') }}</button></form>
+      {% elif qr_data %}
+        <p>{{ _('Scan this QR code with Google Authenticator / Microsoft Authenticator, then enter the 6-digit code.') }}</p>
+        <div class="qr"><img src="data:image/png;base64,{{ qr_data }}" alt="TOTP QR"></div>
+        <p class="mono" style="font-size:.75rem">{{ totp_secret }}</p>
+        <form method="post" class="row">{{ ui.csrf() }}<input type="hidden" name="action" value="enable_mfa"><input type="hidden" name="method" value="TOTP">
+          <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="123456" required style="max-width:140px"><button class="btn primary" type="submit">{{ _('Enable') }}</button></form>
+      {% elif request.args.get('sms') %}
+        <form method="post" class="row">{{ ui.csrf() }}<input type="hidden" name="action" value="enable_mfa"><input type="hidden" name="method" value="SMS">
+          <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="OTP" required style="max-width:140px"><button class="btn primary" type="submit">{{ _('Enable SMS MFA') }}</button></form>
+      {% else %}
+        <p class="muted">{{ _('Protect your account with a second factor at sign-in.') }}</p>
+        <div class="row">
+          <form method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="setup_totp"><button class="btn primary" type="submit">📱 {{ _('Authenticator app') }}</button></form>
+          <form method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="setup_sms"><button class="btn" type="submit" {{ 'disabled' if not current_user.phone }}>💬 {{ _('SMS OTP') }}</button></form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
