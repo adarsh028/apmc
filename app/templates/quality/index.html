@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Inspections') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Weighment & quality inspection'), _('Scheduled inspections, drafts, approvals, lab tests and appeals')) %}
+  <a class="btn" href="{{ url_for('quality.weighbridge') }}">⚖️ {{ _('Weighbridge') }}</a>
+{% endcall %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Scheduled'), scheduled|length, None, true) }}
+  {{ ui.stat(_('Drafts / returned'), drafts|length) }}
+  {{ ui.stat(_('Awaiting approval'), submitted|length) }}
+  {{ ui.stat(_('Open lab tests / appeals'), labs|length ~ ' / ' ~ appeals|length) }}
+</div>
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>📅 {{ _('Scheduled inspections') }}</h3></div>
+    {% if scheduled %}<table class="t">{% for s in scheduled %}<tr><td><a href="{{ url_for('lots.detail', lot_id=s.lot_id) }}">{{ s.lot.lot_no }}</a><br><small>{{ s.lot.commodity.name }} · {{ s.lot.declared_qty }} {{ s.lot.unit }} · {{ s.lot.farmer.village }}</small></td>
+      <td>{{ s.scheduled_at|dt }}<br><small>{{ s.mode }} · {{ s.inspector.full_name }}</small></td>
+      <td>{% if current_user.can('inspection.perform') %}{{ ui.confirm_form(url_for('quality.start', lot_id=s.lot_id), _('Start'), 'btn primary sm', _('Start inspection?')) }}{% endif %}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('Nothing scheduled.')) }}{% endif %}
+    {% if ready %}<div class="card-f"><small>{{ _('Verified lots ready for inspection') }}: {% for l in ready %}<a href="{{ url_for('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a>{{ ', ' if not loop.last }}{% endfor %}</small></div>{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>📝 {{ _('Drafts & returned reports') }}</h3></div>
+    {% if drafts %}<table class="t">{% for i in drafts %}<tr><td><a href="{{ url_for('quality.inspection', inspection_id=i.id) }}">{{ i.report_no }}</a></td><td>{{ i.lot.lot_no }}</td><td>{{ ui.badge(i.status) }}{% if i.rejection_reason %}<br><small>{{ i.rejection_reason }}</small>{% endif %}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No drafts.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>✅ {{ _('Awaiting approval (maker-checker)') }}</h3></div>
+    {% if submitted %}<table class="t">{% for i in submitted %}<tr><td><a href="{{ url_for('quality.inspection', inspection_id=i.id) }}">{{ i.report_no }}</a><br><small>{{ i.inspector.full_name }}</small></td><td>{{ i.lot.commodity.name }} · {{ i.net_weight }} {{ i.weight_unit }}</td><td>{{ i.final_grade.code if i.final_grade else '-' }} {{ ui.badge(i.result) }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('Nothing to approve.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>🧪 {{ _('Lab tests in progress') }}</h3></div>
+    {% if labs %}<table class="t">{% for lt in labs %}<tr><td>{{ lt.lab_ref }}<br><small>{{ lt.sample_id }}</small></td><td><a href="{{ url_for('quality.inspection', inspection_id=lt.inspection_id) }}">{{ lt.inspection.report_no }}</a><br><small>{{ lt.parameters|join(', ') }}</small></td><td>{{ ui.badge(lt.status) }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No open lab tests.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>⚖️ {{ _('Open re-test / appeal requests') }}</h3></div>
+    {% if appeals %}<table class="t">{% for ap in appeals %}<tr><td>{{ ap.kind }}<br><a href="{{ url_for('lots.detail', lot_id=ap.lot_id) }}">{{ ap.lot.lot_no }}</a></td><td>{{ ap.reason }}<br><small>{{ ap.raised_by.full_name }} · {{ ap.created_at|dt }}</small></td>
+      <td>{% if current_user.can('inspection.approve') %}<form method="post" action="{{ url_for('quality.decide_appeal', appeal_id=ap.id) }}" class="stack" style="min-width:200px">{{ ui.csrf() }}
+        <input type="text" name="note" placeholder="{{ _('Decision note') }}" required>
+        <div class="row"><button class="btn sm primary" name="decision" value="accept">{{ _('Accept – re-inspect') }}</button><button class="btn sm danger" name="decision" value="reject">{{ _('Reject') }}</button></div></form>{% endif %}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No open requests.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>📜 {{ _('Recently approved') }}</h3></div>
+    {% if recent %}<table class="t">{% for i in recent %}<tr><td><a href="{{ url_for('quality.inspection', inspection_id=i.id) }}">{{ i.report_no }}</a></td><td>{{ i.lot.lot_no }}</td><td>{{ i.final_grade.code if i.final_grade else '-' }}</td><td>{{ ui.badge(i.result) }}</td><td><a class="btn sm" href="{{ url_for('quality.inspection_pdf', inspection_id=i.id) }}">PDF</a></td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty() }}{% endif %}
+  </div>
+</div>
+{% endblock %}

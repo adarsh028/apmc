@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('My statements') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Farmer payment statements'), farmer.farmer_code ~ ' · ' ~ farmer.full_name) }}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h2>{{ _('Statement per sale') }}</h2></div>
+    {% if orders %}<div class="table-wrap"><table class="t">
+      <tr><th>{{ _('Order') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Qty') }}</th><th class="num">{{ _('Net amount') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+      {% for o in orders %}<tr><td>{{ o.order_no }}<br><small>{{ o.created_at|d }}</small></td><td>{{ o.commodity.name }}</td><td class="num">{{ o.quantity }} {{ o.unit }}</td>
+        <td class="num">{{ o.farmer_net|inr }}</td><td>{{ ui.badge(o.status) }}</td>
+        <td><form method="post" data-no-lock>{{ ui.csrf() }}<input type="hidden" name="order" value="{{ o.order_no }}"><input type="hidden" name="fmt" value="pdf">
+          <button class="btn sm" type="submit">📄 PDF</button></form></td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty(_('No sales yet.')) }}{% endif %}
+  </div>
+  <form method="post" class="card" data-no-lock>
+    <div class="card-h"><h2>{{ _('Consolidated statement') }}</h2></div>
+    <div class="card-b stack">{{ ui.csrf() }}
+      {{ ui.field('date_from', _('From'), type='date', value=year_start.isoformat()) }}
+      {{ ui.field('date_to', _('To'), type='date', value=today.isoformat()) }}
+      {{ ui.field('fmt', _('Format'), type='select', value='pdf', options=[('pdf','PDF'),('xlsx','Excel'),('csv','CSV')]) }}
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Download') }}</button></div>
+  </form>
+</div>
+{% if history %}<div class="card mt"><div class="card-h"><h3>{{ _('Previously generated') }}</h3></div><table class="t">
+  {% for r in history %}<tr><td>{{ r.report_no }}</td><td>{{ (r.params or {}).get('order') or _('Consolidated') }}</td><td>{{ r.created_at|dt }}</td>
+  <td><a class="btn sm" href="{{ url_for('reports.export', report_id=r.id, fmt='pdf') }}">PDF</a></td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

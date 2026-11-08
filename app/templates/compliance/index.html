@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Compliance') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Compliance & regulatory'), _('Rule engine, violations, show-cause notices and regulatory audits')) %}
+  <form method="post" action="{{ url_for('compliance.run_checks') }}">{{ ui.csrf() }}<button class="btn primary" type="submit">▶ {{ _('Run automated checks') }}</button></form>
+{% endcall %}
+<div class="tabs">
+  {% for t, l in [('dashboard', _('Dashboard')), ('rules', _('Rules')), ('checks', _('Checks & violations')), ('notices', _('Show-cause notices')), ('audits', _('Regulatory audits'))] %}
+  <a href="{{ url_for('compliance.index', tab=t) }}" class="{{ 'active' if tab == t }}">{{ l }}</a>{% endfor %}
+</div>
+
+{% if tab == 'dashboard' %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Compliance rate'), (dash.compliance_pct ~ '%') if dash.compliance_pct is not none else '-', dash.total ~ ' ' ~ _('checks recorded'), true) }}
+  {{ ui.stat(_('Open violations'), dash.open|length) }}
+  {{ ui.stat(_('Overdue corrective actions'), dash.overdue|length) }}
+  {{ ui.stat(_('Active rules'), rules|selectattr('active')|list|length) }}
+</div>
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Results by rule') }}</h3></div>
+    {% if dash.by_rule %}<table class="t"><tr><th>{{ _('Rule') }}</th><th class="num">{{ _('Pass') }}</th><th class="num">{{ _('Fail') }}</th><th></th></tr>
+      {% for r in dash.by_rule %}{% set tot = r.PASS + r.FAIL %}<tr><td><span class="mono">{{ r.code }}</span><br><small>{{ r.name }}</small></td><td class="num">{{ r.PASS }}</td><td class="num">{{ r.FAIL }}</td>
+        <td style="width:120px"><div style="height:8px;background:var(--bad-bg);border-radius:4px;overflow:hidden"><div style="height:8px;width:{{ (100 * r.PASS / tot)|round if tot else 0 }}%;background:var(--ok)"></div></div></td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No checks yet. Run the automated checks.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Open violations') }}</h3></div>
+    {% if dash.open %}<table class="t">{% for c in dash.open[:12] %}<tr><td><a href="{{ url_for('compliance.check', check_id=c.id) }}">{{ c.check_no }}</a><br><small>{{ c.rule.name }}</small></td>
+      <td>{{ c.entity_type }} <span class="mono">{{ c.entity_ref }}</span><br><small>{{ c.details[:70] }}</small></td><td>{{ ui.badge(c.severity) }}<br><small style="color:{{ 'var(--bad)' if c in dash.overdue else 'inherit' }}">{{ _('due') }} {{ c.due_date|d }}</small></td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No open violations.')) }}{% endif %}
+  </div>
+</div>
+
+{% elif tab == 'rules' %}
+<div class="card mb"><div class="table-wrap"><table class="t">
+  <tr><th>{{ _('Code') }}</th><th>{{ _('Rule') }}</th><th>{{ _('Entity') }}</th><th>{{ _('Check') }}</th><th>{{ _('Severity') }}</th><th>{{ _('Active') }}</th><th></th></tr>
+  {% for r in rules %}<tr><td class="mono">{{ r.code }}</td><td><strong>{{ r.name }}</strong><br><small class="muted">{{ r.description }}</small>
+      <details><summary class="muted" style="cursor:pointer;font-size:.78rem">{{ _('Edit') }}</summary>
+        <form method="post" action="{{ url_for('compliance.update_rule', rule_id=r.id) }}" class="stack mt-s">{{ ui.csrf() }}
+          {{ ui.field('name', _('Name'), value=r.name) }}{{ ui.field('description', _('Description'), type='textarea', value=r.description) }}
+          {{ ui.field('severity', _('Severity'), type='select', value=r.severity, options=['LOW','MEDIUM','HIGH','CRITICAL']) }}
+          {{ ui.field('params', _('Parameters (JSON)'), type='textarea', value=(r.params|tojson) if r.params else '') }}
+          {{ ui.field('checklist', _('Manual checklist (one item per line)'), type='textarea', value=(r.checklist or [])|join('\n')) }}
+          <button class="btn sm primary" type="submit">{{ _('Save') }}</button></form></details></td>
+    <td>{{ r.entity_type }}</td><td><span class="badge neutral">{{ r.check_type }}</span></td><td>{{ ui.badge(r.severity) }}</td>
+    <td>{{ ui.badge('ACTIVE' if r.active else 'SUSPENDED', _('on') if r.active else _('off')) }}</td>
+    <td class="row">{{ ui.confirm_form(url_for('compliance.update_rule', rule_id=r.id), _('Disable') if r.active else _('Enable'), 'btn sm', _('Toggle this rule?'), fields={'toggle': 1}) }}
+      <a class="btn sm" href="{{ url_for('compliance.manual_form', rule_id=r.id) }}">{{ _('Manual check') }}</a></td></tr>{% endfor %}
+</table></div></div>
+<form method="post" action="{{ url_for('compliance.new_rule') }}" class="card"><div class="card-h"><h3>{{ _('New rule') }}</h3></div>
+  <div class="card-b form-grid">{{ ui.csrf() }}
+    {{ ui.field('code', _('Code'), required=True) }}{{ ui.field('name', _('Name'), required=True) }}
+    {{ ui.field('entity_type', _('Entity type'), type='select', options=entity_types, required=True) }}
+    {{ ui.field('check_type', _('Check type'), type='select', value='MANUAL', options=['MANUAL','BUYER_LICENCE_VALID','BUYER_KYC','DRIVER_DL_VALID','VEHICLE_DOCS_VALID','TRANSPORTER_APPROVED_ACTIVE','FARMER_BANK_VERIFIED','MARKET_FEE_COLLECTED','SEAL_INTEGRITY','DISPATCH_WITHOUT_PAYMENT','INSPECTION_MAKER_CHECKER','SETTLEMENT_DELAY']) }}
+    {{ ui.field('severity', _('Severity'), type='select', value='MEDIUM', options=['LOW','MEDIUM','HIGH','CRITICAL']) }}
+    {{ ui.field('description', _('Description'), type='textarea', cls='full') }}
+    {{ ui.field('checklist', _('Checklist items (manual rules, one per line)'), type='textarea', cls='full') }}
+  </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Create rule') }}</button></div></form>
+
+{% elif tab == 'checks' %}
+<div class="card">
+  {% call ui.search_bar(_('Check no., entity, violation…'), [('result', ['PASS','FAIL']), ('closure_status', ['OPEN','CLOSED','WAIVED','NA']), ('severity', ['CRITICAL','HIGH','MEDIUM','LOW']), ('rule_id', rules|opts('id','code'))]) %}<input type="hidden" name="tab" value="checks">{% endcall %}
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Check') }}</th><th>{{ _('Rule') }}</th><th>{{ _('Entity') }}</th><th>{{ _('Result') }}</th><th>{{ _('Details') }}</th><th>{{ _('Responsible / due') }}</th><th>{{ _('Closure') }}</th>{{ ui.sort_th(_('Checked'), 'checked') }}</tr>
+    {% for c in page.items %}<tr><td><a href="{{ url_for('compliance.check', check_id=c.id) }}">{{ c.check_no }}</a></td><td class="mono">{{ c.rule.code }}</td>
+      <td>{{ c.entity_type }}<br><a class="mono" href="{{ compliance_entity_url(c.entity_type, c.entity_id) }}">{{ c.entity_ref or c.entity_id }}</a></td>
+      <td>{{ ui.badge(c.result) }}{% if c.severity %} {{ ui.badge(c.severity) }}{% endif %}</td><td><small>{{ c.details }}</small></td>
+      <td>{{ c.responsible_officer.full_name if c.responsible_officer else '-' }}<br><small>{{ c.due_date|d }}</small></td>
+      <td>{{ ui.badge(c.closure_status) }}</td><td>{{ c.checked_at|dt }}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty() }}{% endif %}
+</div>
+
+{% elif tab == 'notices' %}
+<div class="card">
+  {% if page.items %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Notice') }}</th><th>{{ _('Issued to') }}</th><th>{{ _('Reason') }}</th><th>{{ _('Due') }}</th><th>{{ _('Status') }}</th><th>{{ _('Action') }}</th></tr>
+    {% for n in page.items %}<tr><td><a href="{{ url_for('compliance.notice', notice_id=n.id) }}">{{ n.notice_no }}</a><br><small>{{ n.created_at|d }}</small></td>
+      <td>{{ n.entity_type }} <span class="mono">{{ n.entity_ref }}</span><br><small>{{ n.issued_to.full_name if n.issued_to else '-' }}</small></td>
+      <td><small>{{ n.reason[:120] }}</small></td><td>{{ n.due_date|d }}</td><td>{{ ui.badge(n.status) }}</td><td>{{ n.action or '-' }}</td></tr>{% endfor %}</table></div>
+  {{ ui.pagination(page) }}{% else %}{{ ui.empty(_('No notices issued.')) }}{% endif %}
+  <div class="card-f"><small class="muted">{{ _('Issue a notice from a failed check, or directly:') }}</small>
+    <form method="post" action="{{ url_for('compliance.new_notice') }}" class="form-grid mt-s">{{ ui.csrf() }}
+      {{ ui.field('entity_type', _('Entity type'), type='select', options=['buyer','farmer','transporter','driver','vehicle'], required=True) }}
+      {{ ui.field('entity_id', _('Entity ID'), type='number', required=True) }}
+      {{ ui.field('entity_ref', _('Reference (code)')) }}
+      {{ ui.field('due_date', _('Response due'), type='date', required=True) }}
+      {{ ui.field('reason', _('Reason'), type='textarea', required=True, cls='full') }}
+      <div class="full row end"><button class="btn primary" type="submit">{{ _('Issue notice') }}</button></div></form></div>
+</div>
+
+{% elif tab == 'audits' %}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Regulatory audits') }}</h3></div>
+    {% if audits %}<table class="t"><tr><th>{{ _('Audit') }}</th><th>{{ _('Title') }}</th><th>{{ _('Period') }}</th><th>{{ _('Checks') }}</th><th>{{ _('Status') }}</th></tr>
+      {% for a in audits %}<tr><td><a href="{{ url_for('compliance.audit', audit_id=a.id) }}">{{ a.audit_no }}</a></td><td>{{ a.title }}</td><td>{{ a.period_from|d }} – {{ a.period_to|d }}</td><td>{{ a.checks.count() }}</td><td>{{ ui.badge(a.status) }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No audits planned.')) }}{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('compliance.plan_audit') }}" class="card"><div class="card-h"><h3>{{ _('Plan audit') }}</h3></div>
+    <div class="card-b stack">{{ ui.csrf() }}
+      {{ ui.field('title', _('Title'), required=True) }}{{ ui.field('scope', _('Scope'), type='textarea') }}
+      <div class="form-grid">{{ ui.field('period_from', _('From'), type='date') }}{{ ui.field('period_to', _('To'), type='date') }}</div>
+    </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Plan') }}</button></div></form>
+</div>
+{% endif %}
+{% endblock %}

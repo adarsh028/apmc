@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('My notices') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Show-cause notices addressed to me')) }}
+<div class="card">{% if rows %}<table class="t"><tr><th>{{ _('Notice') }}</th><th>{{ _('Reason') }}</th><th>{{ _('Due') }}</th><th>{{ _('Status') }}</th></tr>
+  {% for n in rows %}<tr><td><a href="{{ url_for('compliance.notice', notice_id=n.id) }}">{{ n.notice_no }}</a></td><td>{{ n.reason[:140] }}</td><td>{{ n.due_date|d }}</td><td>{{ ui.badge(n.status) }}</td></tr>{% endfor %}</table>
+{% else %}{{ ui.empty(_('You have no notices.')) }}{% endif %}</div>
+{% endblock %}

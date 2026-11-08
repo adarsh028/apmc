@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('New auction') }}{% endblock %}
+{% block content %}
+{% set lot = seal.lot %}
+{{ ui.page_head(_('List sealed lot for sale'), seal.seal_id ~ ' · ' ~ lot.commodity.name ~ ' · ' ~ lot.quantity ~ ' ' ~ lot.unit ~ ' · ' ~ _('grade') ~ ' ' ~ (lot.grade.code if lot.grade else '-'), [(_('Seals'), url_for('seals.index')), (seal.seal_id, url_for('seals.detail', seal_id=seal.seal_id))]) }}
+<div class="grid g-2-1">
+  <form method="post" class="card">{{ ui.csrf() }}
+    <div class="card-b form-grid">
+      {{ ui.field('mode', _('Sale mode'), type='select', value='AUCTION', options=[('AUCTION',_('Online auction (ascending bids)')),('DIRECT',_('Direct offers / tender (farmer selects)'))], required=True, cls='full') }}
+      {{ ui.field('opening_price', _('Opening / asking price (₹ per') ~ ' ' ~ lot.unit ~ ')', type='number', value=d.opening_price, required=True, attrs='step="0.01" min="0.01"') }}
+      {{ ui.field('reserve_price', _('Reserve price (hidden from buyers)'), type='number', value=d.reserve_price, required=True, attrs='step="0.01" min="0.01"', hint=(_('MSP') ~ ' ' ~ lot.commodity.msp_per_unit|inr) if lot.commodity.msp_per_unit else None) }}
+      {{ ui.field('min_increment', _('Minimum bid increment (₹)'), type='number', value=d.min_increment, required=True, attrs='step="1" min="1"') }}
+      <div></div>
+      {{ ui.field('start_at', _('Start (UTC)'), type='datetime-local', value=d.start_at, required=True) }}
+      {{ ui.field('end_at', _('End (UTC)'), type='datetime-local', value=d.end_at, required=True, hint=_('Anti-sniping') ~ ': ' ~ (ms.anti_snipe_seconds if ms else 60) ~ 's ' ~ _('extension')) }}
+      {{ ui.field('terms', _('Special terms'), type='textarea', cls='full', value=_('Lifting within 48 hours of payment authorization. Quality as per sealed inspection report.')) }}
+    </div>
+    <div class="card-f row end"><a class="btn ghost" href="{{ url_for('seals.detail', seal_id=seal.seal_id) }}">{{ _('Cancel') }}</a><button class="btn primary" type="submit">🔨 {{ _('Create & list') }}</button></div>
+  </form>
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Lot summary') }}</h3></div><div class="card-b">
+      {{ ui.kv([(_('Farmer'), lot.farmer.full_name), (_('Expected price'), lot.expected_price|inr if lot.expected_price else '-'), (_('Inspection'), seal.inspection.report_no if seal.inspection else '-'),
+                (_('Farmer accept window'), (ms.farmer_accept_hours if ms else 24) ~ ' h'), (_('Buyer deposit required'), (ms.min_deposit_pct if ms else 5) ~ '% ' ~ _('of bid value'))]) }}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>{{ _('Recent prices') }} · {{ lot.commodity.name }}</h3></div>
+      {% if recent %}<table class="t">{% for o in recent %}<tr><td>{{ o.created_at|d }}</td><td>{{ o.lot.grade.code if o.lot.grade else '-' }}</td><td class="num">{{ o.unit_price|inr }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty(_('No recent sales.')) }}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

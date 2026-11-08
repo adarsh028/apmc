@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Digital seals') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Digital produce seals'), _('QR / UID / RFID / NFC seals — SHA-256 hashed and Ed25519-signed, anchored on the ledger')) %}
+  <a class="btn primary" href="{{ url_for('seals.scan') }}">📷 {{ _('Scan seal') }}</a>
+{% endcall %}
+<div class="card">
+  {{ ui.search_bar(_('Seal ID, UID, tag, lot…'), [('status', statuses), ('encoding', ['QR','UID','RFID','NFC'])]) }}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Seal'), 'seal') }}<th>{{ _('UID / tag') }}</th><th>{{ _('Lot') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Qty') }}</th><th>{{ _('Grade') }}</th>{{ ui.sort_th(_('Issued'), 'created') }}{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for s in page.items %}
+    <tr>
+      <td><a class="mono" href="{{ url_for('seals.detail', seal_id=s.seal_id) }}"><strong>{{ s.seal_id }}</strong></a>{% if s.version > 1 %} <span class="badge info">v{{ s.version }}</span>{% endif %}</td>
+      <td class="mono">{{ s.uid_code }}{% if s.tag_id %}<br><small>{{ s.encoding }} {{ s.tag_id }}</small>{% endif %}</td>
+      <td>{{ s.lot.lot_no }}</td><td>{{ s.lot.commodity.name }}</td><td class="num">{{ s.lot.quantity }} {{ s.lot.unit }}</td>
+      <td>{{ s.lot.grade.code if s.lot.grade else '-' }}</td><td>{{ s.created_at|dt }}</td><td>{{ ui.badge(s.status) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No seals found.')) }}{% endif %}
+</div>
+{% endblock %}

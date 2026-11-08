@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ lot.lot_no }}{% endblock %}
+{% block content %}
+{% set seal = lot.active_seal %}
+{% set insp = lot.latest_inspection %}
+{% call ui.page_head(_('Produce lot') ~ ' ' ~ lot.lot_no, lot.commodity.local_name(current_locale) ~ ' · ' ~ lot.quantity ~ ' ' ~ lot.unit ~ ' · ' ~ lot.farmer.full_name, [(_('Produce lots'), url_for('lots.index'))]) %}
+  {{ ui.badge(lot.status) }}
+  {% if lot.status in ('DRAFT','REJECTED') and (is_owner or current_user.can('lot.register')) %}
+    <a class="btn" href="{{ url_for('lots.edit', lot_id=lot.id) }}">✏️ {{ _('Edit') }}</a>
+    {{ ui.confirm_form(url_for('lots.submit', lot_id=lot.id), _('Submit to APMC') if lot.status == 'DRAFT' else _('Resubmit'), 'btn primary', _('Submit this lot for APMC verification?')) }}
+  {% endif %}
+  {% if lot.status in ('DRAFT','SUBMITTED','VERIFIED','INSPECTION_SCHEDULED','REJECTED') and (is_owner or current_user.can('lot.verify')) %}
+    {{ ui.confirm_form(url_for('lots.withdraw', lot_id=lot.id), _('Withdraw'), 'btn ghost', _('Withdraw this lot?')) }}
+  {% endif %}
+{% endcall %}
+
+{% if lot.rejection_reason and lot.status == 'REJECTED' %}<div class="alert danger mb">{{ _('Rejected') }}: {{ lot.rejection_reason }}</div>{% endif %}
+
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Lot details') }}</h3><small>{{ _('Resubmissions') }}: {{ lot.resubmission_count or 0 }}</small></div><div class="card-b">
+      {{ ui.kv([(_('Farmer'), lot.farmer.full_name ~ ' (' ~ lot.farmer.farmer_code ~ ')'), (_('APMC'), lot.apmc.name),
+                (_('Commodity / variety'), lot.commodity.name ~ ' / ' ~ (lot.variety.name if lot.variety else '-')),
+                (_('Declared quantity'), lot.declared_qty ~ ' ' ~ lot.unit), (_('Verified net quantity'), (lot.net_qty ~ ' ' ~ lot.unit) if lot.net_qty is not none else '-'),
+                (_('Grade'), lot.grade.code ~ ' – ' ~ lot.grade.name if lot.grade else '-'), (_('Bags / packaging'), (lot.bags_count or '-') ~ ' / ' ~ (lot.packaging_type or '-')),
+                (_('Harvest date'), lot.harvest_date|d), (_('Expected sale date'), lot.expected_sale_date|d), (_('Expected price'), lot.expected_price|inr if lot.expected_price else '-'),
+                (_('Source location'), (lot.source_location.name ~ ' · ' if lot.source_location else '') ~ (lot.source_address or '')),
+                (_('Geolocation'), (lot.source_lat|string ~ ', ' ~ lot.source_lng|string) if lot.source_lat is not none else '-'),
+                (_('Landholding'), lot.landholding|string if lot.landholding else '-'), (_('Storage'), lot.storage_condition),
+                (_('Verified by'), (lot.verified_by.full_name ~ ' · ' ~ (lot.verified_at|dt)) if lot.verified_by else '-'), (_('Farmer notes'), lot.farmer_notes)]) }}
+      {% if lot.source_lat is not none %}<a class="btn sm mt-s" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ lot.source_lat }}&mlon={{ lot.source_lng }}#map=15/{{ lot.source_lat }}/{{ lot.source_lng }}">🗺️ {{ _('View on map') }}</a>{% endif %}
+    </div></div>
+
+    {% if current_user.can('lot.verify') and lot.status == 'SUBMITTED' %}
+    <div class="card"><div class="card-h"><h3>✅ {{ _('APMC verification (7.2)') }}</h3></div>
+      <form method="post" action="{{ url_for('lots.verify', lot_id=lot.id) }}" class="card-b">{{ ui.csrf() }}
+        {% for key, label in checklist %}<label class="check"><input type="checkbox" name="{{ key }}" value="1" required> {{ _(label) }}</label>{% endfor %}
+        <div class="field mt-s"><label>{{ _('Remarks') }}</label><input type="text" name="remarks"></div>
+        <div class="row end mt"><button class="btn primary" type="submit">{{ _('Verify lot') }}</button></div>
+      </form>
+      <div class="card-f">{{ ui.confirm_form(url_for('lots.reject', lot_id=lot.id), _('Reject'), 'btn danger sm', _('Reject this lot?'), reason=True, reason_label=_('Rejection reason')) }}</div>
+    </div>
+    {% endif %}
+
+    {% if current_user.can('lot.verify') and lot.status in ('VERIFIED','INSPECTION_SCHEDULED') %}
+    <div class="card"><div class="card-h"><h3>📅 {{ _('Schedule inspection & weighment') }}</h3></div>
+      <form method="post" action="{{ url_for('lots.schedule', lot_id=lot.id) }}" class="card-b form-grid">{{ ui.csrf() }}
+        {{ ui.field('inspector_id', _('Inspector / field officer'), type='select', options=inspectors|opts('id','full_name'), required=True) }}
+        {{ ui.field('scheduled_at', _('Date & time'), type='datetime-local', required=True) }}
+        {{ ui.field('mode', _('Mode'), type='select', value='PHYSICAL', options=[('PHYSICAL',_('Physical visit')),('REMOTE',_('Remote / video verification'))]) }}
+        {{ ui.field('notes', _('Notes')) }}
+        <div class="full row end"><button class="btn primary" type="submit">{{ _('Schedule') }}</button></div>
+      </form>
+      {% if lot.status == 'INSPECTION_SCHEDULED' %}<div class="card-f">{{ ui.confirm_form(url_for('lots.reject', lot_id=lot.id), _('Reject lot'), 'btn danger sm', reason=True) }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card"><div class="card-h"><h3>🔬 {{ _('Inspections') }}</h3>
+      {% if current_user.can('inspection.perform') and lot.status in ('VERIFIED','INSPECTION_SCHEDULED') %}
+        {{ ui.confirm_form(url_for('quality.start', lot_id=lot.id), _('Start inspection'), 'btn primary sm', _('Start the weighment & quality inspection now?')) }}{% endif %}</div>
+      {% if inspections %}<table class="t"><tr><th>{{ _('Report') }}</th><th>{{ _('Inspector') }}</th><th class="num">{{ _('Net') }}</th><th>{{ _('Grade') }}</th><th>{{ _('Result') }}</th><th>{{ _('Status') }}</th></tr>
+        {% for i in inspections %}<tr><td><a href="{{ url_for('quality.inspection', inspection_id=i.id) }}">{{ i.report_no }}</a>{% if i.is_retest %} <span class="badge info">{{ _('re-test') }}</span>{% endif %}</td><td>{{ i.inspector.full_name }}</td><td class="num">{{ i.net_weight or '-' }}</td><td>{{ i.final_grade.code if i.final_grade else '-' }}</td><td>{{ ui.badge(i.result) if i.result else '-' }}</td><td>{{ ui.badge(i.status) }}</td></tr>{% endfor %}
+      </table>{% else %}{{ ui.empty(_('No inspection yet.')) }}{% endif %}
+      {% if schedules %}<div class="card-f"><small><strong>{{ _('Schedule') }}:</strong>
+        {% for s in schedules %}{{ s.scheduled_at|dt }} · {{ s.inspector.full_name }} · {{ s.mode }} ({{ s.status }}){{ '; ' if not loop.last }}{% endfor %}</small></div>{% endif %}
+    </div>
+
+    {% if is_owner and insp and insp.status == 'APPROVED' and lot.status in ('INSPECTED','REJECTED') %}
+    <div class="card"><div class="card-h"><h3>⚖️ {{ _('Disagree with the result?') }}</h3></div>
+      <form method="post" action="{{ url_for('quality.appeal', inspection_id=insp.id) }}" class="card-b form-grid">{{ ui.csrf() }}
+        {{ ui.field('kind', _('Request'), type='select', value='RETEST', options=[('RETEST',_('Re-test')),('APPEAL',_('Appeal grade'))], required=True) }}
+        {{ ui.field('reason', _('Reason'), type='textarea', required=True, cls='full') }}
+        <div class="full row end"><button class="btn" type="submit">{{ _('Submit request') }}</button></div>
+      </form></div>
+    {% endif %}
+    {% if appeals %}<div class="card"><div class="card-h"><h3>{{ _('Re-test / appeal requests') }}</h3></div><table class="t">
+      {% for ap in appeals %}<tr><td>{{ ap.kind }}</td><td>{{ ap.reason }}<br><small>{{ ap.created_at|dt }}{% if ap.decision %} · {{ _('Decision') }}: {{ ap.decision }}{% endif %}</small></td><td>{{ ui.badge(ap.status) }}</td></tr>{% endfor %}
+    </table></div>{% endif %}
+
+    {% if photos %}<div class="card"><div class="card-h"><h3>📷 {{ _('Photos & documents') }}</h3></div><div class="card-b row">
+      {% for p in photos %}{% if p.mime_type and p.mime_type.startswith('image') %}<a href="{{ url_for('lots.photo', doc_id=p.id) }}" target="_blank"><img src="{{ url_for('lots.photo', doc_id=p.id) }}" alt="{{ p.title }}" style="height:96px;border-radius:6px;border:1px solid var(--border)"></a>
+      {% else %}<a class="btn sm" href="{{ url_for('lots.photo', doc_id=p.id) }}" target="_blank">📄 {{ p.original_filename }}</a>{% endif %}{% endfor %}
+    </div></div>{% endif %}
+    {% if is_owner or current_user.can('lot.verify') or current_user.can('inspection.perform') %}
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('lots.photos', lot_id=lot.id) }}" class="card"><div class="card-b row">{{ ui.csrf() }}
+      <input type="file" name="photos" multiple accept="image/*,.pdf" style="max-width:320px"><button class="btn sm" type="submit">⬆️ {{ _('Upload photos') }}</button></div></form>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>🔏 {{ _('Digital seal') }}</h3></div><div class="card-b">
+      {% if seal %}
+        <div class="seal-badge">{{ seal.seal_id }}</div>
+        <div class="mt-s">{{ ui.badge(seal.status) }} <small class="mono">{{ seal.uid_code }}</small></div>
+        {% if seal.qr_path %}<div class="qr mt-s"><img src="{{ url_for('static', filename=seal.qr_path) }}" alt="QR"></div>{% endif %}
+        <a class="btn block mt" href="{{ url_for('seals.detail', seal_id=seal.seal_id) }}">{{ _('Open seal') }} →</a>
+      {% elif lot.status == 'INSPECTED' and current_user.can('seal.issue') %}
+        <form method="post" action="{{ url_for('seals.generate', lot_id=lot.id) }}" class="stack">{{ ui.csrf() }}
+          {{ ui.field('encoding', _('Encoding'), type='select', value='QR', options=[('QR','QR code'),('UID','UID label'),('RFID','RFID tag'),('NFC','NFC tag')], required=True) }}
+          {{ ui.field('tag_id', _('RFID/NFC tag serial'), hint=_('Required for RFID / NFC (hex, min 8 chars)')) }}
+          <button class="btn primary" type="submit">🔏 {{ _('Generate digital seal') }}</button>
+        </form>
+      {% else %}<p class="muted">{{ _('A seal is generated after the inspection is approved with PASS.') }}</p>{% endif %}
+      {% for s in seals if s.status == 'REVOKED' %}<small class="muted">{{ _('Revoked') }}: {{ s.seal_id }}</small><br>{% endfor %}
+    </div></div>
+
+    {% if auctions %}<div class="card"><div class="card-h"><h3>🔨 {{ _('Auctions') }}</h3></div><table class="t">
+      {% for a in auctions %}<tr><td><a href="{{ url_for('auctions.detail', auction_id=a.id) }}">{{ a.auction_no }}</a></td><td class="num">{{ a.current_price|inr }}</td><td>{{ ui.badge(a.status) }}</td></tr>{% endfor %}
+    </table></div>{% endif %}
+    {% if order %}<div class="card"><div class="card-b row between"><span>🧾 {{ _('Sale order') }} <a href="{{ url_for('orders.detail', order_id=order.id) }}">{{ order.order_no }}</a></span>{{ ui.badge(order.status) }}</div></div>{% endif %}
+
+    <div class="card"><div class="card-h"><h3>🕒 {{ _('Status history') }}</h3></div><div class="card-b">
+      <ul class="timeline">{% for h in history|reverse %}<li class="{{ 'bad' if h.to_status in ('REJECTED','WITHDRAWN') else '' }}"><strong>{{ h.to_status|replace('_',' ')|title }}</strong>{% if h.note %} — {{ h.note }}{% endif %}<div class="when">{{ h.created_at|dt }}{% if h.actor %} · {{ h.actor.full_name }}{% endif %}</div></li>{% endfor %}</ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

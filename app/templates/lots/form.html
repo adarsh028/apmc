@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Edit lot') if lot else _('Register produce') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Edit produce lot') ~ ' ' ~ lot.lot_no if lot else _('Register produce at source'),
+               _('Register the commodity where it is stored. The APMC verifies, inspects and digitally seals it there — no need to transport unsold produce to the market yard.'),
+               [(_('Produce lots'), url_for('lots.index'))]) }}
+
+{% if not lot and farmers and not farmer %}
+<form method="get" class="card mb"><div class="card-b row">
+  <strong>{{ _('Staff-assisted registration') }}:</strong>
+  <select name="farmer_id" required style="max-width:360px">{% for f in farmers %}<option value="{{ f.id }}">{{ f.full_name }} · {{ f.farmer_code }} · {{ f.village }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">{{ _('Continue') }}</button>
+</div></form>
+{% elif farmer %}
+<form method="post" enctype="multipart/form-data" class="card" data-autogeo>
+  {{ ui.csrf() }}
+  {% if not lot and current_user.role != 'farmer' %}<input type="hidden" name="farmer_id" value="{{ farmer.id }}">{% endif %}
+  <div class="card-h"><h2>{{ farmer.full_name }} <small class="mono">{{ farmer.farmer_code }}</small></h2>{{ ui.badge(farmer.status) }}</div>
+  <div class="card-b">
+    {% if lot and lot.rejection_reason %}<div class="alert warning mb">{{ _('Rejected') }}: {{ lot.rejection_reason }} — {{ _('correct and resubmit.') }}</div>{% endif %}
+    <h3>{{ _('Commodity') }}</h3>
+    <div class="form-grid">
+      {{ ui.field('commodity_id', _('Commodity'), type='select', value=data.commodity_id, options=commodities|opts('id','name'), required=True, errors=errors, attrs='id="commodity"') }}
+      <div class="field {{ 'has-err' if errors.variety_id }}"><label for="variety">{{ _('Variety') }}</label>
+        <select id="variety" name="variety_id"><option value="">— {{ _('Select') }} —</option></select>
+        {% if errors.variety_id %}<div class="err">{{ errors.variety_id }}</div>{% endif %}</div>
+      {{ ui.field('declared_qty', _('Approximate quantity (quintal)'), type='number', value=data.declared_qty, required=True, errors=errors, attrs='step="0.001" min="0.001"') }}
+      {{ ui.field('bags_count', _('Number of bags / packages'), type='number', value=data.bags_count, attrs='min="0"') }}
+      {{ ui.field('packaging_type', _('Packaging'), type='select', value=data.packaging_type, options=packaging) }}
+      {{ ui.field('expected_price', _('Expected price (₹ per quintal)'), type='number', value=data.expected_price, attrs='step="0.01" min="0"') }}
+      {{ ui.field('harvest_date', _('Harvest date'), type='date', value=data.harvest_date, errors=errors) }}
+      {{ ui.field('expected_sale_date', _('Expected sale date'), type='date', value=data.expected_sale_date, errors=errors) }}
+    </div>
+    <h3 class="mt">{{ _('Source location (farm / warehouse / storage)') }}</h3>
+    <div class="form-grid">
+      {{ ui.field('source_location_id', _('APMC-authorised source location'), type='select', value=data.source_location_id, options=sources|opts('id','name'), errors=errors, hint=_('Or capture the GPS location below') if sources else _('No authorised location yet — capture GPS location below')) }}
+      {{ ui.field('landholding_id', _('Linked landholding'), type='select', value=data.landholding_id, options=lands|opts) }}
+      <div class="field full {{ 'has-err' if errors.source_lat }}"><label>{{ _('Geolocation of produce') }}</label>{{ ui.geo_capture('source_lat','source_lng', data.source_lat, data.source_lng) }}
+        {% if errors.source_lat %}<div class="err">{{ errors.source_lat }}</div>{% endif %}</div>
+      {{ ui.field('source_address', _('Address / landmark'), value=data.source_address, cls='full') }}
+      {{ ui.field('storage_condition', _('Storage condition'), value=data.storage_condition, hint=_('e.g. covered shed, dry, raised platform')) }}
+      {{ ui.field('expected_arrival_date', _('Expected available-from date'), type='date', value=data.expected_arrival_date) }}
+    </div>
+    <h3 class="mt">{{ _('Photos & notes') }}</h3>
+    <div class="form-grid">
+      <div class="field"><label>{{ _('Produce photographs / documents') }}</label><input type="file" name="photos" multiple accept="image/*,.pdf"><div class="hint">{{ _('JPG/PNG/PDF, up to 16 MB') }}</div></div>
+      {{ ui.field('farmer_notes', _('Notes for APMC'), type='textarea', value=data.farmer_notes) }}
+    </div>
+  </div>
+  <div class="card-f row end">
+    <a class="btn ghost" href="{{ url_for('lots.detail', lot_id=lot.id) if lot else url_for('lots.index') }}">{{ _('Cancel') }}</a>
+    <button class="btn" type="submit" name="action" value="draft">{{ _('Save draft') }}</button>
+    <button class="btn primary" type="submit" name="action" value="submit">{{ _('Save & submit to APMC') }}</button>
+  </div>
+</form>
+{% else %}
+<div class="alert warning">{{ _('Select a farmer to register produce on their behalf.') }}</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const V = {{ varieties|tojson }}; const sel = document.getElementById('commodity'), vs = document.getElementById('variety');
+  if (!sel) return; const cur = {{ (data.variety_id or '')|string|tojson }};
+  function fill(){ vs.innerHTML = '<option value="">— {{ _("Select") }} —</option>'; (V[sel.value]||[]).forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.textContent=n;if(String(id)===cur)o.selected=true;vs.appendChild(o);}); }
+  sel.addEventListener('change', fill); fill();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Gate dispatch') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Dispatch & gate verification'), _('Produce cannot leave until buyer, payment, transporter, driver, vehicle and seal are verified.'), [(_('Shipments'), url_for('shipments.index'))]) }}
+{% for r in rows %}
+{% set sh = r.sh %}
+<div class="card mb">
+  <div class="card-h">
+    <div><h3 style="margin:0"><a href="{{ url_for('shipments.detail', shipment_id=sh.id) }}">{{ sh.shipment_no }}</a> · {{ sh.vehicle.reg_no }}</h3>
+      <small class="muted">{{ sh.lot.commodity.name }} {{ sh.load_kg|int }} kg · {{ _('seal') }} <span class="mono">{{ sh.seal.seal_id }}</span> · {{ sh.order.buyer.business_name }} · {{ _('driver') }} {{ sh.driver.name }}</small></div>
+    <div class="row">{{ ui.badge(sh.status) }}{{ ui.badge('PASS' if r.ok else 'FAIL', _('All checks passed') if r.ok else _('Blocked')) }}</div>
+  </div>
+  <div class="card-b grid g2">
+    <ul class="checklist">{% for name, ok, detail in r.checks %}<li><span class="ic {{ 'ok' if ok else 'bad' }}">{{ '✓' if ok else '✕' }}</span><div>{{ _(name) }}<br><small class="muted">{{ detail }}</small></div></li>{% endfor %}</ul>
+    <div>
+      {% if sh.status == 'PICKUP_VERIFIED' %}
+      <form method="post" action="{{ url_for('shipments.authorize', shipment_id=sh.id) }}" class="stack" data-autogeo data-confirm="{{ _('Authorize gate-out for') }} {{ sh.vehicle.reg_no }}?">
+        {{ ui.csrf() }}<input type="hidden" name="lat"><input type="hidden" name="lng">
+        {{ ui.field('gate_pass_no', _('Gate pass number (verify against document)'), required=True, hint=_('Expected') ~ ': ' ~ sh.gate_pass_no[:3] ~ '…') }}
+        {{ ui.field('gate_id', _('Gate'), type='select', value=sh.gate_id, options=gates|opts('id','name')) }}
+        <button class="btn {{ 'primary' if r.ok else 'danger' }}" type="submit">{{ _('Authorize dispatch') if r.ok else _('Attempt dispatch (will be blocked)') }}</button>
+      </form>
+      {% else %}
+        <div class="alert warning">{{ _('Waiting for') }} {{ _('transporter confirmation') if sh.status == 'ASSIGNED' else _('seal scan at pickup') }}.</div>
+      {% endif %}
+      <a class="btn sm ghost mt-s" href="{{ url_for('shipments.gate_pass_pdf', shipment_id=sh.id) }}" target="_blank">🎫 {{ _('Gate pass PDF') }}</a>
+    </div>
+  </div>
+</div>
+{% else %}<div class="card mb">{{ ui.empty(_('No consignments waiting at the gate.')) }}</div>{% endfor %}
+
+<div class="card"><div class="card-h"><h3>{{ _('Recently dispatched') }}</h3></div>
+  {% if recent %}<table class="t"><tr><th>{{ _('Shipment') }}</th><th>{{ _('Vehicle') }}</th><th>{{ _('Gate') }}</th><th>{{ _('Gate-out') }}</th><th>{{ _('Authorized by') }}</th><th>{{ _('Status') }}</th></tr>
+    {% for s in recent %}<tr><td><a href="{{ url_for('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a></td><td>{{ s.vehicle.reg_no }}</td><td>{{ s.gate.name if s.gate else '-' }}</td><td>{{ s.dispatched_at|dt }}</td><td>{{ s.dispatch_authorized_by.full_name if s.dispatch_authorized_by else '-' }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}</table>
+  {% else %}{{ ui.empty() }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Blockchain ledger') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Tamper-evident ledger'), _('Permissioned, hash-chained ledger with Merkle-rooted, signed blocks. Only hashes are stored — never personal data.')) %}
+  {{ ui.confirm_form(url_for('ledger.seal_block'), '📦 ' ~ _('Seal pending block'), 'btn', _('Seal all pending entries into a new block?')) }}
+  <form method="post" action="{{ url_for('ledger.verify') }}">{{ ui.csrf() }}<button class="btn primary" type="submit">🔍 {{ _('Verify chain') }}</button></form>
+{% endcall %}
+{% if verify %}
+<div class="card mb" style="border-left:5px solid {{ 'var(--ok)' if verify.ok and verify.audit_ok else 'var(--bad)' }}"><div class="card-b">
+  <strong>{{ _('Ledger') }}: {{ _('OK') if verify.ok else _('TAMPERED') }}</strong> — {{ verify.entries }} {{ _('entries') }}, {{ verify.blocks }} {{ _('blocks') }} ·
+  <strong>{{ _('Audit trail') }}: {{ _('OK') if verify.audit_ok else _('BROKEN at row') ~ ' ' ~ verify.audit_broken }}</strong> ({{ verify.audit_rows }} {{ _('rows') }})
+  {% if verify.problems %}<ul class="mt-s">{% for p in verify.problems %}<li class="mono" style="color:var(--bad)">{{ p }}</li>{% endfor %}</ul>{% endif %}
+</div></div>
+{% endif %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Ledger entries'), total, None, true) }}
+  {{ ui.stat(_('Blocks'), block_count) }}
+  {{ ui.stat(_('Pending (unblocked)'), pending) }}
+  {{ ui.stat(_('Latest block'), '#' ~ blocks[0].b.height if blocks else '-', blocks[0].b.created_at|dt if blocks else None) }}
+</div>
+<div class="card mb"><div class="card-h"><h3>⛓ {{ _('Blocks') }}</h3></div>
+  {% if blocks %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Height') }}</th><th>{{ _('Block hash') }}</th><th>{{ _('Merkle root') }}</th><th>{{ _('Previous') }}</th><th class="num">{{ _('Entries') }}</th><th>{{ _('Signature') }}</th><th>{{ _('Created') }}</th></tr>
+    {% for r in blocks %}<tr><td><a href="{{ url_for('ledger.block', height=r.b.height) }}">#{{ r.b.height }}</a></td>
+      <td class="mono">{{ r.b.block_hash[:20] }}…</td><td class="mono">{{ r.b.merkle_root[:16] }}…</td><td class="mono">{{ r.b.prev_block_hash[:12] }}…</td>
+      <td class="num">{{ r.b.entry_count }}</td><td>{{ ui.badge('VALID' if r.sig_ok else 'INVALID') }}<br><small>{{ r.b.signer_key_id }}</small></td><td>{{ r.b.created_at|dt }}</td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No blocks sealed yet.')) }}{% endif %}
+</div>
+<div class="card">
+  {% call ui.search_bar(_('Entity ref, tx ref or hash…'), [('event_type', event_types), ('block', [('pending', _('Pending only'))])]) %}{% endcall %}
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th('#', 'seq') }}<th>{{ _('Event') }}</th><th>{{ _('Entity') }}</th><th>{{ _('Tx ref') }}</th><th>{{ _('Payload hash') }}</th><th>{{ _('Entry hash') }}</th><th>{{ _('Block') }}</th><th>{{ _('Time') }}</th></tr>
+    {% for e in page.items %}<tr><td class="mono">{{ e.seq }}</td><td>{{ e.event_type|replace('_',' ')|title }}</td>
+      <td><a href="{{ url_for('ledger.entity', ref=e.entity_ref) }}">{{ e.entity_ref }}</a><br><small>{{ e.entity_type }}</small></td>
+      <td class="mono" style="font-size:.72rem">{{ e.tx_ref[:18] }}…</td><td class="mono" style="font-size:.72rem">{{ e.payload_hash[:16] }}…</td>
+      <td class="mono" style="font-size:.72rem">{{ e.entry_hash[:16] }}…</td>
+      <td>{% if e.block %}<a href="{{ url_for('ledger.block', height=e.block.height) }}">#{{ e.block.height }}</a>{% else %}<span class="badge warn">{{ _('pending') }}</span>{% endif %}</td><td>{{ e.created_at|dt }}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty() }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ d.title }}{% endblock %}
+{% block content %}
+{% call ui.page_head(d.title, d.doc_no ~ ' · v' ~ d.version ~ ' · ' ~ d.category|replace('_',' ')|title, [(_('Documents'), url_for('documents.index'))]) %}
+  <a class="btn primary" href="{{ url_for('documents.download', doc_id=d.id) }}">⬇ {{ _('Download') }}</a>
+  {% if d.mime_type in ('application/pdf','image/png','image/jpeg','image/webp') %}<a class="btn" target="_blank" href="{{ url_for('documents.download', doc_id=d.id, inline=1) }}">👁 {{ _('View') }}</a>{% endif %}
+{% endcall %}
+{% if not d.is_latest %}<div class="alert warning mb">{{ _('This is an older version.') }}</div>{% endif %}
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Details') }}</h3>{{ ui.badge(d.verification_status) }}</div><div class="card-b">
+      {{ ui.kv([(_('File'), d.original_filename ~ ' (' ~ d.mime_type ~ ', ' ~ d.size_bytes ~ ' bytes)'), (_('Owner'), d.owner_type ~ ' #' ~ d.owner_id), (_('Visibility'), d.visibility), (_('Issued on'), d.issued_on|d), (_('Expires on'), d.expires_on|d), (_('Uploaded by'), (d.uploaded_by.full_name if d.uploaded_by else '-') ~ ' · ' ~ (d.created_at|dt)), (_('Verified by'), (d.verified_by.full_name ~ ' · ' ~ (d.verified_at|dt)) if d.verified_by else None), (_('Verification note'), d.verification_note), (_('Storage'), d.storage_backend ~ ':' ~ d.storage_ref), (_('Retention until'), d.retention_until|d), (_('Archived'), _('Yes') if d.archived else _('No'))]) }}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>{{ _('Integrity & signature') }}</h3></div><div class="card-b">
+      <ul class="checklist">
+        <li><span class="ic {{ 'ok' if integrity else 'bad' }}">{{ '✓' if integrity else '✕' }}</span><div>{{ _('Stored file matches SHA-256 checksum') }}<br><span class="mono" style="font-size:.72rem;word-break:break-all">{{ d.sha256 }}</span></div></li>
+        <li><span class="ic {{ 'ok' if sig else 'bad' }}">{{ '✓' if sig else ('–' if sig is none else '✕') }}</span><div>{{ _('Detached digital signature') }}: {% if sig is none %}{{ _('not signed') }}{% elif sig %}{{ _('valid') }} — {{ d.signer }}{% else %}{{ _('INVALID') }}{% endif %}</div></li>
+      </ul>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>{{ _('Version history') }}</h3></div>
+      <table class="t">{% for v in versions %}<tr style="{{ 'font-weight:600' if v.id == d.id }}"><td>v{{ v.version }}{% if v.is_latest %} <span class="badge ok">{{ _('latest') }}</span>{% endif %}</td><td><a href="{{ url_for('documents.detail', doc_id=v.id) }}">{{ v.original_filename }}</a></td><td class="mono"><small>{{ v.sha256[:16] }}…</small></td><td>{{ v.created_at|dt }}</td><td>{{ ui.badge(v.verification_status) }}</td></tr>{% endfor %}</table>
+      {% if can_manage and d.is_latest %}
+      <form method="post" action="{{ url_for('documents.new_version', doc_id=d.id) }}" enctype="multipart/form-data" class="card-f row">{{ ui.csrf() }}
+        <input type="file" name="file" required style="flex:1"><input type="date" name="expires_on" title="{{ _('New expiry') }}" style="width:auto"><button class="btn sm" type="submit">{{ _('Upload new version') }}</button></form>{% endif %}
+    </div>
+  </div>
+  <div class="stack">
+    {% if current_user.can('document.verify') %}
+    <div class="card"><div class="card-h"><h3>{{ _('Verification') }}</h3></div><div class="card-b stack">
+      <form method="post" action="{{ url_for('documents.verify', doc_id=d.id) }}" class="stack">{{ ui.csrf() }}
+        <input type="text" name="reason" placeholder="{{ _('Note (required to reject)') }}">
+        <div class="row"><button class="btn primary sm" name="decision" value="approve">{{ _('Mark verified') }}</button><button class="btn danger sm" name="decision" value="reject">{{ _('Reject') }}</button></div></form>
+      {{ ui.confirm_form(url_for('documents.sign', doc_id=d.id), '✍️ ' ~ _('Apply APMC digital signature'), 'btn sm', _('Digitally sign this document checksum?')) }}
+    </div></div>{% endif %}
+    {% if can_manage %}
+    <div class="card"><div class="card-h"><h3>{{ _('Access permissions') }}</h3></div><div class="card-b">
+      <table class="t">{% for a in access %}<tr><td>{{ users[a.user_id].full_name if a.user_id else (_('Role') ~ ': ' ~ Role.LABELS.get(a.role, a.role)) }}</td><td>{{ ui.confirm_form(url_for('documents.revoke', access_id=a.id), _('Revoke'), 'btn sm ghost', _('Revoke access?')) }}</td></tr>{% else %}<tr><td class="muted">{{ _('Only owner, uploader and authorised officers') }}</td></tr>{% endfor %}</table>
+      <form method="post" action="{{ url_for('documents.grant', doc_id=d.id) }}" class="stack mt-s">{{ ui.csrf() }}
+        <input type="text" name="username" placeholder="{{ _('Username') }}">
+        <select name="role"><option value="">— {{ _('or a role') }} —</option>{% for r in roles %}<option value="{{ r }}">{{ Role.LABELS[r] }}</option>{% endfor %}</select>
+        <button class="btn sm" type="submit">{{ _('Grant view access') }}</button></form>
+    </div></div>
+    <div class="card"><div class="card-b">{{ ui.confirm_form(url_for('documents.archive', doc_id=d.id), _('Restore from archive') if d.archived else _('Archive'), 'btn sm', _('Change archive state?'), {'archived': '0' if d.archived else '1'}) }}</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

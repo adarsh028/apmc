@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Buyers / Traders') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Buyer & trader registry'), _('Licences, KYC, deposits, credit limits and approval')) %}
+  <a class="btn sm" href="{{ url_for('buyers.index', licence='expired') }}">⚠️ {{ _('Expired licences') }}</a>
+{% endcall %}
+<div class="grid g4 mb">
+  {% for s in statuses[:4] %}<a class="card stat" href="{{ url_for('buyers.index', status=s) }}"><span class="label">{{ s|title }}</span><span class="value">{{ counts.get(s, 0) }}</span></a>{% endfor %}
+</div>
+<div class="card">
+  {{ ui.search_bar(_('Business, code, contact, licence, GSTIN'), [('status', statuses), ('buyer_type', types)]) }}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Code'), 'code') }}{{ ui.sort_th(_('Business'), 'name') }}<th>{{ _('Type') }}</th><th>{{ _('Licence') }}</th>{{ ui.sort_th(_('Valid to'), 'licence') }}{{ ui.sort_th(_('Deposit'), 'deposit', 'num') }}<th class="num">{{ _('Credit limit') }}</th><th class="num">{{ _('Available') }}</th>{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for b in page.items %}
+    <tr>
+      <td><a class="mono" href="{{ url_for('buyers.detail', buyer_id=b.id) }}">{{ b.buyer_code }}</a></td>
+      <td>{{ b.business_name }}<br><small>{{ b.contact_name }} · {{ b.mobile or '' }}</small></td><td>{{ b.buyer_type }}</td>
+      <td class="mono">{{ b.licence_no or '-' }}</td>
+      <td>{% if b.licence_valid() %}{{ b.licence_valid_to|d }}{% else %}<span class="badge bad">{{ b.licence_valid_to|d if b.licence_valid_to else _('missing') }}</span>{% endif %}</td>
+      <td class="num">{{ b.security_deposit|inr }}</td><td class="num">{{ b.credit_limit|inr }}</td><td class="num">{{ b.available_limit|inr }}</td>
+      <td>{{ ui.badge(b.status) }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No buyers match the filters.')) }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('APMC settings') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(a.name, a.code ~ ' · ' ~ (a.district or '') ~ ', ' ~ (a.state or '')) %}
+  {% if current_user.role == 'admin' %}
+  <form method="get" class="row"><input type="hidden" name="tab" value="{{ tab }}">
+    <select name="apmc_id" onchange="this.form.submit()" style="width:auto">{% for x in apmcs %}<option value="{{ x.id }}" {{ 'selected' if x.id == a.id }}>{{ x.code }} — {{ x.name }}</option>{% endfor %}</select></form>
+  {% endif %}
+{% endcall %}
+<div class="tabs">
+  {% for k, l in [('profile', _('Profile')), ('yards', _('Yards & gates')), ('warehouses', _('Warehouses')), ('departments', _('Departments & officers')), ('sources', _('Source locations')), ('fees', _('Fees & charges')), ('market', _('Market settings')), ('workflow', _('Approval workflow')), ('inspections', _('Inspection calendar'))] %}
+  <a class="{{ 'active' if tab == k }}" href="{{ url_for('apmc.index', tab=k, apmc_id=a.id) }}">{{ l }}</a>{% endfor %}
+</div>
+
+{% if tab == 'profile' %}
+<div class="grid g-2-1">
+  <form method="post" action="{{ url_for('apmc.profile', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>{{ _('APMC profile') }}</h3></div>
+    <div class="card-b form-grid">
+      <div class="field"><label>{{ _('Code') }}</label><input type="text" value="{{ a.code }}" disabled></div>
+      {{ ui.field('name', _('Name'), value=a.name, required=True) }}{{ ui.field('licence_no', _('Registration / licence no.'), value=a.licence_no) }}
+      {{ ui.field('district', _('District'), value=a.district) }}{{ ui.field('state', _('State'), value=a.state) }}
+      {{ ui.field('phone', _('Phone'), value=a.phone) }}{{ ui.field('email', _('Email'), type='email', value=a.email) }}
+      {{ ui.field('address', _('Address'), value=a.address, cls='full') }}
+      <div class="field full"><label>{{ _('Location') }}</label>{{ ui.geo_capture('lat','lng', a.lat, a.lng) }}</div>
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save') }}</button></div>
+  </form>
+  {% if current_user.role == 'admin' %}
+  <form method="post" action="{{ url_for('apmc.create_apmc') }}" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>{{ _('Onboard a new APMC') }}</h3></div>
+    <div class="card-b stack">{{ ui.field('code', _('Code'), required=True, hint='e.g. AKL001') }}{{ ui.field('name', _('Name'), required=True) }}{{ ui.field('district', _('District')) }}{{ ui.field('state', _('State'), value='Maharashtra') }}{{ ui.geo_capture() }}</div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Create APMC') }}</button></div>
+  </form>{% endif %}
+</div>
+
+{% elif tab == 'yards' %}
+<div class="grid g2">
+  {% for y in yards %}
+  <div class="card"><div class="card-h"><h3>{{ y.name }} <small class="mono">{{ y.code }}</small></h3>
+    <div class="row">{{ ui.badge('ACTIVE' if y.active else 'SUSPENDED', _('active') if y.active else _('inactive')) }}{{ ui.confirm_form(url_for('apmc.toggle', kind='yard', obj_id=y.id), _('Deactivate') if y.active else _('Activate'), 'btn sm', _('Change yard status?')) }}</div></div>
+    <div class="card-b"><small class="muted">{{ y.address or '' }}</small>
+      <table class="t mt-s"><tr><th>{{ _('Gate') }}</th><th>{{ _('Type') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+        {% for g in y.gates %}<tr><td>{{ g.name }} <small class="mono">{{ g.code }}</small></td><td>{{ g.gate_type }}</td><td>{{ ui.badge('ACTIVE' if g.active else 'SUSPENDED', _('active') if g.active else _('inactive')) }}</td><td>{{ ui.confirm_form(url_for('apmc.toggle', kind='gate', obj_id=g.id), _('Toggle'), 'btn sm', _('Change gate status?')) }}</td></tr>{% else %}<tr><td colspan="4" class="muted">{{ _('No gates') }}</td></tr>{% endfor %}
+      </table>
+    </div>
+    <form method="post" action="{{ url_for('apmc.add_gate', yard_id=y.id) }}" class="card-f row">{{ ui.csrf() }}
+      <input type="text" name="code" placeholder="{{ _('Code') }}" required style="width:80px"><input type="text" name="name" placeholder="{{ _('Gate name') }}" required style="width:160px">
+      <select name="gate_type" style="width:auto"><option>IN</option><option>OUT</option><option selected>BOTH</option></select><button class="btn sm" type="submit">{{ _('Add gate') }}</button></form>
+  </div>
+  {% endfor %}
+  <form method="post" action="{{ url_for('apmc.add_yard', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>{{ _('Add market yard') }}</h3></div>
+    <div class="card-b stack">{{ ui.field('code', _('Code'), required=True) }}{{ ui.field('name', _('Name'), required=True) }}{{ ui.field('address', _('Address')) }}{{ ui.geo_capture() }}</div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Add yard') }}</button></div>
+  </form>
+</div>
+
+{% elif tab == 'warehouses' %}
+<div class="card mb">{% if warehouses %}<div class="table-wrap"><table class="t">
+  <tr><th>{{ _('Warehouse') }}</th><th>{{ _('Operator') }}</th><th class="num">{{ _('Capacity (MT)') }}</th><th>WDRA</th><th>{{ _('Location') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+  {% for w in warehouses %}<tr><td>{{ w.name }} <small class="mono">{{ w.code or '' }}</small></td><td>{{ w.operator or '-' }}</td><td class="num">{{ w.capacity_mt or '-' }}</td><td class="mono">{{ w.wdra_reg_no or '-' }}</td><td class="mono"><small>{{ w.lat }}, {{ w.lng }}</small></td><td>{{ ui.badge('ACTIVE' if w.active else 'SUSPENDED', _('active') if w.active else _('inactive')) }}</td><td>{{ ui.confirm_form(url_for('apmc.toggle', kind='warehouse', obj_id=w.id), _('Toggle'), 'btn sm', _('Change status?')) }}</td></tr>{% endfor %}
+</table></div>{% else %}{{ ui.empty() }}{% endif %}</div>
+<form method="post" action="{{ url_for('apmc.add_warehouse', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+  <div class="card-h"><h3>{{ _('Add warehouse') }}</h3></div>
+  <div class="card-b form-grid">{{ ui.field('code', _('Code')) }}{{ ui.field('name', _('Name'), required=True) }}{{ ui.field('operator', _('Operator')) }}{{ ui.field('capacity_mt', _('Capacity (MT)'), type='number') }}{{ ui.field('wdra_reg_no', _('WDRA reg. no.')) }}{{ ui.field('address', _('Address')) }}
+    <div class="field full">{{ ui.geo_capture() }}</div>
+    <label class="check full"><input type="checkbox" name="as_source" value="1" checked> {{ _('Authorise as a sealing source location') }}</label></div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Add warehouse') }}</button></div>
+</form>
+
+{% elif tab == 'departments' %}
+<div class="grid g-1-2">
+  <div class="card"><div class="card-h"><h3>{{ _('Departments') }}</h3></div>
+    <table class="t">{% for d in departments %}<tr><td>{{ d.name }}</td><td>
+      <form method="post" action="{{ url_for('apmc.set_head', dept_id=d.id) }}" class="row">{{ ui.csrf() }}
+        <select name="head_user_id" style="width:auto"><option value="">— {{ _('head') }} —</option>{% for u in staff %}<option value="{{ u.id }}" {{ 'selected' if d.head_user_id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select><button class="btn sm" type="submit">✓</button></form></td></tr>{% endfor %}</table>
+    <form method="post" action="{{ url_for('apmc.add_department', apmc_id=a.id) }}" class="card-f row">{{ ui.csrf() }}<input type="text" name="name" placeholder="{{ _('New department') }}" required style="flex:1"><button class="btn sm primary" type="submit">{{ _('Add') }}</button></form>
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Officers & role assignment') }}</h3>{% if has_endpoint('admin.index') and current_user.role == 'admin' %}<a class="btn sm ghost" href="{{ url_for('admin.index', tab='users') }}">{{ _('Create staff user') }} →</a>{% endif %}</div>
+    <div class="table-wrap"><table class="t"><tr><th>{{ _('Officer') }}</th><th>{{ _('Role') }}</th><th>{{ _('Department') }}</th><th>{{ _('Designation') }}</th><th></th></tr>
+      {% for u in staff %}<tr><form method="post" action="{{ url_for('apmc.assign_staff', user_id=u.id, apmc_id=a.id) }}">{{ ui.csrf() }}
+        <td>{{ u.full_name }}<br><small class="mono">{{ u.username }}</small>{% if not u.is_active %} <span class="badge bad">{{ _('inactive') }}</span>{% endif %}</td>
+        <td><select name="role" style="width:auto">{% for r in staff_roles %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ Role.LABELS[r] }}</option>{% endfor %}</select></td>
+        <td><select name="department_id" style="width:auto"><option value="">—</option>{% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if u.department_id == d.id }}>{{ d.name }}</option>{% endfor %}</select></td>
+        <td><input type="text" name="designation" value="{{ u.designation or '' }}" style="width:150px"></td>
+        <td><button class="btn sm" type="submit">{{ _('Save') }}</button></td></form></tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+
+{% elif tab == 'sources' %}
+<div class="row mb">{% for s in ['PENDING','APPROVED','REJECTED','SUSPENDED'] %}<a class="btn sm {{ 'primary' if status == s }}" href="{{ url_for('apmc.index', tab='sources', status=s, apmc_id=a.id) }}">{{ s|title }} ({{ counts.get(s, 0) }})</a>{% endfor %}</div>
+<div class="card mb">{% if sources %}<div class="table-wrap"><table class="t">
+  <tr><th>{{ _('Location') }}</th><th>{{ _('Type') }}</th><th>{{ _('Farmer') }}</th><th>{{ _('Geo') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+  {% for s in sources %}<tr><td>{{ s.name }}<br><small>{{ s.address or s.village or '' }}</small></td><td>{{ s.location_type }}</td>
+    <td>{% if s.farmer %}<a href="{{ url_for('farmers.detail', farmer_id=s.farmer_id) }}">{{ s.farmer.full_name }}</a>{% else %}-{% endif %}</td>
+    <td class="mono"><small>{{ s.lat }}, {{ s.lng }}</small></td><td>{{ ui.badge(s.status) }}<br><small>{{ s.remarks or '' }}</small></td>
+    <td class="row">{% if s.status != 'APPROVED' %}{{ ui.confirm_form(url_for('farmers.decide_source', source_id=s.id), _('Authorise'), 'btn sm primary', _('Authorise source location after field verification?'), {'status':'APPROVED'}) }}{% endif %}
+      {% if s.status == 'PENDING' %}{{ ui.confirm_form(url_for('farmers.decide_source', source_id=s.id), _('Reject'), 'btn sm danger', _('Reject?'), {'status':'REJECTED'}, reason=True) }}{% elif s.status == 'APPROVED' %}{{ ui.confirm_form(url_for('farmers.decide_source', source_id=s.id), _('Suspend'), 'btn sm danger', _('Suspend?'), {'status':'SUSPENDED'}, reason=True) }}{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}{{ ui.empty(_('Nothing in this state.')) }}{% endif %}</div>
+<form method="post" action="{{ url_for('apmc.add_source', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+  <div class="card-h"><h3>{{ _('Authorise a common source location (FPO centre, collection centre, storage)') }}</h3></div>
+  <div class="card-b form-grid">{{ ui.field('name', _('Name'), required=True) }}{{ ui.field('location_type', _('Type'), type='select', options=['FPO','COLLECTION','STORAGE','WAREHOUSE'], required=True) }}
+    {{ ui.field('address', _('Address')) }}{{ ui.field('village', _('Village')) }}{{ ui.field('warehouse_id', _('Warehouse'), type='select', options=warehouses|opts('id','name')) }}
+    <div class="field">{{ ui.geo_capture() }}</div></div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Authorise') }}</button></div>
+</form>
+
+{% elif tab == 'fees' %}
+<div class="card mb"><div class="card-h"><h3>{{ _('Fee & statutory charge versions') }}</h3><small>{{ _('Sale orders snapshot the version in force at time of sale') }}</small></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Scope') }}</th><th class="num">{{ _('Market fee %%') }}</th><th class="num">{{ _('Cess %%') }}</th><th class="num">GST %</th><th class="num">{{ _('Farmer ded. %%') }}</th><th class="num">{{ _('Hamali /qtl') }}</th><th class="num">{{ _('Weighing /qtl') }}</th><th class="num">{{ _('Transport /qtl/km') }}</th><th>{{ _('Effective') }}</th><th>{{ _('State') }}</th><th></th></tr>
+    {% for f in fees %}{% set in_force = f.active and f.effective_from <= today and (f.effective_to is none or f.effective_to >= today) %}
+    <tr><td>{{ f.commodity.name if f.commodity else _('All commodities (default)') }}</td><td class="num">{{ f.market_fee_pct }}</td><td class="num">{{ f.supervision_cess_pct }}</td><td class="num">{{ f.gst_pct_on_fee }}</td><td class="num">{{ f.farmer_deduction_pct }}</td><td class="num">{{ f.handling_per_unit|inr }}</td><td class="num">{{ f.weighing_per_unit|inr }}</td><td class="num">{{ f.transport_rate_per_km_unit|inr }}</td>
+      <td>{{ f.effective_from|d }} → {{ f.effective_to|d if f.effective_to else _('open') }}</td>
+      <td>{% if in_force %}{{ ui.badge('ACTIVE', _('in force')) }}{% elif not f.active %}{{ ui.badge('CANCELLED', _('inactive')) }}{% elif f.effective_from > today %}{{ ui.badge('SCHEDULED', _('scheduled')) }}{% else %}{{ ui.badge('CLOSED', _('expired')) }}{% endif %}</td>
+      <td>{% if f.active %}{{ ui.confirm_form(url_for('apmc.toggle', kind='fee', obj_id=f.id), _('Deactivate'), 'btn sm', _('Deactivate this fee version?')) }}{% endif %}</td></tr>{% endfor %}
+  </table></div></div>
+<form method="post" action="{{ url_for('apmc.add_fee', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+  <div class="card-h"><h3>{{ _('Add new fee version') }}</h3></div>
+  <div class="card-b form-grid">
+    {{ ui.field('commodity_id', _('Commodity (blank = default for all)'), type='select', options=commodities|opts('id','name')) }}{{ ui.field('effective_from', _('Effective from'), type='date', value=today, required=True) }}
+    {{ ui.field('market_fee_pct', _('Market fee %% (buyer)'), type='number', value='1.05', attrs='step="0.001"', required=True) }}{{ ui.field('supervision_cess_pct', _('Supervision cess %% (buyer)'), type='number', value='0.05', attrs='step="0.001"') }}
+    {{ ui.field('gst_pct_on_fee', _('GST %% on fee'), type='number', value='0', attrs='step="0.001"') }}{{ ui.field('farmer_deduction_pct', _('Farmer deduction %%'), type='number', value='0', attrs='step="0.001"', hint=_('Normally zero - no commission from farmers')) }}
+    {{ ui.field('handling_per_unit', _('Hamali per quintal (farmer)'), type='number', value='8', attrs='step="0.01"') }}{{ ui.field('weighing_per_unit', _('Weighing per quintal (farmer)'), type='number', value='3', attrs='step="0.01"') }}
+    {{ ui.field('transport_rate_per_km_unit', _('Transport rate per quintal per km (buyer)'), type='number', value='0.9', attrs='step="0.01"') }}
+  </div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save new version') }}</button></div>
+</form>
+
+{% elif tab == 'market' %}
+<div class="card mb"><div class="table-wrap"><table class="t">
+  <tr><th>{{ _('Scope') }}</th><th class="num">{{ _('Min increment') }}</th><th class="num">{{ _('Duration (min)') }}</th><th class="num">{{ _('Anti-snipe (s)') }}</th><th class="num">{{ _('Farmer accept (h)') }}</th><th class="num">{{ _('Qty tolerance %%') }}</th><th class="num">{{ _('Min deposit %%') }}</th><th>{{ _('Trading') }}</th><th></th></tr>
+  {% for m in settings %}<tr><td>{{ m.commodity.name if m.commodity else _('Default (all)') }}</td><td class="num">{{ m.min_increment|inr }}</td><td class="num">{{ m.auction_duration_minutes }}</td><td class="num">{{ m.anti_snipe_seconds }}</td><td class="num">{{ m.farmer_accept_hours }}</td><td class="num">{{ m.quantity_tolerance_pct }}</td><td class="num">{{ m.min_deposit_pct }}</td><td>{{ ui.badge('LIVE' if m.trading_open else 'SUSPENDED', _('open') if m.trading_open else _('closed')) }}</td>
+    <td>{% if m.commodity_id %}{{ ui.confirm_form(url_for('apmc.delete_market', ms_id=m.id), _('Remove'), 'btn sm', _('Remove commodity override?')) }}{% endif %}</td></tr>{% endfor %}
+</table></div></div>
+<form method="post" action="{{ url_for('apmc.save_market', apmc_id=a.id) }}" class="card">{{ ui.csrf() }}
+  <div class="card-h"><h3>{{ _('Create / update setting') }}</h3><small>{{ _('Same scope overwrites the existing row') }}</small></div>
+  <div class="card-b form-grid">
+    {{ ui.field('commodity_id', _('Commodity (blank = default)'), type='select', options=commodities|opts('id','name')) }}
+    {{ ui.field('min_increment', _('Min bid increment (₹)'), type='number', value='10', attrs='step="0.01"', required=True) }}
+    {{ ui.field('auction_duration_minutes', _('Default duration (min)'), type='number', value='60') }}{{ ui.field('anti_snipe_seconds', _('Anti-snipe extension (s)'), type='number', value='60') }}
+    {{ ui.field('farmer_accept_hours', _('Farmer acceptance window (h)'), type='number', value='24') }}{{ ui.field('quantity_tolerance_pct', _('Delivery quantity tolerance %%'), type='number', value='1', attrs='step="0.01"') }}
+    {{ ui.field('min_deposit_pct', _('Buyer min deposit %% of bid value'), type='number', value='5', attrs='step="0.01"') }}
+    <label class="check"><input type="checkbox" name="trading_open" value="1" checked> {{ _('Trading open') }}</label>
+  </div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save') }}</button></div>
+</form>
+
+{% elif tab == 'workflow' %}
+<div class="card"><div class="card-h"><h3>{{ _('Approval workflow') }}</h3><small>{{ _('Critical lifecycle stages cannot proceed without the configured APMC approval') }}</small></div>
+  <div class="table-wrap"><table class="t"><tr><th>{{ _('Stage') }}</th><th>{{ _('Description') }}</th><th>{{ _('Approver role') }}</th><th>{{ _('Enabled') }}</th><th>{{ _('Auto-approve') }}</th><th></th></tr>
+    {% for r in rules %}<tr><form method="post" action="{{ url_for('apmc.save_rule', rule_id=r.id) }}">{{ ui.csrf() }}
+      <td class="mono">{{ r.stage }}</td><td>{{ r.description }}</td>
+      <td><select name="required_role" style="width:auto">{% for ro in roles %}<option value="{{ ro }}" {{ 'selected' if r.required_role == ro }}>{{ Role.LABELS[ro] }}</option>{% endfor %}</select></td>
+      <td><input type="checkbox" name="enabled" value="1" {{ 'checked' if r.enabled }}></td><td><input type="checkbox" name="auto_approve" value="1" {{ 'checked' if r.auto_approve }}></td>
+      <td><button class="btn sm" type="submit">{{ _('Save') }}</button></td></form></tr>{% endfor %}
+  </table></div>
+  <div class="card-f"><small>{{ _('Seal verification/activation, inspection maker-checker and conditional dispatch are always enforced by the lifecycle engine.') }}</small></div>
+</div>
+
+{% elif tab == 'inspections' %}
+<div class="row between mb">
+  <a class="btn sm" href="{{ url_for('apmc.index', tab='inspections', apmc_id=a.id, **{'from': prev}) }}">‹ {{ _('Previous week') }}</a>
+  <strong>{{ start|d }} – {{ days[-1]|d }}</strong>
+  <a class="btn sm" href="{{ url_for('apmc.index', tab='inspections', apmc_id=a.id, **{'from': next}) }}">{{ _('Next week') }} ›</a>
+</div>
+<div class="row mb">{% for i in inspectors %}<span class="badge neutral">🔬 {{ i.full_name }}: {{ load[i.id] }}</span>{% endfor %}</div>
+<div class="grid g4">
+  {% for d in days %}<div class="card"><div class="card-h"><h4>{{ d.strftime('%a %d %b') }}</h4><small>{{ by_day[d]|length }}</small></div>
+    <div class="card-b" style="padding:.5rem">
+      {% for s in by_day[d] %}<div style="border-left:3px solid var(--brand-500);padding:.3rem .5rem;margin-bottom:.4rem;background:var(--surface-2)">
+        <strong>{{ s.scheduled_at.strftime('%H:%M') }}</strong> {{ ui.badge(s.status) }}<br>
+        <a href="{{ safe_url('lots.detail', lot_id=s.lot_id) }}">{{ s.lot.lot_no }}</a> · {{ s.lot.commodity.name }}<br>
+        <small>{{ s.inspector.full_name }} · {{ s.mode }} · {{ s.lot.farmer.village }}</small>
+        {% if s.status == 'SCHEDULED' %}<div>{{ ui.confirm_form(url_for('apmc.cancel_inspection', sch_id=s.id), _('Cancel'), 'btn sm ghost', _('Cancel this inspection?'), reason=True) }}</div>{% endif %}
+      </div>{% else %}<small class="muted">{{ _('Free') }}</small>{% endfor %}
+    </div></div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

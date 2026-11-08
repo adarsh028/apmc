@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Manual check') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Manual compliance check'), rule.code ~ ' · ' ~ rule.name, [(_('Compliance'), url_for('compliance.index', tab='rules'))]) }}
+<form method="post" action="{{ url_for('compliance.manual') }}" class="card" style="max-width:820px">
+  {{ ui.csrf() }}<input type="hidden" name="rule_id" value="{{ rule.id }}">
+  <div class="card-b stack">
+    <p class="muted">{{ rule.description }}</p>
+    <div class="form-grid">
+      {{ ui.field('entity_type', _('Entity type'), type='select', value=rule.entity_type, options=entity_types, required=True) }}
+      {{ ui.field('entity_id', _('Entity ID'), type='number', hint=_('Use 0 for the APMC/yard itself')) }}
+      {{ ui.field('entity_ref', _('Reference'), value=current_user.apmc.code if current_user.apmc and rule.entity_type == 'apmc' else '', cls='full') }}
+    </div>
+    {% if rule.checklist %}
+      <table class="t"><tr><th>{{ _('Checklist item') }}</th><th>{{ _('Compliant?') }}</th></tr>
+      {% for item in rule.checklist %}<tr><td>{{ item }}</td><td class="row">
+        <label class="check"><input type="radio" name="q_{{ loop.index0 }}" value="YES" required> {{ _('Yes') }}</label>
+        <label class="check"><input type="radio" name="q_{{ loop.index0 }}" value="NO"> {{ _('No') }}</label>
+        <label class="check"><input type="radio" name="q_{{ loop.index0 }}" value="NA"> N/A</label></td></tr>{% endfor %}</table>
+    {% else %}
+      {{ ui.field('result', _('Result'), type='select', options=[('PASS', _('Compliant')), ('FAIL', _('Non-compliant'))], required=True) }}
+    {% endif %}
+    {{ ui.field('remarks', _('Remarks / observations'), type='textarea') }}
+  </div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Record check') }}</button></div>
+</form>
+{% endblock %}

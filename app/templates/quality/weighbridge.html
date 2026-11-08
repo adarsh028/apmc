@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Weighbridge') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Weighbridge device'), _('Simulator of a connected weighbridge: produces the same HMAC-signed reading a field device posts to the API.'), [(_('Inspections'), url_for('quality.index'))]) }}
+<div class="grid g-1-2">
+  <form method="post" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>⚖️ {{ _('Capture reading') }}</h3><span class="badge warn">{{ _('SIMULATED DEVICE') }}</span></div>
+    <div class="card-b stack">
+      {{ ui.field('device_id', _('Device ID'), value='WB-AMT-01', required=True) }}
+      {{ ui.field('lot_id', _('Produce lot'), type='select', options=lots|opts('id','lot_no')) }}
+      {{ ui.field('vehicle', _('Vehicle / trolley no.')) }}
+      {{ ui.field('gross_kg', _('Gross weight (kg)'), type='number', required=True, attrs='step="0.01" min="0"') }}
+      {{ ui.field('tare_kg', _('Tare weight (kg)'), type='number', required=True, attrs='step="0.01" min="0"') }}
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Capture & sign') }}</button></div>
+  </form>
+  <div class="card"><div class="card-h"><h3>{{ _('Recent tickets') }}</h3></div>
+    {% if tickets %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Ticket') }}</th><th>{{ _('Device') }}</th><th>{{ _('Lot') }}</th><th class="num">{{ _('Gross') }}</th><th class="num">{{ _('Tare') }}</th><th class="num">{{ _('Net (kg)') }}</th><th>{{ _('Captured') }}</th><th>{{ _('Used') }}</th></tr>
+      {% for t in tickets %}<tr><td class="mono">{{ t.ticket_no }}</td><td>{{ t.device_id }}</td><td>{{ t.lot_id and (lots|selectattr('id','equalto',t.lot_id)|map(attribute='lot_no')|first) or '-' }}</td><td class="num">{{ t.gross_kg }}</td><td class="num">{{ t.tare_kg }}</td><td class="num">{{ t.net_kg }}</td><td>{{ t.captured_at|dt }}</td><td>{{ '✓' if t.used else '' }}</td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+</div>
+{% endblock %}

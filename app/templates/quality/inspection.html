@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ insp.report_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Inspection report') ~ ' ' ~ insp.report_no, lot.lot_no ~ ' · ' ~ lot.commodity.name ~ ' · ' ~ lot.farmer.full_name, [(_('Inspections'), safe_url('quality.index')), (lot.lot_no, url_for('lots.detail', lot_id=lot.id))]) %}
+  {{ ui.badge(insp.status) }}{% if insp.result %}{{ ui.badge(insp.result) }}{% endif %}
+  {% if insp.status != 'DRAFT' %}<a class="btn" href="{{ url_for('quality.inspection_pdf', inspection_id=insp.id) }}">📄 {{ _('Certificate / report PDF') if insp.certificate_no else _('Report PDF') }}</a>{% endif %}
+{% endcall %}
+{% if insp.status == 'REJECTED' %}<div class="alert warning mb">{{ _('Returned by approver') }}: {{ insp.rejection_reason }}</div>{% endif %}
+{% if insp.is_retest %}<div class="alert info mb">{{ _('Re-test of an earlier inspection.') }}</div>{% endif %}
+
+<div class="grid g-2-1">
+  <div class="stack">
+  {% if editable %}
+  <form method="post" class="card" data-autogeo>
+    {{ ui.csrf() }}
+    <div class="card-h"><h3>⚖️ {{ _('Weighment') }}</h3><small>{{ _('Declared') }}: {{ lot.declared_qty }} {{ lot.unit }}</small></div>
+    <div class="card-b form-grid">
+      <div class="field full"><label>{{ _('Weighbridge ticket (device reading)') }}</label>
+        <select name="weighbridge_ticket_id"><option value="">— {{ _('Manual entry') }} —</option>
+          {% for t in tickets %}<option value="{{ t.id }}" {{ 'selected' if insp.weighbridge_ticket_id == t.id }}>{{ t.ticket_no }} · {{ t.device_id }} · gross {{ t.gross_kg }} kg / tare {{ t.tare_kg }} kg · {{ t.captured_at|dt }}</option>{% endfor %}
+        </select><div class="hint">{{ _('Selecting a ticket overrides manual weights.') }} <a href="{{ url_for('quality.weighbridge') }}">{{ _('Capture a reading') }}</a></div></div>
+      {{ ui.field('gross_weight', _('Gross weight') ~ ' (' ~ insp.weight_unit ~ ')', type='number', value=insp.gross_weight, attrs='step="0.001" min="0"') }}
+      {{ ui.field('tare_weight', _('Tare weight') ~ ' (' ~ insp.weight_unit ~ ')', type='number', value=insp.tare_weight, attrs='step="0.001" min="0"') }}
+      {{ ui.field('bags_count', _('Bags / packages counted'), type='number', value=insp.bags_count) }}
+      {{ ui.field('packaging_type', _('Packaging'), value=insp.packaging_type) }}
+      {{ ui.field('storage_condition', _('Storage condition'), value=insp.storage_condition) }}
+      <label class="check"><input type="checkbox" name="variety_verified" value="1" {{ 'checked' if insp.variety_verified is none or insp.variety_verified }}> {{ _('Variety verified as declared') }} ({{ lot.variety.name if lot.variety else '-' }})</label>
+    </div>
+    <div class="card-h" style="border-top:1px solid var(--border)"><h3>🔬 {{ _('Quality parameters') }}</h3></div>
+    <div class="card-b form-grid">
+      {% for p in params %}{% set r = readings.get(p.code) %}
+        {{ ui.field('param_' ~ p.code, p.name ~ ' (' ~ p.unit ~ ')' ~ (' – lab' if p.lab_only else ''), type='number', value=r.value if r else None,
+                    required=p.mandatory and not p.lab_only, hint=_('Range') ~ ' ' ~ p.min_value ~ '–' ~ p.max_value ~ (' · ' ~ _('higher is better') if p.higher_is_better else ''), attrs='step="0.01"') }}
+      {% endfor %}
+      {{ ui.field('final_grade_id', _('Grade override (optional)'), type='select', value=insp.final_grade_id if insp.grade_override_reason else None, options=grades|opts) }}
+      {{ ui.field('grade_override_reason', _('Override reason'), value=insp.grade_override_reason) }}
+      <div class="field full"><label>{{ _('Inspection location') }}</label>{{ ui.geo_capture('lat','lng', insp.lat or lot.source_lat, insp.lng or lot.source_lng) }}</div>
+      {{ ui.field('location_label', _('Location label'), value=insp.location_label or lot.source_address, cls='full') }}
+      {{ ui.field('remarks', _('Remarks'), type='textarea', value=insp.remarks, cls='full') }}
+    </div>
+    <div class="card-f row end">
+      <button class="btn" type="submit" name="action" value="save">💾 {{ _('Save & compute grade') }}</button>
+      <button class="btn primary" type="submit" name="action" value="submit" data-confirm="{{ _('Digitally sign and submit this report? It cannot be edited afterwards.') }}">✍️ {{ _('Sign & submit') }}</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="card"><div class="card-h"><h3>{{ _('Weighment & grading') }}</h3></div><div class="card-b">
+    {{ ui.kv([(_('Gross / tare / net'), (insp.gross_weight or '-')|string ~ ' / ' ~ (insp.tare_weight or '-')|string ~ ' / ' ~ (insp.net_weight or '-')|string ~ ' ' ~ insp.weight_unit),
+              (_('Weight source'), insp.weight_source ~ (' · ' ~ insp.weighbridge_ticket.ticket_no if insp.weighbridge_ticket else '')),
+              (_('Bags / packaging'), (insp.bags_count or '-')|string ~ ' / ' ~ (insp.packaging_type or '-')), (_('Variety verified'), _('Yes') if insp.variety_verified else _('No')),
+              (_('Computed grade'), insp.computed_grade.code if insp.computed_grade else '-'), (_('Final grade'), insp.final_grade.code if insp.final_grade else '-'),
+              (_('Override reason'), insp.grade_override_reason), (_('Inspected at'), insp.inspected_at|dt), (_('Location'), insp.location_label or ((insp.lat|string) ~ ', ' ~ (insp.lng|string) if insp.lat else '-')),
+              (_('Inspector'), insp.inspector.full_name), (_('Submitted'), insp.submitted_at|dt), (_('Approved by'), (insp.approved_by.full_name ~ ' · ' ~ (insp.approved_at|dt)) if insp.approved_by else '-'),
+              (_('Certificate no.'), insp.certificate_no), (_('Report hash'), insp.report_hash), (_('Remarks'), insp.remarks)]) }}
+  </div>
+  <table class="t"><tr><th>{{ _('Parameter') }}</th><th class="num">{{ _('Value') }}</th><th>{{ _('Source') }}</th><th>{{ _('Range') }}</th></tr>
+    {% for r in insp.readings %}<tr><td>{{ r.parameter.name }}</td><td class="num">{{ r.value }} {{ r.parameter.unit }}</td><td>{{ r.source }}</td><td>{{ r.parameter.min_value }}–{{ r.parameter.max_value }}</td></tr>{% endfor %}
+  </table></div>
+  {% endif %}
+
+  {% if insp.status == 'SUBMITTED' and current_user.can('inspection.approve') %}
+  <div class="card"><div class="card-h"><h3>✅ {{ _('Approval') }}</h3><small>{{ _('Maker-checker: the inspector cannot approve their own report') }}</small></div>
+    <div class="card-b row">
+      <form method="post" action="{{ url_for('quality.approve', inspection_id=insp.id) }}" class="row">{{ ui.csrf() }}<input type="text" name="remarks" placeholder="{{ _('Remarks') }}" style="max-width:240px"><button class="btn primary" type="submit">{{ _('Approve') }}</button></form>
+      {{ ui.confirm_form(url_for('quality.send_back', inspection_id=insp.id), _('Return to inspector'), 'btn danger', _('Return this report?'), reason=True) }}
+    </div></div>
+  {% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>🎯 {{ _('Grade evaluation') }}</h3></div><div class="card-b">
+      {% if insp.computed_grade %}<div class="price-big">{{ insp.computed_grade.code }}</div><p class="muted">{{ insp.computed_grade.name }}</p>{% elif insp.readings %}<div class="alert danger">{{ _('No grade satisfied — result FAIL') }}</div>{% else %}<p class="muted">{{ _('Enter readings to compute the grade.') }}</p>{% endif %}
+      {% for g in grades %}
+        <div style="padding:.3rem 0;border-bottom:1px dashed var(--border)"><strong>{{ g.code }}</strong> <small>{{ g.name }}</small>
+          <small class="muted">— {% for sp in g.specs %}{{ sp.parameter.name }} {{ '≥' if sp.parameter.higher_is_better else '≤' }} {{ sp.limit_value }}{{ sp.parameter.unit }}{{ ', ' if not loop.last }}{% endfor %}</small>
+          {% if failures.get(g.code) %}<br><small style="color:var(--bad)">✕ {{ failures[g.code]|join('; ') }}</small>{% elif insp.computed_grade and g.id == insp.computed_grade.id %}<br><small style="color:var(--ok)">✓ {{ _('satisfied') }}</small>{% endif %}
+        </div>
+      {% endfor %}
+    </div></div>
+
+    <div class="card"><div class="card-h"><h3>🧪 {{ _('Laboratory tests') }}</h3></div><div class="card-b">
+      {% for lt in labs %}
+        <div style="padding:.4rem 0;border-bottom:1px dashed var(--border)">
+          <div class="row between"><strong>{{ lt.lab_ref }}</strong>{{ ui.badge(lt.status) }}</div>
+          <small>{{ lt.lab_name }} · {{ _('sample') }} {{ lt.sample_id }} · {{ lt.parameters|join(', ') }}</small>
+          {% if lt.results %}<br><small>{% for k, v in lt.results.items() %}{{ k }}={{ v }} {% endfor %}</small>{% endif %}
+          {% if current_user.can('inspection.perform') or current_user.can('inspection.approve') %}
+            {% if lt.status == 'REQUESTED' %}{{ ui.confirm_form(url_for('quality.lab_action', lab_id=lt.id, action='receive'), _('Mark sample received'), 'btn sm', _('Confirm sample received?')) }}{% endif %}
+            {% if lt.status in ('REQUESTED','SAMPLE_RECEIVED') %}
+              <form method="post" action="{{ url_for('quality.lab_action', lab_id=lt.id, action='complete') }}" class="row mt-s">{{ ui.csrf() }}
+                {% for c in lt.parameters %}<input type="number" step="0.01" name="result_{{ c }}" placeholder="{{ c }}" required style="max-width:110px">{% endfor %}
+                <button class="btn sm primary" type="submit">{{ _('Record results') }}</button></form>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% else %}<p class="muted">{{ _('No lab tests requested.') }}</p>{% endfor %}
+      {% if insp.status in ('DRAFT','REJECTED','SUBMITTED') and (current_user.can('inspection.perform') or current_user.can('inspection.approve')) %}
+      <form method="post" action="{{ url_for('quality.lab_request', inspection_id=insp.id) }}" class="stack mt">{{ ui.csrf() }}
+        <div class="pill-list">{% for p in params %}<label class="check"><input type="checkbox" name="parameters" value="{{ p.code }}" {{ 'checked' if p.lab_only }}> {{ p.name }}</label>{% endfor %}</div>
+        <input type="text" name="lab_name" placeholder="{{ _('Lab name (default: APMC Quality Lab)') }}">
+        <button class="btn sm" type="submit">{{ _('Request lab test') }}</button></form>
+      {% endif %}
+    </div></div>
+
+    {% if appeals %}<div class="card"><div class="card-h"><h3>⚖️ {{ _('Appeals') }}</h3></div><div class="card-b">
+      {% for ap in appeals %}<p>{{ ap.kind }} — {{ ap.reason }} {{ ui.badge(ap.status) }}{% if ap.decision %}<br><small>{{ ap.decision }}</small>{% endif %}</p>
+        {% if ap.status == 'OPEN' and current_user.can('inspection.approve') %}
+        <form method="post" action="{{ url_for('quality.decide_appeal', appeal_id=ap.id) }}" class="stack">{{ ui.csrf() }}
+          <input type="text" name="note" placeholder="{{ _('Decision') }}" required>
+          <select name="inspector_id"><option value="">{{ _('Re-inspection by same inspector') }}</option>{% for u in inspectors %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select>
+          <div class="row"><button class="btn sm primary" name="decision" value="accept">{{ _('Accept') }}</button><button class="btn sm danger" name="decision" value="reject">{{ _('Reject') }}</button></div></form>
+        {% endif %}{% endfor %}
+    </div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

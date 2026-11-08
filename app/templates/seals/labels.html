@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Labels') }} {{ seal.seal_id }}{% endblock %}
+{% block content %}
+<div class="no-print">
+{% call ui.page_head(_('Seal labels') ~ ' — ' ~ seal.seal_id, _('Print and attach one label to each bag / package / container.'), [(_('Seals'), url_for('seals.index')), (seal.seal_id, url_for('seals.detail', seal_id=seal.seal_id))]) %}
+  <form method="get" class="row"><input type="number" name="n" value="{{ n }}" min="1" max="120" style="max-width:90px"><button class="btn sm" type="submit">{{ _('Labels') }}</button></form>
+  <button class="btn primary" onclick="window.print()">🖨️ {{ _('Print') }}</button>
+  <a class="btn" href="{{ url_for('seals.labels_pdf', seal_id=seal.seal_id, n=[n,60]|min) }}">📄 PDF</a>
+{% endcall %}
+</div>
+<div class="label-sheet">
+  {% for i in range(n) %}
+  <div class="lbl">
+    <div style="font-weight:700">APMC {{ seal.apmc.code }} · {{ _('DIGITAL PRODUCE SEAL') }}</div>
+    {% if seal.qr_path %}<img src="{{ url_for('static', filename=seal.qr_path) }}" alt="QR" style="width:110px;height:110px">{% endif %}
+    <div style="font-family:monospace;font-weight:700">{{ seal.seal_id }}</div>
+    <div style="font-family:monospace">{{ seal.uid_code }}</div>
+    <div>{{ seal.lot.commodity.name }} · {{ _('Grade') }} {{ seal.lot.grade.code if seal.lot.grade else '-' }}</div>
+    <div>{{ seal.lot.lot_no }} · {{ seal.lot.quantity }} {{ seal.lot.unit }}</div>
+    <div style="font-size:9px">{{ _('Bag') }} {{ i + 1 }} / {{ n }} · {{ _('Verify') }}: {{ verify_url.split('?')[0] }}</div>
+    {% if seal.tag_id %}<div style="font-size:9px">{{ seal.encoding }} {{ seal.tag_id }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

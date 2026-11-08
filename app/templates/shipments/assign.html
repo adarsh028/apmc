@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Assign transport') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Assign transport'), order.order_no ~ ' · ' ~ order.commodity.name ~ ' · ' ~ order.quantity ~ ' ' ~ order.unit,
+               [(_('Shipments'), url_for('shipments.index'))]) }}
+<div class="grid g-2-1">
+  <form method="post" class="card">
+    {{ ui.csrf() }}
+    <div class="card-h"><h3>🚛 {{ _('Transporter, driver & vehicle') }}</h3><span class="muted">{{ _('Load') }}: <strong>{{ load_kg|int }} kg</strong></span></div>
+    <div class="card-b">
+      {% if not options %}
+        <div class="alert danger">{{ _('No approved transporter currently has an available driver with a valid licence and a vehicle with valid documents and capacity of at least') }} {{ load_kg|int }} kg.</div>
+      {% else %}
+      <div class="form-grid">
+        <div class="field full"><label>{{ _('Transporter') }} <span class="req">*</span></label>
+          <select name="transporter_id" id="t_sel" required>
+            <option value="">— {{ _('Select') }} —</option>
+            {% for o in opts_json %}<option value="{{ o.id }}">{{ o.name }} · ★ {{ o.rating }}{% if o.on_time is not none %} · {{ o.on_time }}% {{ _('on time') }}{% endif %}</option>{% endfor %}
+          </select>
+          <div class="hint">{{ _('Only APMC-approved transporters with currently eligible drivers and vehicles are listed.') }}</div>
+        </div>
+        <div class="field"><label>{{ _('Driver') }} <span class="req">*</span></label><select name="driver_id" id="d_sel" required><option value="">—</option></select></div>
+        <div class="field"><label>{{ _('Vehicle') }} <span class="req">*</span></label><select name="vehicle_id" id="v_sel" required><option value="">—</option></select></div>
+        {{ ui.field('planned_dispatch_at', _('Planned dispatch'), type='datetime-local', value=default_dispatch, required=True) }}
+        {{ ui.field('gate_id', _('Dispatch gate'), type='select', options=gates|opts('id','name')) }}
+        {{ ui.field('waypoints', _('Route waypoints (optional)'), type='textarea', cls='full', hint=_('One "lat,lng" per line between origin and destination; used for the route-deviation corridor.')) }}
+      </div>
+      {% endif %}
+    </div>
+    <div class="card-f row end"><a class="btn ghost" href="{{ url_for('shipments.index') }}">{{ _('Cancel') }}</a><button class="btn primary" type="submit" {{ 'disabled' if not options }}>{{ _('Assign & generate gate pass') }}</button></div>
+  </form>
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Order') }}</h3>{{ ui.badge(order.status) }}</div><div class="card-b">
+      {{ ui.kv([(_('Seal'), order.seal.seal_id), (_('Lot'), order.lot.lot_no), (_('Origin'), order.lot.source_address or order.farmer.village),
+                (_('Destination'), order.delivery_address), (_('Buyer'), order.buyer.business_name),
+                (_('Transport charge (pre-agreed)'), order.transport_charges|inr), (_('Estimated distance'), (order.fee_snapshot.distance_km if order.fee_snapshot else '-') ~ ' km')]) }}
+    </div></div>
+    <div class="alert info">{{ _('The assignment is validated for licence, insurance, fitness, permit, capacity and availability. Dispatch remains blocked until payment is authorized and the seal is scanned at pickup.') }}</div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const opts = {{ opts_json|tojson }};
+  const t = document.getElementById('t_sel'), d = document.getElementById('d_sel'), v = document.getElementById('v_sel');
+  if (!t) return;
+  function fill(sel, items){ sel.innerHTML = '<option value="">—</option>' + items.map(i => `<option value="${i.id}">${i.label}</option>`).join(''); if (items.length === 1) sel.value = items[0].id; }
+  t.addEventListener('change', () => { const o = opts.find(x => String(x.id) === t.value); fill(d, o ? o.drivers : []); fill(v, o ? o.vehicles : []); });
+  if (opts.length === 1) { t.value = opts[0].id; t.dispatchEvent(new Event('change')); }
+})();
+</script>
+{% endblock %}

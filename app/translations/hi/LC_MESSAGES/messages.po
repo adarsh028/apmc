@@ -1,0 +1,5768 @@
+# Hindi translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-09 02:37+0530\n"
+"PO-Revision-Date: 2026-11-09 02:25+0530\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "30 days"
+msgstr "30 दिन"
+
+msgid "3–32 letters, digits, _ or ."
+msgstr "3–32 अक्षर, अंक, _ या ."
+
+msgid "A payment is already in progress"
+msgstr ""
+
+msgid "A seal is generated after the inspection is approved with PASS."
+msgstr ""
+
+msgid "A strong temporary password is generated; the user must change it at first sign-in."
+msgstr ""
+
+msgid "API keys"
+msgstr ""
+
+msgid "APMC"
+msgstr "एपीएमसी"
+
+msgid "APMC Settings"
+msgstr "एपीएमसी सेटिंग्स"
+
+msgid "APMC approval"
+msgstr "एपीएमसी अनुमोदन"
+
+msgid "APMC approval of auction result"
+msgstr ""
+
+msgid "APMC digital signature"
+msgstr ""
+
+msgid "APMC digital signature (Ed25519) valid"
+msgstr "एपीएमसी डिजिटल हस्ताक्षर (Ed25519) मान्य"
+
+msgid "APMC profile"
+msgstr ""
+
+msgid "APMC reg."
+msgstr ""
+
+msgid "APMC reg. no."
+msgstr ""
+
+msgid "APMC remark"
+msgstr "एपीएमसी टिप्पणी"
+
+msgid "APMC settings"
+msgstr ""
+
+msgid "APMC signature"
+msgstr ""
+
+msgid "APMC trader licence"
+msgstr ""
+
+msgid "APMC trader licence no."
+msgstr "एपीएमसी व्यापारी लाइसेंस क्र."
+
+msgid "APMC verification (7.2)"
+msgstr ""
+
+msgid "APMC-authorised source location"
+msgstr ""
+
+msgid "AUTHENTIC SEAL"
+msgstr "प्रामाणिक सील"
+
+msgid "Accept"
+msgstr "स्वीकार करें"
+
+msgid "Accept & sell"
+msgstr ""
+
+msgid "Accept / reject"
+msgstr "स्वीकार / अस्वीकार"
+
+msgid "Accept offer"
+msgstr ""
+
+msgid "Accept this bid and sell?"
+msgstr ""
+
+msgid "Accept this offer and sell?"
+msgstr ""
+
+msgid "Accept – re-inspect"
+msgstr ""
+
+msgid "Accepted quantity"
+msgstr ""
+
+msgid "Access permissions"
+msgstr ""
+
+msgid "Account"
+msgstr "खाता"
+
+msgid "Account holder name"
+msgstr "खाताधारक का नाम"
+
+msgid "Account number"
+msgstr "खाता संख्या"
+
+msgid "Action"
+msgstr ""
+
+msgid "Action taken"
+msgstr ""
+
+msgid "Actions"
+msgstr "कार्रवाइयाँ"
+
+msgid "Activate"
+msgstr ""
+
+msgid "Activate seal"
+msgstr ""
+
+msgid "Activate user?"
+msgstr ""
+
+msgid "Activated"
+msgstr ""
+
+msgid "Active"
+msgstr "सक्रिय"
+
+msgid "Active buyers"
+msgstr "सक्रिय खरीदार"
+
+msgid "Active digital seals"
+msgstr "सक्रिय डिजिटल सील"
+
+msgid "Active rules"
+msgstr ""
+
+msgid "Active sessions"
+msgstr "सक्रिय सत्र"
+
+msgid "Active sessions & devices"
+msgstr "सक्रिय सत्र व उपकरण"
+
+msgid "Active trips"
+msgstr "सक्रिय यात्राएँ"
+
+msgid "Active – create auction"
+msgstr "सक्रिय – नीलामी बनाएँ"
+
+msgid "Activity"
+msgstr ""
+
+msgid "Actor"
+msgstr ""
+
+msgid "Acts as user"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add & authorise"
+msgstr ""
+
+msgid "Add / update override"
+msgstr ""
+
+msgid "Add a note / reply"
+msgstr ""
+
+msgid "Add bank account (penny-drop verification)"
+msgstr ""
+
+msgid "Add commodity"
+msgstr ""
+
+msgid "Add crop"
+msgstr ""
+
+msgid "Add driver"
+msgstr ""
+
+msgid "Add gate"
+msgstr ""
+
+msgid "Add grade"
+msgstr ""
+
+msgid "Add landholding"
+msgstr ""
+
+msgid "Add market yard"
+msgstr ""
+
+msgid "Add new fee version"
+msgstr ""
+
+msgid "Add note"
+msgstr ""
+
+msgid "Add parameter"
+msgstr ""
+
+msgid "Add vehicle"
+msgstr ""
+
+msgid "Add warehouse"
+msgstr ""
+
+msgid "Add yard"
+msgstr ""
+
+msgid "Address"
+msgstr "पता"
+
+msgid "Address & registration"
+msgstr ""
+
+msgid "Address (delivery location)"
+msgstr "पता (डिलीवरी स्थान)"
+
+msgid "Address / landmark"
+msgstr ""
+
+msgid "Addressed to"
+msgstr ""
+
+msgid "Administration"
+msgstr "प्रशासन"
+
+msgid "Administrators always hold every permission. Changes are audited and take effect on the next request."
+msgstr ""
+
+msgid "After registration, verify a government ID, add land records and a bank account on the farmer page, then approve."
+msgstr ""
+
+msgid "Agenda"
+msgstr ""
+
+msgid "Alert"
+msgstr ""
+
+msgid "Alert no., entity or description…"
+msgstr ""
+
+msgid "Alerts"
+msgstr "अलर्ट"
+
+msgid "Alerts by anomaly type"
+msgstr ""
+
+msgid "All"
+msgstr "सभी"
+
+msgid "All APMC staff"
+msgstr ""
+
+msgid "All APMCs"
+msgstr "सभी एपीएमसी"
+
+msgid "All accessible"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "All checks passed"
+msgstr ""
+
+msgid "All clear."
+msgstr "सब ठीक है।"
+
+msgid "All commodities"
+msgstr ""
+
+msgid "All commodities (default)"
+msgstr ""
+
+msgid "All grades"
+msgstr ""
+
+msgid "All verifications"
+msgstr ""
+
+msgid "Already registered?"
+msgstr "पहले से पंजीकृत?"
+
+msgid "Amendments"
+msgstr ""
+
+msgid "Amount"
+msgstr "राशि"
+
+msgid "Amount (₹)"
+msgstr ""
+
+msgid "Amount payable"
+msgstr ""
+
+msgid "Analytics"
+msgstr "विश्लेषण"
+
+msgid "Anchored on ledger"
+msgstr "लेजर पर दर्ज"
+
+msgid "Anomaly"
+msgstr ""
+
+msgid "Anti-snipe (s)"
+msgstr ""
+
+msgid "Anti-snipe extension (s)"
+msgstr ""
+
+msgid "Anti-sniping"
+msgstr ""
+
+msgid "Any entity"
+msgstr ""
+
+msgid "Any result"
+msgstr ""
+
+msgid "Appeal"
+msgstr ""
+
+msgid "Appeal decision"
+msgstr ""
+
+msgid "Appeal grade"
+msgstr ""
+
+msgid "Appeals"
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Apply APMC digital signature"
+msgstr ""
+
+msgid "Approval"
+msgstr ""
+
+msgid "Approval queue"
+msgstr ""
+
+msgid "Approval workflow"
+msgstr ""
+
+msgid "Approval, document validity and performance"
+msgstr ""
+
+msgid "Approve"
+msgstr "अनुमोदित करें"
+
+msgid "Approve & create sale order"
+msgstr ""
+
+msgid "Approve driver?"
+msgstr ""
+
+msgid "Approve payment"
+msgstr ""
+
+msgid "Approve this farmer registration?"
+msgstr ""
+
+msgid "Approve this trader?"
+msgstr ""
+
+msgid "Approve transporter?"
+msgstr ""
+
+msgid "Approve vehicle?"
+msgstr ""
+
+msgid "Approved"
+msgstr "अनुमोदित"
+
+msgid "Approved by"
+msgstr ""
+
+msgid "Approved on"
+msgstr ""
+
+msgid "Approver role"
+msgstr ""
+
+msgid "Approximate quantity (quintal)"
+msgstr ""
+
+msgid "Archive"
+msgstr ""
+
+msgid "Archived"
+msgstr ""
+
+msgid "Area"
+msgstr ""
+
+msgid "Area (ha)"
+msgstr ""
+
+msgid "Asking price"
+msgstr ""
+
+msgid "Assign"
+msgstr ""
+
+msgid "Assign & generate gate pass"
+msgstr ""
+
+msgid "Assign officer"
+msgstr ""
+
+msgid "Assign transport"
+msgstr ""
+
+msgid "Assigned officer"
+msgstr ""
+
+msgid "Assigned to"
+msgstr ""
+
+msgid "Assigned to me"
+msgstr ""
+
+msgid "Assignment & performance history"
+msgstr ""
+
+msgid "Assignments & trips"
+msgstr "असाइनमेंट व यात्राएँ"
+
+msgid "Assignments to confirm"
+msgstr "पुष्टि हेतु असाइनमेंट"
+
+msgid "Assisted farmer registration"
+msgstr ""
+
+msgid "Attempt dispatch (will be blocked)"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+msgid "Auction"
+msgstr "नीलामी"
+
+msgid "Auction & offers"
+msgstr ""
+
+msgid "Auction / lot no."
+msgstr ""
+
+msgid "Auction results awaiting APMC approval"
+msgstr "एपीएमसी अनुमोदन हेतु लंबित नीलामी परिणाम"
+
+msgid "Auctions"
+msgstr "नीलामी"
+
+msgid "Auctions & offers"
+msgstr ""
+
+msgid "Audit"
+msgstr ""
+
+msgid "Audit Trail"
+msgstr "ऑडिट ट्रेल"
+
+msgid "Audit chain"
+msgstr ""
+
+msgid "Audit chain BROKEN at row"
+msgstr ""
+
+msgid "Audit chain intact"
+msgstr ""
+
+msgid "Audit checks"
+msgstr ""
+
+msgid "Audit event"
+msgstr ""
+
+msgid "Audit trail"
+msgstr ""
+
+msgid "Authenticator app"
+msgstr "ऑथेंटिकेटर ऐप"
+
+msgid "Authorise"
+msgstr ""
+
+msgid "Authorise a common source location (FPO centre, collection centre, storage)"
+msgstr ""
+
+msgid "Authorise as a sealing source location"
+msgstr ""
+
+msgid "Authorise opening / transfer / repacking"
+msgstr ""
+
+msgid "Authorise source location after field verification?"
+msgstr ""
+
+msgid "Authorise this source location?"
+msgstr ""
+
+msgid "Authorised source locations (farm / warehouse / FPO)"
+msgstr ""
+
+msgid "Authorize dispatch"
+msgstr ""
+
+msgid "Authorize gate-out for"
+msgstr ""
+
+msgid "Authorize gate-out of this consignment?"
+msgstr ""
+
+msgid "Authorized by"
+msgstr ""
+
+msgid "Auto-approve"
+msgstr ""
+
+msgid "Auto-bid"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Available limit"
+msgstr "उपलब्ध सीमा"
+
+msgid "Average price trend by commodity (₹/unit)"
+msgstr ""
+
+msgid "Avg latency"
+msgstr ""
+
+msgid "Avg. resolution time"
+msgstr ""
+
+msgid "Avg. satisfaction"
+msgstr ""
+
+msgid "Awaiting approval"
+msgstr ""
+
+msgid "Awaiting approval (maker-checker)"
+msgstr ""
+
+msgid "Awaiting buyer payment"
+msgstr "खरीदार भुगतान की प्रतीक्षा"
+
+msgid "Awaiting buyer payment into APMC escrow by"
+msgstr ""
+
+msgid "Awaiting decision"
+msgstr ""
+
+msgid "BROKEN"
+msgstr ""
+
+msgid "BROKEN at row"
+msgstr ""
+
+msgid "Back"
+msgstr "वापस"
+
+msgid "Back to order"
+msgstr ""
+
+msgid "Back to sign in"
+msgstr "साइन इन पर वापस जाएँ"
+
+msgid "Back up now"
+msgstr ""
+
+msgid "Backup & recovery"
+msgstr ""
+
+msgid "Backups"
+msgstr ""
+
+msgid "Bag"
+msgstr ""
+
+msgid "Bags"
+msgstr ""
+
+msgid "Bags / packages"
+msgstr "बोरियाँ / पैकेज"
+
+msgid "Bags / packages counted"
+msgstr ""
+
+msgid "Bags / packaging"
+msgstr ""
+
+msgid "Bank"
+msgstr ""
+
+msgid "Bank account"
+msgstr "बैंक खाता"
+
+msgid "Bank accounts"
+msgstr ""
+
+msgid "Bank login"
+msgstr ""
+
+msgid "Bank reference (UTR)"
+msgstr ""
+
+msgid "Bank transfer · any amount"
+msgstr ""
+
+msgid "Bank transfer · ₹2,00,000 and above"
+msgstr ""
+
+msgid "Basis / note"
+msgstr ""
+
+msgid "Beneficiary"
+msgstr ""
+
+msgid "Bid"
+msgstr "बोली"
+
+msgid "Bid accepted"
+msgstr ""
+
+msgid "Bid history"
+msgstr ""
+
+msgid "Bid rejected"
+msgstr ""
+
+msgid "Bid value"
+msgstr ""
+
+msgid "Bidder"
+msgstr ""
+
+msgid "Bidding is not open."
+msgstr ""
+
+msgid "Bids"
+msgstr "बोलियाँ"
+
+msgid "Bids / won"
+msgstr ""
+
+msgid "Blacklist"
+msgstr ""
+
+msgid "Blacklist trader? They will be blocked from all auctions."
+msgstr ""
+
+msgid "Block"
+msgstr ""
+
+msgid "Block hash"
+msgstr ""
+
+msgid "Blockchain Ledger"
+msgstr "ब्लॉकचेन लेजर"
+
+msgid "Blockchain ledger"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Blocked bal."
+msgstr ""
+
+msgid "Blocks"
+msgstr ""
+
+msgid "Body"
+msgstr ""
+
+msgid "Browse sealed produce"
+msgstr "सील की गई उपज देखें"
+
+msgid "Built-in (English)"
+msgstr ""
+
+msgid "Business"
+msgstr ""
+
+msgid "Business / buyer name"
+msgstr "व्यवसाय / खरीदार का नाम"
+
+msgid "Business, code, contact, licence, GSTIN"
+msgstr ""
+
+msgid "Buyer"
+msgstr "खरीदार"
+
+msgid "Buyer & trader registry"
+msgstr ""
+
+msgid "Buyer / Trader"
+msgstr "खरीदार / व्यापारी"
+
+msgid "Buyer deposit required"
+msgstr ""
+
+#, python-format
+msgid "Buyer min deposit %% of bid value"
+msgstr ""
+
+msgid "Buyer pays"
+msgstr ""
+
+msgid "Buyer type"
+msgstr "खरीदार प्रकार"
+
+msgid "Buyers"
+msgstr ""
+
+msgid "Buyers / Traders"
+msgstr "खरीदार / व्यापारी"
+
+msgid "By category"
+msgstr ""
+
+msgid "By status"
+msgstr ""
+
+msgid "Calls"
+msgstr ""
+
+msgid "Camera QR scanning not supported in this browser — type the code."
+msgstr ""
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Cancel / blacklist"
+msgstr ""
+
+msgid "Cancel auction"
+msgstr ""
+
+msgid "Cancel order"
+msgstr ""
+
+msgid "Cancel this auction?"
+msgstr ""
+
+msgid "Cancel this inspection?"
+msgstr ""
+
+msgid "Cancel this sale order? Escrowed payment will be refunded and the seal returns to ACTIVE."
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "Capacity (MT)"
+msgstr ""
+
+msgid "Capacity (kg)"
+msgstr ""
+
+msgid "Capture & sign"
+msgstr ""
+
+msgid "Capture a reading"
+msgstr ""
+
+msgid "Capture reading"
+msgstr ""
+
+msgid "Captured"
+msgstr ""
+
+msgid "Case record"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Certificate / report PDF"
+msgstr ""
+
+msgid "Certificate no."
+msgstr ""
+
+msgid "Certificates, receipts, images and legal records — checksummed, versioned and access-controlled"
+msgstr ""
+
+msgid "Cess"
+msgstr ""
+
+#, python-format
+msgid "Cess %%"
+msgstr ""
+
+msgid "Chain of custody"
+msgstr "अभिरक्षा श्रृंखला"
+
+msgid "Change archive state?"
+msgstr ""
+
+msgid "Change buyer status?"
+msgstr ""
+
+msgid "Change commodity status?"
+msgstr ""
+
+msgid "Change gate status?"
+msgstr ""
+
+msgid "Change password"
+msgstr "पासवर्ड बदलें"
+
+msgid "Change status?"
+msgstr ""
+
+msgid "Change yard status?"
+msgstr ""
+
+msgid "Changed fields"
+msgstr ""
+
+msgid "Channel"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Check no., entity, violation…"
+msgstr ""
+
+msgid "Check type"
+msgstr ""
+
+msgid "Checked"
+msgstr ""
+
+msgid "Checklist answers"
+msgstr ""
+
+msgid "Checklist item"
+msgstr ""
+
+msgid "Checklist items (manual rules, one per line)"
+msgstr ""
+
+msgid "Checkpoint name"
+msgstr ""
+
+msgid "Checkpoint seal revalidation"
+msgstr ""
+
+msgid "Checks"
+msgstr ""
+
+msgid "Checks & violations"
+msgstr ""
+
+msgid "Checksum"
+msgstr "चेकसम"
+
+msgid "Choose a new password"
+msgstr "नया पासवर्ड चुनें"
+
+msgid "Choose new password"
+msgstr "नया पासवर्ड चुनें"
+
+msgid "Choose payment method"
+msgstr ""
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Close"
+msgstr "बंद करें"
+
+msgid "Close bidding now"
+msgstr ""
+
+msgid "Close bidding now?"
+msgstr ""
+
+msgid "Close grievance"
+msgstr ""
+
+msgid "Close the notice"
+msgstr ""
+
+msgid "Close violation"
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Closure"
+msgstr ""
+
+msgid "Code"
+msgstr "कोड"
+
+msgid "Code e.g. A"
+msgstr ""
+
+msgid "Collect request sent to"
+msgstr ""
+
+msgid "Combined as 1 − Π(1 − rᵢ)"
+msgstr ""
+
+msgid "Commodities"
+msgstr ""
+
+msgid "Commodity"
+msgstr "जिंस"
+
+msgid "Commodity (blank = default for all)"
+msgstr ""
+
+msgid "Commodity (blank = default)"
+msgstr ""
+
+msgid "Commodity / variety"
+msgstr ""
+
+msgid "Commodity Masters"
+msgstr "जिंस मास्टर"
+
+msgid "Commodity arrivals (QTL)"
+msgstr ""
+
+msgid "Commodity masters"
+msgstr ""
+
+msgid "Commodity, variety & grade masters"
+msgstr ""
+
+msgid "Company KYC & bank"
+msgstr ""
+
+msgid "Compensation"
+msgstr ""
+
+msgid "Compensation (₹, optional)"
+msgstr ""
+
+msgid "Complainant"
+msgstr ""
+
+msgid "Complaint"
+msgstr ""
+
+msgid "Complete all three steps; the APMC will then review and approve your registration."
+msgstr "तीनों चरण पूरे करें; इसके बाद एपीएमसी आपके पंजीकरण की समीक्षा कर अनुमोदन करेगी।"
+
+msgid "Complete audit"
+msgstr ""
+
+msgid "Complete registration"
+msgstr "पंजीकरण पूरा करें"
+
+msgid "Complete your buyer profile, trader licence, KYC (PAN/GSTIN) and bank details to bid in APMC auctions."
+msgstr ""
+"एपीएमसी नीलामी में बोली लगाने हेतु अपनी खरीदार प्रोफ़ाइल, व्यापारी लाइसेंस, केवाईसी (पैन/जीएसटीआईएन) और बैंक विवरण "
+"पूरे करें।"
+
+msgid "Complete your farmer profile, KYC and bank details to start selling through the APMC."
+msgstr "एपीएमसी के माध्यम से बिक्री शुरू करने हेतु अपनी किसान प्रोफ़ाइल, केवाईसी और बैंक विवरण पूरे करें।"
+
+msgid "Complete your transporter profile, KYC and bank details, then add drivers and vehicles for APMC approval."
+msgstr ""
+
+msgid "Completed"
+msgstr "पूर्ण"
+
+msgid "Completed / on-time"
+msgstr "पूर्ण / समय पर"
+
+msgid "Completed trips"
+msgstr "पूर्ण यात्राएँ"
+
+msgid "Compliance"
+msgstr "अनुपालन"
+
+msgid "Compliance & regulatory"
+msgstr ""
+
+msgid "Compliance check"
+msgstr ""
+
+msgid "Compliance rate"
+msgstr ""
+
+msgid "Compliance report (CRR)"
+msgstr ""
+
+msgid "Compliant"
+msgstr ""
+
+msgid "Compliant?"
+msgstr ""
+
+msgid "Computed grade"
+msgstr ""
+
+msgid "Conditional dispatch checklist"
+msgstr ""
+
+msgid "Configured adapters"
+msgstr ""
+
+msgid "Confirm"
+msgstr "पुष्टि करें"
+
+msgid "Confirm assignment"
+msgstr ""
+
+msgid "Confirm delivery"
+msgstr ""
+
+msgid "Confirm land record verified against 7/12 extract?"
+msgstr ""
+
+msgid "Confirm new password"
+msgstr "नए पासवर्ड की पुष्टि करें"
+
+msgid "Confirm password"
+msgstr "पासवर्ड की पुष्टि करें"
+
+msgid "Confirm sample received?"
+msgstr ""
+
+msgid "Confirm that the vehicle and driver will report for pickup at the planned time."
+msgstr ""
+
+msgid "Confirm this assignment?"
+msgstr ""
+
+msgid "Confirmed fraud"
+msgstr ""
+
+msgid "Consent obtained"
+msgstr ""
+
+msgid "Consent records"
+msgstr ""
+
+msgid "Consignment"
+msgstr ""
+
+msgid "Consolidated"
+msgstr "समेकित"
+
+msgid "Consolidated statement"
+msgstr "समेकित विवरण"
+
+msgid "Contact"
+msgstr ""
+
+msgid "Contact person"
+msgstr "संपर्क व्यक्ति"
+
+msgid "Continue"
+msgstr ""
+
+msgid "Continue payment"
+msgstr ""
+
+msgid "Contract"
+msgstr ""
+
+msgid "Contract PDF"
+msgstr ""
+
+msgid "Contract no."
+msgstr ""
+
+msgid "Corrective action"
+msgstr ""
+
+msgid "Corrective action / order"
+msgstr ""
+
+msgid "Corrective action taken"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create & list"
+msgstr ""
+
+msgid "Create / update setting"
+msgstr ""
+
+msgid "Create API key"
+msgstr ""
+
+msgid "Create APMC"
+msgstr ""
+
+msgid "Create a login so the farmer can use the mobile app / portal (a temporary password will be generated)."
+msgstr ""
+
+msgid "Create account"
+msgstr "खाता बनाएँ"
+
+msgid "Create backup"
+msgstr ""
+
+msgid "Create rule"
+msgstr ""
+
+msgid "Create staff user"
+msgstr ""
+
+msgid "Create user"
+msgstr ""
+
+msgid "Create your account"
+msgstr "अपना खाता बनाएँ"
+
+msgid "Created"
+msgstr ""
+
+msgid "Credit limit"
+msgstr ""
+
+msgid "Critical lifecycle stages cannot proceed without the configured APMC approval"
+msgstr ""
+
+msgid "Crop"
+msgstr ""
+
+msgid "Crop & seasonal details"
+msgstr ""
+
+msgid "Cryptographic proof"
+msgstr "क्रिप्टोग्राफ़िक प्रमाण"
+
+msgid "Current password"
+msgstr "वर्तमान पासवर्ड"
+
+msgid "Current price"
+msgstr "वर्तमान मूल्य"
+
+msgid "Current revision"
+msgstr ""
+
+msgid "Current status"
+msgstr "वर्तमान स्थिति"
+
+msgid "DIGITAL PRODUCE SEAL"
+msgstr ""
+
+msgid "DL class"
+msgstr ""
+
+msgid "DL to"
+msgstr ""
+
+msgid "DL valid to"
+msgstr ""
+
+msgid "Damaged bags"
+msgstr ""
+
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+msgid "Database"
+msgstr ""
+
+msgid "Database migrations"
+msgstr ""
+
+msgid "Date"
+msgstr "तिथि"
+
+msgid "Date & time"
+msgstr ""
+
+msgid "Date of birth"
+msgstr "जन्म तिथि"
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Deactivate and sign out this user?"
+msgstr ""
+
+msgid "Deactivate this fee version?"
+msgstr ""
+
+msgid "Decide appeal"
+msgstr ""
+
+msgid "Decision"
+msgstr ""
+
+msgid "Decision & reasoning"
+msgstr ""
+
+msgid "Decision needed"
+msgstr "निर्णय आवश्यक"
+
+msgid "Decision note"
+msgstr ""
+
+msgid "Declared"
+msgstr ""
+
+msgid "Declared quantity"
+msgstr "घोषित मात्रा"
+
+msgid "Decline"
+msgstr ""
+
+msgid "Decline reason"
+msgstr ""
+
+msgid "Decline this assignment?"
+msgstr ""
+
+msgid "Deductions"
+msgstr ""
+
+msgid "Default (all)"
+msgstr ""
+
+msgid "Default duration (min)"
+msgstr ""
+
+msgid "Default for all events"
+msgstr ""
+
+msgid "Delayed"
+msgstr ""
+
+msgid "Delayed only"
+msgstr ""
+
+msgid "Delete"
+msgstr "हटाएँ"
+
+msgid "Deliver to"
+msgstr ""
+
+msgid "Delivered"
+msgstr "डिलीवर हुआ"
+
+msgid "Delivered at"
+msgstr ""
+
+msgid "Delivered quantity"
+msgstr ""
+
+msgid "Delivery"
+msgstr "डिलीवरी"
+
+msgid "Delivery & proof of delivery"
+msgstr ""
+
+msgid "Delivery OTP"
+msgstr ""
+
+msgid "Delivery address"
+msgstr ""
+
+msgid "Delivery confirmation becomes available to the buyer once the consignment is dispatched."
+msgstr ""
+
+msgid "Delivery geo"
+msgstr ""
+
+msgid "Delivery location (for transport distance)"
+msgstr "डिलीवरी स्थान (परिवहन दूरी हेतु)"
+
+msgid "Delivery log (SMS / email / push)"
+msgstr ""
+
+msgid "Delivery photograph"
+msgstr ""
+
+#, python-format
+msgid "Delivery quantity tolerance %%"
+msgstr ""
+
+msgid "Delivery status"
+msgstr ""
+
+msgid "Delivery verified. Escrow released and settlements processed."
+msgstr ""
+
+msgid "Demo accounts"
+msgstr "डेमो खाते"
+
+msgid "Department"
+msgstr ""
+
+msgid "Departments"
+msgstr ""
+
+msgid "Departments & officers"
+msgstr ""
+
+msgid "Deposit"
+msgstr "जमा राशि"
+
+msgid "Deposit & credit"
+msgstr ""
+
+msgid "Deposit & credit ledger"
+msgstr ""
+
+msgid "Deposit bal."
+msgstr ""
+
+msgid "Deposits are credited by APMC accounts after bank confirmation"
+msgstr ""
+
+msgid "Describe what happened, dates, quantities and the resolution you expect (min 10 characters)."
+msgstr ""
+
+msgid "Description"
+msgstr "विवरण"
+
+msgid "Designation"
+msgstr "पदनाम"
+
+msgid "Destination"
+msgstr ""
+
+msgid "Detached digital signature"
+msgstr ""
+
+msgid "Detached digital signature (optional)"
+msgstr ""
+
+msgid "Details"
+msgstr "विवरण"
+
+msgid "Detected"
+msgstr ""
+
+msgid "Deviations"
+msgstr ""
+
+msgid "Device"
+msgstr "उपकरण"
+
+msgid "Device ID"
+msgstr ""
+
+msgid "Digital Seals"
+msgstr "डिजिटल सील"
+
+msgid "Digital produce seals"
+msgstr ""
+
+msgid "Digital seal"
+msgstr ""
+
+msgid "Digital seals"
+msgstr ""
+
+msgid "Digitally sign and submit this report? It cannot be edited afterwards."
+msgstr ""
+
+msgid "Digitally sign this document checksum?"
+msgstr ""
+
+msgid "Direct offer"
+msgstr ""
+
+msgid "Direct offers"
+msgstr ""
+
+msgid "Direct offers / tender (farmer selects)"
+msgstr ""
+
+msgid "Disable"
+msgstr ""
+
+msgid "Disable MFA"
+msgstr "एमएफए अक्षम करें"
+
+msgid "Disable MFA for this user?"
+msgstr ""
+
+msgid "Disabled"
+msgstr "अक्षम"
+
+msgid "Disagree with the result?"
+msgstr ""
+
+msgid "Discrepancy"
+msgstr ""
+
+msgid "Dismissed (false positive)"
+msgstr ""
+
+msgid "Dispatch & gate verification"
+msgstr ""
+
+msgid "Dispatch gate"
+msgstr ""
+
+msgid "Dispatch queue"
+msgstr "प्रेषण कतार"
+
+msgid "Dispatch remains blocked until payment is authorized."
+msgstr ""
+
+msgid "Dispatched"
+msgstr "भेजा गया"
+
+msgid "Disputed — settlement on hold pending APMC resolution."
+msgstr ""
+
+msgid "Distance"
+msgstr ""
+
+msgid "District"
+msgstr "ज़िला"
+
+msgid "District / State"
+msgstr ""
+
+msgid "Do not accept this produce; report to the APMC helpline."
+msgstr "यह उपज स्वीकार न करें; एपीएमसी हेल्पलाइन पर सूचना दें।"
+
+msgid "Doc no."
+msgstr ""
+
+msgid "Documents"
+msgstr "दस्तावेज़"
+
+msgid "Documents expiring within 30 days"
+msgstr "30 दिनों में समाप्त होने वाले दस्तावेज़"
+
+msgid "Documents expiring ≤ 30 days"
+msgstr ""
+
+msgid "Download"
+msgstr "डाउनलोड"
+
+msgid "Drafts & returned reports"
+msgstr ""
+
+msgid "Drafts / returned"
+msgstr ""
+
+msgid "Driver"
+msgstr "चालक"
+
+msgid "Drivers"
+msgstr ""
+
+msgid "Drivers awaiting approval"
+msgstr ""
+
+msgid "Driving licence no."
+msgstr ""
+
+msgid "Due"
+msgstr ""
+
+msgid "Due by"
+msgstr ""
+
+msgid "Due date"
+msgstr ""
+
+msgid "Duration (min)"
+msgstr ""
+
+msgid "ETA"
+msgstr "अनुमानित आगमन"
+
+msgid "Earnings received"
+msgstr "प्राप्त कमाई"
+
+msgid "Ed25519 signature (base64) over SHA-256"
+msgstr ""
+
+msgid "Edit"
+msgstr "संपादित करें"
+
+msgid "Edit lot"
+msgstr ""
+
+msgid "Edit produce lot"
+msgstr ""
+
+msgid "Effective"
+msgstr ""
+
+msgid "Effective from"
+msgstr ""
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Enable"
+msgstr "सक्षम करें"
+
+msgid "Enable SMS MFA"
+msgstr "एसएमएस एमएफए सक्षम करें"
+
+msgid "Enabled"
+msgstr "सक्षम"
+
+msgid "Encoding"
+msgstr "एन्कोडिंग"
+
+msgid "End"
+msgstr ""
+
+msgid "End (UTC)"
+msgstr ""
+
+msgid "Ending soon"
+msgstr ""
+
+msgid "Enter Seal ID, UID code (XXXX-XXXX-XXXX) or RFID tag"
+msgstr "सील आईडी, यूआईडी कोड (XXXX-XXXX-XXXX) या आरएफआईडी टैग दर्ज करें"
+
+msgid "Enter or scan a Seal ID, UID code, QR verification URL, or tap an RFID/NFC tag."
+msgstr ""
+
+msgid "Enter readings to compute the grade."
+msgstr ""
+
+msgid "Enter the 6-digit OTP sent to your registered mobile."
+msgstr "अपने पंजीकृत मोबाइल पर भेजा गया 6 अंकों का ओटीपी दर्ज करें।"
+
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "अपने ऑथेंटिकेटर ऐप से 6 अंकों का कोड दर्ज करें।"
+
+msgid "Enter your username, email or mobile. A reset link valid for 60 minutes will be sent."
+msgstr "अपना उपयोगकर्ता नाम, ईमेल या मोबाइल दर्ज करें। 60 मिनट के लिए मान्य रीसेट लिंक भेजा जाएगा।"
+
+msgid "Entity"
+msgstr "इकाई"
+
+msgid "Entity ID"
+msgstr ""
+
+msgid "Entity ref, tx ref or hash…"
+msgstr ""
+
+msgid "Entity risk score"
+msgstr ""
+
+msgid "Entity type"
+msgstr ""
+
+msgid "Entries"
+msgstr ""
+
+msgid "Entry hash"
+msgstr ""
+
+msgid "Escrow"
+msgstr ""
+
+msgid "Escrow payments — farmer paid after verified delivery"
+msgstr "एस्क्रो भुगतान — सत्यापित डिलीवरी के बाद किसान को भुगतान"
+
+msgid "Escrowed buyer payments, conditional farmer settlement after verified delivery"
+msgstr ""
+
+msgid "Estimated distance"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Event ID"
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Evidence"
+msgstr ""
+
+msgid "Evidence (photos, documents)"
+msgstr ""
+
+msgid "Execute automated checks"
+msgstr ""
+
+msgid "Execute the audit to record checks."
+msgstr ""
+
+msgid "Expected"
+msgstr ""
+
+msgid "Expected available-from date"
+msgstr ""
+
+msgid "Expected delivery"
+msgstr ""
+
+msgid "Expected harvest"
+msgstr ""
+
+msgid "Expected price"
+msgstr ""
+
+msgid "Expected price (₹ per quintal)"
+msgstr ""
+
+msgid "Expected sale date"
+msgstr ""
+
+msgid "Expected yield"
+msgstr ""
+
+msgid "Expected yield (qtl)"
+msgstr ""
+
+msgid "Expired licences"
+msgstr ""
+
+msgid "Expires"
+msgstr ""
+
+msgid "Expires in (days, blank = never)"
+msgstr ""
+
+msgid "Expires on"
+msgstr ""
+
+msgid "Expiring ≤ 30 days"
+msgstr ""
+
+msgid "Expiring ≤ 60 days"
+msgstr ""
+
+msgid "Explanation and corrective steps taken"
+msgstr ""
+
+msgid "Export"
+msgstr "निर्यात"
+
+msgid "FPO"
+msgstr ""
+
+msgid "FPO / cooperative"
+msgstr ""
+
+msgid "FPO / cooperative (if member)"
+msgstr "एफपीओ / सहकारी संस्था (यदि सदस्य)"
+
+msgid "Fail"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Farmer"
+msgstr "किसान"
+
+msgid "Farmer ID"
+msgstr ""
+
+msgid "Farmer accept (h)"
+msgstr ""
+
+msgid "Farmer accept window"
+msgstr ""
+
+msgid "Farmer acceptance window (h)"
+msgstr ""
+
+msgid "Farmer accepted"
+msgstr ""
+
+msgid "Farmer category"
+msgstr "किसान श्रेणी"
+
+#, python-format
+msgid "Farmer ded. %%"
+msgstr ""
+
+#, python-format
+msgid "Farmer deduction %%"
+msgstr ""
+
+msgid "Farmer details"
+msgstr ""
+
+msgid "Farmer has given informed consent (recorded)."
+msgstr ""
+
+msgid "Farmer notes"
+msgstr ""
+
+msgid "Farmer payment statements"
+msgstr "किसान भुगतान विवरण"
+
+msgid "Farmer receives"
+msgstr ""
+
+msgid "Farmer registry"
+msgstr ""
+
+msgid "Farmer settlement time"
+msgstr ""
+
+msgid "Farmers"
+msgstr "किसान"
+
+msgid "Farmers, buyers, transporters and APMC staff"
+msgstr "किसान, खरीदार, ट्रांसपोर्टर और एपीएमसी कर्मचारी"
+
+msgid "Father's / spouse's name"
+msgstr "पिता / पति-पत्नी का नाम"
+
+msgid "Father's/spouse's name"
+msgstr ""
+
+msgid "Fee & statutory charge versions"
+msgstr ""
+
+msgid "Fees & charges"
+msgstr ""
+
+msgid "Female"
+msgstr "महिला"
+
+msgid "File"
+msgstr ""
+
+msgid "File a grievance"
+msgstr ""
+
+msgid "File appeal"
+msgstr ""
+
+msgid "File grievance"
+msgstr "शिकायत दर्ज करें"
+
+msgid "Filter"
+msgstr "फ़िल्टर"
+
+msgid "Final grade"
+msgstr ""
+
+msgid "Finding"
+msgstr ""
+
+msgid "Findings"
+msgstr ""
+
+msgid "Findings & recommendations"
+msgstr ""
+
+msgid "Fitness"
+msgstr ""
+
+msgid "Fitness valid to"
+msgstr ""
+
+msgid "Fleet"
+msgstr ""
+
+msgid "Fleet & Drivers"
+msgstr "वाहन व चालक"
+
+msgid "Fleet & drivers"
+msgstr ""
+
+msgid "For confidentiality, report contents are not shown on this public page."
+msgstr ""
+
+msgid "For farmers registering at the APMC service centre or through an authorised field representative."
+msgstr ""
+
+msgid "Forgot password"
+msgstr "पासवर्ड भूल गए"
+
+msgid "Forgot password?"
+msgstr "पासवर्ड भूल गए?"
+
+msgid "Format"
+msgstr "प्रारूप"
+
+msgid "Fraud & Anomalies"
+msgstr "धोखाधड़ी व विसंगतियाँ"
+
+msgid "Fraud & anomalies"
+msgstr ""
+
+msgid "Fraud & anomaly detection"
+msgstr ""
+
+msgid "Fraud alerts by anomaly type"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "From"
+msgstr "से"
+
+msgid "Full name"
+msgstr "पूरा नाम"
+
+msgid "Full name (as per ID)"
+msgstr "पूरा नाम (पहचान पत्र अनुसार)"
+
+msgid "Funds are held in APMC escrow and released to the farmer only after verified delivery."
+msgstr ""
+
+msgid "GENUINE REPORT"
+msgstr "वास्तविक रिपोर्ट"
+
+msgid "GPS device ID"
+msgstr ""
+
+msgid "GPS-tracked dispatch and tamper-evident ledger"
+msgstr "जीपीएस-ट्रैक प्रेषण और छेड़छाड़-रोधी लेजर"
+
+#, python-format
+msgid "GST %% on fee"
+msgstr ""
+
+msgid "GST on fee"
+msgstr ""
+
+msgid "Gate"
+msgstr "गेट"
+
+msgid "Gate Dispatch"
+msgstr "गेट प्रेषण"
+
+msgid "Gate dispatch"
+msgstr ""
+
+msgid "Gate name"
+msgstr ""
+
+msgid "Gate pass"
+msgstr "गेट पास"
+
+msgid "Gate pass PDF"
+msgstr ""
+
+msgid "Gate pass no."
+msgstr ""
+
+msgid "Gate pass number (verify against document)"
+msgstr ""
+
+msgid "Gate-out"
+msgstr ""
+
+msgid "Gateway ref"
+msgstr ""
+
+msgid "Gateway webhook events"
+msgstr ""
+
+msgid "Gender"
+msgstr "लिंग"
+
+msgid "Generate"
+msgstr "बनाएँ"
+
+msgid "Generate a temporary password and sign out all sessions?"
+msgstr ""
+
+msgid "Generate digital seal"
+msgstr ""
+
+msgid "Generate report"
+msgstr "रिपोर्ट बनाएँ"
+
+msgid "Generated"
+msgstr "बनाई गई"
+
+msgid "Generated reports"
+msgstr "बनाई गई रिपोर्ट"
+
+msgid "Genuine, but not yet approved — status"
+msgstr ""
+
+msgid "Geo"
+msgstr ""
+
+msgid "Geo reference"
+msgstr ""
+
+msgid "Geolocation"
+msgstr ""
+
+msgid "Geolocation of produce"
+msgstr ""
+
+msgid "Given at"
+msgstr ""
+
+msgid "Good day"
+msgstr "शुभ दिन"
+
+msgid "Governance"
+msgstr "शासन"
+
+msgid "Government ID (KYC)"
+msgstr "सरकारी पहचान पत्र (केवाईसी)"
+
+msgid "Government UID & KYC verifications"
+msgstr ""
+
+msgid "Grade"
+msgstr "ग्रेड"
+
+msgid "Grade evaluation"
+msgstr ""
+
+msgid "Grade override (optional)"
+msgstr ""
+
+msgid "Grade specification matrix"
+msgstr ""
+
+msgid "Grades are computed automatically from inspection readings against these specifications"
+msgstr ""
+
+msgid "Grant view access"
+msgstr ""
+
+msgid "Grievance"
+msgstr "शिकायत"
+
+msgid "Grievance no., subject or reference…"
+msgstr ""
+
+msgid "Grievances"
+msgstr "शिकायतें"
+
+msgid "Grievances & disputes"
+msgstr ""
+
+msgid "Gross"
+msgstr ""
+
+msgid "Gross / tare / net"
+msgstr ""
+
+msgid "Gross sale value"
+msgstr ""
+
+msgid "Gross transaction value"
+msgstr "सकल लेनदेन मूल्य"
+
+msgid "Gross transaction value by day"
+msgstr ""
+
+msgid "Gross value (₹)"
+msgstr ""
+
+msgid "Gross value today"
+msgstr "आज का सकल मूल्य"
+
+msgid "Gross weight"
+msgstr "सकल वज़न"
+
+msgid "Gross weight (kg)"
+msgstr ""
+
+msgid "Grounds for appeal"
+msgstr ""
+
+msgid "Group"
+msgstr "समूह"
+
+msgid "Hamali /qtl"
+msgstr ""
+
+msgid "Hamali per quintal (farmer)"
+msgstr ""
+
+msgid "Harvest"
+msgstr ""
+
+msgid "Harvest date"
+msgstr "कटाई तिथि"
+
+msgid "Hash"
+msgstr ""
+
+msgid "Head revision"
+msgstr ""
+
+msgid "Health & integrations"
+msgstr ""
+
+msgid "Hearing"
+msgstr ""
+
+msgid "Height"
+msgstr ""
+
+msgid "Held in escrow"
+msgstr ""
+
+msgid "Help"
+msgstr "सहायता"
+
+msgid "Helpline"
+msgstr "हेल्पलाइन"
+
+msgid "High (48 hours)"
+msgstr ""
+
+msgid "Higher is better"
+msgstr ""
+
+msgid "Highest bid"
+msgstr ""
+
+msgid "Highest-risk entities"
+msgstr ""
+
+msgid "Highway checkpoint"
+msgstr ""
+
+msgid "I agree to the APMC terms of use and privacy notice. My government ID will be stored only in masked form."
+msgstr "मैं एपीएमसी की उपयोग शर्तों व गोपनीयता सूचना से सहमत हूँ। मेरा सरकारी पहचान पत्र केवल छिपे रूप में संग्रहीत होगा।"
+
+msgid "I am a"
+msgstr "मैं हूँ"
+
+msgid "I consent to verification of this ID with the issuing authority."
+msgstr "मैं जारीकर्ता प्राधिकरण से इस पहचान पत्र के सत्यापन हेतु सहमति देता/देती हूँ।"
+
+msgid "ID"
+msgstr "पहचान"
+
+msgid "ID number"
+msgstr "पहचान संख्या"
+
+msgid "ID type"
+msgstr "पहचान प्रकार"
+
+msgid "IFSC"
+msgstr "आईएफएससी"
+
+msgid "INTEGRITY FAILURE"
+msgstr "अखंडता विफल"
+
+msgid "INVALID"
+msgstr ""
+
+msgid "IP address"
+msgstr ""
+
+msgid "In transit"
+msgstr "रास्ते में"
+
+msgid "In transit to you"
+msgstr "आपके पास आ रहा"
+
+msgid "In-app notifications are always on. One-time passwords and security alerts are always delivered."
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Inbox"
+msgstr ""
+
+msgid "Incoming deliveries"
+msgstr "आने वाली डिलीवरी"
+
+msgid "Inspected at"
+msgstr ""
+
+msgid "Inspected – ready to seal"
+msgstr "निरीक्षित – सील हेतु तैयार"
+
+msgid "Inspection"
+msgstr "निरीक्षण"
+
+msgid "Inspection calendar"
+msgstr ""
+
+msgid "Inspection location"
+msgstr ""
+
+msgid "Inspection report"
+msgstr "निरीक्षण रिपोर्ट"
+
+msgid "Inspections"
+msgstr "निरीक्षण"
+
+msgid "Inspector"
+msgstr "निरीक्षक"
+
+msgid "Inspector / field officer"
+msgstr ""
+
+msgid "Instant · up to ₹5,00,000"
+msgstr ""
+
+msgid "Insurance"
+msgstr ""
+
+msgid "Insurance policy no."
+msgstr ""
+
+msgid "Insurance valid to"
+msgstr ""
+
+msgid "Intact"
+msgstr ""
+
+msgid "Integration"
+msgstr ""
+
+msgid "Integrations (last 24 h)"
+msgstr ""
+
+msgid "Integrity"
+msgstr ""
+
+msgid "Integrity & signature"
+msgstr ""
+
+msgid "Internal (not visible to complainant)"
+msgstr ""
+
+msgid "Interval"
+msgstr ""
+
+msgid "Invoices & receipts"
+msgstr ""
+
+msgid "Irrigation"
+msgstr ""
+
+msgid "Issue a notice from a failed check, or directly:"
+msgstr ""
+
+msgid "Issue notice"
+msgstr ""
+
+msgid "Issue show-cause notice"
+msgstr ""
+
+msgid "Issued"
+msgstr ""
+
+msgid "Issued after payment authorization."
+msgstr ""
+
+msgid "Issued by"
+msgstr ""
+
+msgid "Issued on"
+msgstr ""
+
+msgid "Issued to"
+msgstr ""
+
+msgid "Issued under APMC supervision · tamper-evident digital seal"
+msgstr "एपीएमसी पर्यवेक्षण में जारी · छेड़छाड़-रोधी डिजिटल सील"
+
+msgid "JPG/PNG/PDF, up to 16 MB"
+msgstr ""
+
+msgid "Job"
+msgstr ""
+
+msgid "KYC"
+msgstr "केवाईसी"
+
+msgid "KYC & bank"
+msgstr ""
+
+msgid "KYC / renew"
+msgstr ""
+
+msgid "KYC Verifications"
+msgstr "केवाईसी सत्यापन"
+
+msgid "KYC verifications"
+msgstr ""
+
+msgid "Khata no."
+msgstr ""
+
+msgid "Lab name (default: APMC Quality Lab)"
+msgstr ""
+
+msgid "Lab only"
+msgstr ""
+
+msgid "Lab tests in progress"
+msgstr ""
+
+msgid "Labels"
+msgstr ""
+
+msgid "Labels attached"
+msgstr ""
+
+msgid "Laboratory tests"
+msgstr ""
+
+msgid "Land (ha)"
+msgstr ""
+
+msgid "Land records"
+msgstr ""
+
+msgid "Land, crops & sources"
+msgstr ""
+
+msgid "Landholding"
+msgstr ""
+
+msgid "Landholdings"
+msgstr ""
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid "Language for notifications"
+msgstr "सूचनाओं की भाषा"
+
+msgid "Last"
+msgstr "पिछले"
+
+msgid "Last active"
+msgstr "अंतिम सक्रिय"
+
+msgid "Last login"
+msgstr "अंतिम लॉगिन"
+
+msgid "Last remark"
+msgstr ""
+
+msgid "Last run"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid "Latest block"
+msgstr ""
+
+msgid "Ledger"
+msgstr ""
+
+msgid "Ledger anchors"
+msgstr ""
+
+msgid "Ledger entries"
+msgstr ""
+
+msgid "Ledger problems"
+msgstr ""
+
+msgid "Legally and financially traceable sale records created from APMC-approved auction results"
+msgstr ""
+
+msgid "Less handling (hamali)"
+msgstr ""
+
+msgid "Less weighing"
+msgstr ""
+
+msgid "Licence"
+msgstr "लाइसेंस"
+
+msgid "Licence category"
+msgstr "लाइसेंस श्रेणी"
+
+msgid "Licence no."
+msgstr ""
+
+msgid "Licence valid from"
+msgstr "लाइसेंस मान्य से"
+
+msgid "Licence valid to"
+msgstr "लाइसेंस मान्य तक"
+
+msgid "Licences, KYC, deposits, credit limits and approval"
+msgstr ""
+
+msgid "Lifecycle events"
+msgstr ""
+
+msgid "Lifecycle events vs ledger anchors"
+msgstr ""
+
+msgid "Lifting within 48 hours of payment authorization. Quality as per sealed inspection report."
+msgstr ""
+
+msgid "Limit per parameter (max for lower-better, min for higher-better). Blank = not graded on that parameter."
+msgstr ""
+
+msgid "Linked check"
+msgstr ""
+
+msgid "Linked landholding"
+msgstr ""
+
+msgid "Linked shipment"
+msgstr ""
+
+msgid "Links to previous row hash"
+msgstr ""
+
+msgid "List for auction / offers"
+msgstr ""
+
+msgid "List sealed lot for sale"
+msgstr ""
+
+msgid "Listed"
+msgstr "सूचीबद्ध"
+
+msgid "Live"
+msgstr ""
+
+msgid "Live auctions"
+msgstr "लाइव नीलामी"
+
+msgid "Live online auctions with APMC approval"
+msgstr "एपीएमसी अनुमोदन के साथ लाइव ऑनलाइन नीलामी"
+
+msgid "Live tracking"
+msgstr ""
+
+msgid "Load"
+msgstr ""
+
+msgid "Location"
+msgstr "स्थान"
+
+msgid "Location label"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Logistics"
+msgstr "लॉजिस्टिक्स"
+
+msgid "Lot"
+msgstr ""
+
+msgid "Lot details"
+msgstr ""
+
+msgid "Lot no., farmer, village…"
+msgstr ""
+
+msgid "Lot summary"
+msgstr ""
+
+msgid "Lots & sales"
+msgstr ""
+
+msgid "Lots awaiting verification"
+msgstr "सत्यापन हेतु प्रतीक्षारत लॉट"
+
+msgid "Lots registered"
+msgstr "पंजीकृत लॉट"
+
+msgid "Low (10 days)"
+msgstr ""
+
+msgid "MFA"
+msgstr "एमएफए"
+
+msgid "MFA is enabled using"
+msgstr "एमएफए सक्षम है, माध्यम"
+
+msgid "MSP"
+msgstr ""
+
+msgid "MSP per unit (₹)"
+msgstr ""
+
+msgid "Make an offer"
+msgstr ""
+
+msgid "Maker-checker: the inspector cannot approve their own report"
+msgstr ""
+
+msgid "Male"
+msgstr "पुरुष"
+
+msgid "Manage"
+msgstr ""
+
+msgid "Mandatory"
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Manual check"
+msgstr ""
+
+msgid "Manual checklist (one item per line)"
+msgstr ""
+
+msgid "Manual compliance check"
+msgstr ""
+
+msgid "Manual entry"
+msgstr ""
+
+msgid "Mark all read"
+msgstr ""
+
+msgid "Mark expired verifications and send reminders?"
+msgstr ""
+
+msgid "Mark sample received"
+msgstr ""
+
+msgid "Mark verified"
+msgstr ""
+
+msgid "Market"
+msgstr "बाज़ार"
+
+msgid "Market analytics"
+msgstr "बाज़ार विश्लेषण"
+
+msgid "Market fee"
+msgstr ""
+
+#, python-format
+msgid "Market fee %%"
+msgstr ""
+
+#, python-format
+msgid "Market fee %% (buyer)"
+msgstr ""
+
+msgid "Market fee & cess are added on the invoice. Bids are binding."
+msgstr ""
+
+msgid "Market settings"
+msgstr ""
+
+msgid "Masked"
+msgstr ""
+
+msgid "Masked value, reference, name on record"
+msgstr ""
+
+msgid "Matched"
+msgstr ""
+
+msgid "Max"
+msgstr ""
+
+msgid "Max ₹/qtl"
+msgstr ""
+
+msgid "Medium (5 days)"
+msgstr ""
+
+msgid "Merchant reference"
+msgstr ""
+
+msgid "Merkle root"
+msgstr ""
+
+msgid "Merkle root recomputed"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Message to farmer"
+msgstr ""
+
+msgid "Method"
+msgstr "विधि"
+
+msgid "Method / provider"
+msgstr ""
+
+msgid "Min"
+msgstr ""
+
+msgid "Min 8 characters with uppercase, lowercase and a digit"
+msgstr "कम से कम 8 अक्षर, बड़े-छोटे अक्षर और एक अंक सहित"
+
+msgid "Min 8 chars with upper, lower and digit"
+msgstr "कम से कम 8 अक्षर, बड़े-छोटे अक्षर व अंक सहित"
+
+msgid "Min bid increment (₹)"
+msgstr ""
+
+#, python-format
+msgid "Min deposit %%"
+msgstr ""
+
+msgid "Min increment"
+msgstr ""
+
+msgid "Min ₹/qtl"
+msgstr ""
+
+msgid "Minimum bid increment (₹)"
+msgstr ""
+
+msgid "Mismatched"
+msgstr ""
+
+msgid "Mobile"
+msgstr "मोबाइल"
+
+msgid "Mode"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Moisture"
+msgstr "नमी"
+
+msgid "Move back to pending?"
+msgstr ""
+
+msgid "Move to"
+msgstr ""
+
+msgid "Multi-factor authentication"
+msgstr "बहु-कारक प्रमाणीकरण"
+
+msgid "My Produce Lots"
+msgstr "मेरे उपज लॉट"
+
+msgid "My Profile & KYC"
+msgstr "मेरी प्रोफ़ाइल व केवाईसी"
+
+msgid "My Statements"
+msgstr "मेरे विवरण"
+
+msgid "My bids"
+msgstr ""
+
+msgid "My documents"
+msgstr ""
+
+msgid "My fleet"
+msgstr ""
+
+msgid "My live auctions"
+msgstr "मेरी लाइव नीलामी"
+
+msgid "My notices"
+msgstr ""
+
+msgid "My produce lots"
+msgstr "मेरे उपज लॉट"
+
+msgid "My profile"
+msgstr "मेरी प्रोफ़ाइल"
+
+msgid "My recent scans"
+msgstr ""
+
+msgid "My scheduled inspections"
+msgstr "मेरे निर्धारित निरीक्षण"
+
+msgid "My statements"
+msgstr "मेरे विवरण"
+
+msgid "My trips"
+msgstr "मेरी यात्राएँ"
+
+msgid "NOT FOUND"
+msgstr "नहीं मिला"
+
+msgid "NOT REGISTERED"
+msgstr "पंजीकृत नहीं"
+
+msgid "Namaste"
+msgstr "नमस्ते"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Name (English)"
+msgstr ""
+
+msgid "Name (Hindi)"
+msgstr ""
+
+msgid "Name (Marathi)"
+msgstr ""
+
+msgid "Name / device"
+msgstr ""
+
+msgid "Name at bank"
+msgstr ""
+
+msgid "Name match"
+msgstr ""
+
+msgid "Name on record / match"
+msgstr ""
+
+msgid "Name, code, contact, mobile"
+msgstr ""
+
+msgid "Name, code, mobile, village, APMC reg. no."
+msgstr ""
+
+msgid "Needs review"
+msgstr ""
+
+msgid "Net"
+msgstr ""
+
+msgid "Net (kg)"
+msgstr ""
+
+msgid "Net amount"
+msgstr "शुद्ध राशि"
+
+msgid "Net banking"
+msgstr ""
+
+msgid "Net to farmer"
+msgstr ""
+
+msgid "Net to you"
+msgstr "आपको शुद्ध राशि"
+
+msgid "Net weight"
+msgstr "शुद्ध वज़न"
+
+msgid "Never stored in full — only a masked value and token."
+msgstr ""
+
+msgid "New DL validity"
+msgstr ""
+
+msgid "New auction"
+msgstr ""
+
+msgid "New credit limit (₹)"
+msgstr ""
+
+msgid "New department"
+msgstr ""
+
+msgid "New expiry"
+msgstr ""
+
+msgid "New here?"
+msgstr "नए हैं?"
+
+msgid "New password"
+msgstr "नया पासवर्ड"
+
+msgid "New rule"
+msgstr ""
+
+msgid "New value"
+msgstr ""
+
+msgid "New value hash"
+msgstr ""
+
+msgid "New variety"
+msgstr ""
+
+msgid "Next"
+msgstr "आगे"
+
+msgid "Next run"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "Next week"
+msgstr ""
+
+msgid "Nightly backups run via the"
+msgstr ""
+
+msgid "No"
+msgstr "नहीं"
+
+msgid "No - quality issue"
+msgstr ""
+
+msgid "No APMC digital seal matches"
+msgstr "कोई एपीएमसी डिजिटल सील मेल नहीं खाती"
+
+msgid "No KYC attempts yet."
+msgstr ""
+
+msgid "No KYC yet."
+msgstr ""
+
+msgid "No action - explanation accepted"
+msgstr ""
+
+msgid "No active assignments."
+msgstr "कोई सक्रिय असाइनमेंट नहीं।"
+
+msgid "No active trips."
+msgstr "कोई सक्रिय यात्रा नहीं।"
+
+msgid "No alerts match the filters."
+msgstr ""
+
+msgid "No alerts."
+msgstr "कोई अलर्ट नहीं।"
+
+msgid "No amendments."
+msgstr ""
+
+msgid "No anomalies detected yet."
+msgstr ""
+
+msgid ""
+"No approved transporter currently has an available driver with a valid licence and a vehicle with valid documents and"
+" capacity of at least"
+msgstr ""
+
+msgid "No auctions in this view."
+msgstr ""
+
+msgid "No audits planned."
+msgstr ""
+
+msgid "No authorised location yet — capture GPS location below"
+msgstr ""
+
+msgid "No backups yet."
+msgstr ""
+
+msgid "No bank account on record — settlements will be held."
+msgstr ""
+
+msgid "No bids yet."
+msgstr ""
+
+msgid "No blocks sealed yet."
+msgstr ""
+
+msgid "No buyers match the filters."
+msgstr ""
+
+msgid "No checks yet. Run the automated checks."
+msgstr ""
+
+msgid "No consignments waiting at the gate."
+msgstr ""
+
+msgid "No consignments waiting."
+msgstr "कोई खेप प्रतीक्षारत नहीं।"
+
+msgid "No crop records."
+msgstr ""
+
+msgid "No delivery recorded."
+msgstr ""
+
+msgid "No documents."
+msgstr ""
+
+msgid "No drafts."
+msgstr ""
+
+msgid "No drivers yet."
+msgstr ""
+
+msgid "No errors."
+msgstr ""
+
+msgid "No evidence uploaded."
+msgstr ""
+
+msgid "No farmers match the filters."
+msgstr ""
+
+msgid "No gates"
+msgstr ""
+
+msgid "No grade satisfied — result FAIL"
+msgstr ""
+
+msgid "No grievances."
+msgstr ""
+
+msgid "No inspection yet."
+msgstr ""
+
+msgid "No inspections scheduled."
+msgstr "कोई निरीक्षण निर्धारित नहीं।"
+
+msgid "No integration calls in the last 24 hours."
+msgstr ""
+
+msgid "No lab tests requested."
+msgstr ""
+
+msgid "No land records."
+msgstr ""
+
+msgid "No ledger anchors for this reference."
+msgstr ""
+
+msgid "No live auctions right now."
+msgstr "अभी कोई लाइव नीलामी नहीं।"
+
+msgid "No live auctions."
+msgstr "कोई लाइव नीलामी नहीं।"
+
+msgid "No login (assisted)"
+msgstr ""
+
+msgid "No login - assisted"
+msgstr ""
+
+msgid "No lots yet."
+msgstr "अभी तक कोई लॉट नहीं।"
+
+msgid "No notices issued."
+msgstr ""
+
+msgid "No open lab tests."
+msgstr ""
+
+msgid "No open requests."
+msgstr ""
+
+msgid "No open violations."
+msgstr ""
+
+msgid "No payment yet."
+msgstr ""
+
+msgid "No payments."
+msgstr ""
+
+msgid "No pending seal actions."
+msgstr "कोई लंबित सील कार्रवाई नहीं।"
+
+msgid "No produce lots found."
+msgstr ""
+
+msgid "No purchases yet."
+msgstr "अभी तक कोई खरीद नहीं।"
+
+msgid "No real money moves. In production this page is hosted by the bank/gateway, which then calls the signed webhook."
+msgstr ""
+
+msgid "No recent sales."
+msgstr ""
+
+msgid "No refunds."
+msgstr ""
+
+msgid "No report with this checksum was issued by the system. The document may be forged or altered."
+msgstr ""
+
+msgid "No reports generated yet."
+msgstr "अभी तक कोई रिपोर्ट नहीं बनी।"
+
+msgid "No risk scores."
+msgstr ""
+
+msgid "No runs yet."
+msgstr ""
+
+msgid "No sale orders."
+msgstr ""
+
+msgid "No sales yet."
+msgstr "अभी तक कोई बिक्री नहीं।"
+
+msgid "No scans yet."
+msgstr ""
+
+msgid "No seals found."
+msgstr ""
+
+msgid "No settlements."
+msgstr ""
+
+msgid "No shipments found."
+msgstr ""
+
+msgid "No source locations."
+msgstr ""
+
+msgid "No transport assigned yet."
+msgstr ""
+
+msgid "No transport assigned."
+msgstr ""
+
+msgid "No trips yet."
+msgstr ""
+
+msgid "No vehicles yet."
+msgstr ""
+
+msgid "No."
+msgstr ""
+
+msgid "Non-compliant"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "None awaiting approval."
+msgstr "कोई अनुमोदन लंबित नहीं।"
+
+msgid "Normally zero - no commission from farmers"
+msgstr ""
+
+msgid "Not OK"
+msgstr ""
+
+msgid "Not satisfied? Appeal"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Note (bags, container, storage unit)"
+msgstr ""
+
+msgid "Note (required to reject)"
+msgstr ""
+
+msgid "Notes"
+msgstr "नोट्स"
+
+msgid "Notes / decision rationale"
+msgstr ""
+
+msgid "Notes for APMC"
+msgstr ""
+
+msgid "Nothing in this state."
+msgstr ""
+
+msgid "Nothing in transit."
+msgstr "कुछ भी रास्ते में नहीं।"
+
+msgid "Nothing pending."
+msgstr "कुछ भी लंबित नहीं।"
+
+msgid "Nothing scheduled."
+msgstr ""
+
+msgid "Nothing to approve."
+msgstr ""
+
+msgid "Notice"
+msgstr ""
+
+msgid "Notification preferences"
+msgstr ""
+
+msgid "Notification templates"
+msgstr ""
+
+msgid "Notifications"
+msgstr "सूचनाएँ"
+
+msgid "Number of bags / packages"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Off"
+msgstr "बंद"
+
+msgid "Offers received"
+msgstr ""
+
+msgid "Officer"
+msgstr ""
+
+msgid "Officer decision"
+msgstr ""
+
+msgid "Officers & role assignment"
+msgstr ""
+
+msgid "Offline XML"
+msgstr ""
+
+msgid "Offline e-KYC XML"
+msgstr "ऑफ़लाइन ई-केवाईसी एक्सएमएल"
+
+msgid "On"
+msgstr "चालू"
+
+msgid "On completion the gateway POSTs an HMAC-SHA256 signed webhook to"
+msgstr ""
+
+msgid "On-time"
+msgstr ""
+
+msgid "Onboard a new APMC"
+msgstr ""
+
+msgid "One \"lat,lng\" per line between origin and destination; used for the route-deviation corridor."
+msgstr ""
+
+msgid "Online"
+msgstr ""
+
+msgid "Online (issuer API)"
+msgstr "ऑनलाइन (जारीकर्ता एपीआई)"
+
+msgid ""
+"Online APMC-based Farmer Produce Seal & Transaction System — produce is inspected and digitally sealed at the farm, "
+"bought by verified buyers anywhere, and supervised end-to-end by your APMC."
+msgstr ""
+"ऑनलाइन एपीएमसी आधारित किसान उपज सील व लेनदेन प्रणाली — उपज का खेत पर निरीक्षण कर डिजिटल सील लगाई जाती है, कहीं से भी "
+"सत्यापित खरीदार खरीदते हैं, और आपकी एपीएमसी पूरी प्रक्रिया की निगरानी करती है।"
+
+msgid "Online auction"
+msgstr ""
+
+msgid "Online auction (ascending bids)"
+msgstr ""
+
+msgid "Online login (optional)"
+msgstr ""
+
+msgid "Only APMC-approved transporters with currently eligible drivers and vehicles are listed."
+msgstr ""
+
+msgid "Only APMC-inspected, digitally sealed lots are listed. Bid remotely — no need to visit the farm or market yard."
+msgstr ""
+
+msgid "Only masked values and irreversible tokens are stored — raw ID numbers never persist."
+msgstr ""
+
+msgid "Only owner, uploader and authorised officers"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open entity"
+msgstr ""
+
+msgid "Open fraud alerts"
+msgstr "खुले धोखाधड़ी अलर्ट"
+
+msgid "Open grievance"
+msgstr ""
+
+msgid "Open grievances"
+msgstr "खुली शिकायतें"
+
+msgid "Open lab tests / appeals"
+msgstr ""
+
+msgid "Open lot"
+msgstr ""
+
+msgid "Open order"
+msgstr ""
+
+msgid "Open re-test / appeal requests"
+msgstr ""
+
+msgid "Open seal"
+msgstr ""
+
+msgid "Open shipment"
+msgstr ""
+
+msgid "Open trip"
+msgstr "यात्रा खोलें"
+
+msgid "Open violations"
+msgstr ""
+
+msgid "Opening"
+msgstr ""
+
+msgid "Opening / asking price (₹ per"
+msgstr ""
+
+msgid "Opening price"
+msgstr "प्रारंभिक मूल्य"
+
+msgid "Operator"
+msgstr ""
+
+msgid "Or capture the GPS location below"
+msgstr ""
+
+msgid "Order"
+msgstr "आदेश"
+
+msgid "Order no., farmer, buyer…"
+msgstr ""
+
+msgid "Orders"
+msgstr "आदेश"
+
+msgid "Origin"
+msgstr ""
+
+msgid "Original end"
+msgstr ""
+
+msgid "Other"
+msgstr "अन्य"
+
+msgid "Other alerts on this entity"
+msgstr ""
+
+msgid "Other deductions"
+msgstr ""
+
+msgid "Other events on this entity"
+msgstr ""
+
+msgid "Other issue (optional)"
+msgstr ""
+
+msgid "Outcome"
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Overdue corrective actions"
+msgstr ""
+
+msgid "Override reason"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Override the built-in text per event, channel and language. Placeholders like {lot_no} are filled from the event "
+"context."
+msgstr ""
+
+msgid "Overrides"
+msgstr ""
+
+msgid "Overrides for"
+msgstr ""
+
+msgid "Overturn / revise"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Owner ID"
+msgstr ""
+
+msgid "Owner type"
+msgstr ""
+
+msgid "Ownership"
+msgstr ""
+
+msgid "PAN"
+msgstr ""
+
+msgid "PIN"
+msgstr ""
+
+msgid "PIN code"
+msgstr "पिन कोड"
+
+msgid "POD"
+msgstr ""
+
+msgid "POD hash"
+msgstr ""
+
+msgid "POD no."
+msgstr ""
+
+msgid "PUC valid to"
+msgstr ""
+
+msgid "Packaging"
+msgstr ""
+
+msgid "Paid"
+msgstr "भुगतान हुआ"
+
+msgid "Paid out to beneficiaries"
+msgstr ""
+
+msgid "Parameter"
+msgstr ""
+
+msgid "Parameters (JSON)"
+msgstr ""
+
+msgid "Parties / attendees"
+msgstr ""
+
+msgid "Pass"
+msgstr ""
+
+msgid "Passed"
+msgstr ""
+
+msgid "Password"
+msgstr "पासवर्ड"
+
+msgid "Paste the tag serial as a reader would report it (e.g. 04:A2:19:B3:5C:80). Separators are normalised."
+msgstr ""
+
+msgid "Pay"
+msgstr ""
+
+msgid "Pay for sale order"
+msgstr ""
+
+msgid "Pay now"
+msgstr "अभी भुगतान करें"
+
+msgid "Pay to"
+msgstr ""
+
+msgid "Payable"
+msgstr "देय"
+
+msgid "Payer"
+msgstr ""
+
+msgid "Payload hash"
+msgstr ""
+
+msgid "Payload recomputed from stored event fields and compared to the anchored hash"
+msgstr ""
+
+msgid "Payload verification"
+msgstr ""
+
+msgid "Payment"
+msgstr "भुगतान"
+
+msgid "Payment due (after delivery)"
+msgstr "देय भुगतान (डिलीवरी के बाद)"
+
+msgid "Payment due for"
+msgstr "भुगतान देय"
+
+msgid "Payment gateway"
+msgstr ""
+
+msgid "Payment received"
+msgstr "प्राप्त भुगतान"
+
+msgid "Payments"
+msgstr ""
+
+msgid "Payments & Settlement"
+msgstr "भुगतान व निपटान"
+
+msgid "Payments & settlement"
+msgstr ""
+
+msgid "Payments & settlements"
+msgstr "भुगतान व निपटान"
+
+msgid "Payout ref"
+msgstr ""
+
+msgid "Penalty"
+msgstr ""
+
+msgid "Penalty amount (₹)"
+msgstr ""
+
+msgid "Pending"
+msgstr "लंबित"
+
+msgid "Pending (unblocked)"
+msgstr ""
+
+msgid "Pending / failed payments"
+msgstr ""
+
+msgid "Pending only"
+msgstr ""
+
+msgid "Pending settlement"
+msgstr ""
+
+msgid "Period"
+msgstr "अवधि"
+
+msgid "Perishable"
+msgstr ""
+
+msgid "Permanently revoke this seal?"
+msgstr ""
+
+msgid "Permission"
+msgstr ""
+
+msgid "Permissioned, hash-chained ledger with Merkle-rooted, signed blocks. Only hashes are stored — never personal data."
+msgstr ""
+
+msgid "Permit"
+msgstr ""
+
+msgid "Permit type"
+msgstr ""
+
+msgid "Permit valid to"
+msgstr ""
+
+msgid "Personal"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Photos & documents"
+msgstr ""
+
+msgid "Photos & notes"
+msgstr ""
+
+msgid "Physical document seen"
+msgstr ""
+
+msgid "Physical visit"
+msgstr ""
+
+msgid "Pickup"
+msgstr "पिकअप"
+
+msgid "Pickup seal scan"
+msgstr ""
+
+msgid "Place a bid"
+msgstr ""
+
+msgid "Place bid"
+msgstr "बोली लगाएँ"
+
+msgid "Plan"
+msgstr ""
+
+msgid "Plan audit"
+msgstr ""
+
+msgid "Planned dispatch"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+msgid "Plot location"
+msgstr ""
+
+msgid "Policy no."
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Preferences"
+msgstr ""
+
+msgid "Preferred language"
+msgstr "पसंदीदा भाषा"
+
+msgid "Prefix"
+msgstr ""
+
+msgid "Prev hash"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Previous block hash"
+msgstr ""
+
+msgid "Previous value hash"
+msgstr ""
+
+msgid "Previous week"
+msgstr ""
+
+msgid "Previously generated"
+msgstr "पहले बनाए गए"
+
+msgid "Price"
+msgstr "मूल्य"
+
+msgid "Price & charges"
+msgstr ""
+
+msgid "Print"
+msgstr "प्रिंट करें"
+
+msgid "Print and attach one label to each bag / package / container."
+msgstr ""
+
+msgid "Printed QR fingerprint matches"
+msgstr "मुद्रित क्यूआर फ़िंगरप्रिंट मेल खाता है"
+
+msgid "Priority"
+msgstr ""
+
+msgid "Private (owner + authorised officers)"
+msgstr ""
+
+msgid "Proceed to pay"
+msgstr ""
+
+msgid "Produce"
+msgstr "उपज"
+
+msgid "Produce Lots"
+msgstr "उपज लॉट"
+
+msgid "Produce Seal Verification"
+msgstr "उपज सील सत्यापन"
+
+msgid "Produce cannot leave until buyer, payment, transporter, driver, vehicle and seal are verified."
+msgstr ""
+
+msgid "Produce lot"
+msgstr "उपज लॉट"
+
+msgid "Produce lots"
+msgstr "उपज लॉट"
+
+msgid "Produce photographs / documents"
+msgstr ""
+
+msgid "Produce value"
+msgstr ""
+
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgid "Profile & KYC"
+msgstr "प्रोफ़ाइल व केवाईसी"
+
+msgid "Profile & licence"
+msgstr ""
+
+msgid "Profile, KYC & bank"
+msgstr "प्रोफ़ाइल, केवाईसी व बैंक"
+
+msgid "Profile, KYC & bank details"
+msgstr "प्रोफ़ाइल, केवाईसी व बैंक विवरण"
+
+msgid "Proof of delivery"
+msgstr ""
+
+msgid "Protect your account with a second factor at sign-in."
+msgstr "साइन-इन पर दूसरे कारक से अपने खाते को सुरक्षित करें।"
+
+msgid "Provider"
+msgstr ""
+
+msgid "Provider / ref"
+msgstr ""
+
+msgid "Provider ref / error"
+msgstr ""
+
+msgid "Public"
+msgstr ""
+
+msgid "Public verification"
+msgstr ""
+
+msgid "Public verification page"
+msgstr ""
+
+msgid "Purchase history"
+msgstr ""
+
+msgid "Purchased (30 days)"
+msgstr "खरीदा (30 दिन)"
+
+msgid "Purchases"
+msgstr ""
+
+msgid "Purpose"
+msgstr ""
+
+msgid "QR / RFID digital seal with cryptographic signature"
+msgstr "क्रिप्टोग्राफ़िक हस्ताक्षर सहित क्यूआर / आरएफआईडी डिजिटल सील"
+
+msgid "QR / UID / RFID / NFC seals — SHA-256 hashed and Ed25519-signed, anchored on the ledger"
+msgstr ""
+
+msgid "Qty"
+msgstr "मात्रा"
+
+#, python-format
+msgid "Qty tolerance %%"
+msgstr ""
+
+msgid "Quality"
+msgstr ""
+
+msgid "Quality as per seal / grade?"
+msgstr ""
+
+msgid "Quality certificate"
+msgstr ""
+
+msgid "Quality parameters"
+msgstr ""
+
+msgid "Quality, quantity, payment, transport and delivery disputes resolved under APMC supervision"
+msgstr ""
+
+msgid "Quantity"
+msgstr "मात्रा"
+
+msgid "Quantity registered"
+msgstr "पंजीकृत मात्रा"
+
+msgid "RC valid to"
+msgstr ""
+
+msgid "RFID / NFC reader simulator"
+msgstr ""
+
+msgid "RFID/NFC tag serial"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Rank"
+msgstr ""
+
+msgid "Rate"
+msgstr ""
+
+msgid "Rates frozen at sale (fee config #"
+msgstr ""
+
+msgid "Rating"
+msgstr "रेटिंग"
+
+msgid "Re-inspection by same inspector"
+msgstr ""
+
+msgid "Re-open"
+msgstr ""
+
+msgid "Re-scan & resend OTP"
+msgstr ""
+
+msgid "Re-test"
+msgstr ""
+
+msgid "Re-test / appeal requests"
+msgstr ""
+
+msgid "Re-test of an earlier inspection."
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Reason"
+msgstr "कारण"
+
+msgid "Reason (label damaged, tag lost…)"
+msgstr ""
+
+msgid "Reason (optional)"
+msgstr ""
+
+msgid "Receipt"
+msgstr ""
+
+msgid "Received"
+msgstr ""
+
+msgid "Receiver"
+msgstr ""
+
+msgid "Receiver mobile"
+msgstr ""
+
+msgid "Receiver name"
+msgstr ""
+
+msgid "Receiver signature"
+msgstr ""
+
+msgid "Recent fraud alerts"
+msgstr "हाल के धोखाधड़ी अलर्ट"
+
+msgid "Recent integration errors"
+msgstr ""
+
+msgid "Recent prices"
+msgstr ""
+
+msgid "Recent purchases"
+msgstr "हाल की खरीद"
+
+msgid "Recent runs"
+msgstr ""
+
+msgid "Recent sales"
+msgstr "हाल की बिक्री"
+
+msgid "Recent tickets"
+msgstr ""
+
+msgid "Recently approved"
+msgstr ""
+
+msgid "Recently dispatched"
+msgstr ""
+
+msgid "Recipient"
+msgstr ""
+
+msgid "Recommended action"
+msgstr ""
+
+msgid "Reconcile all payments with the gateway now?"
+msgstr ""
+
+msgid "Reconciliation"
+msgstr ""
+
+msgid "Reconciliation runs"
+msgstr ""
+
+msgid "Record"
+msgstr ""
+
+msgid "Record check"
+msgstr ""
+
+msgid "Record counts"
+msgstr ""
+
+msgid "Record decision"
+msgstr ""
+
+msgid "Record deposit received"
+msgstr ""
+
+msgid "Record final decision?"
+msgstr ""
+
+msgid "Record hash (SHA-256) matches"
+msgstr "रिकॉर्ड हैश (SHA-256) मेल खाता है"
+
+msgid "Record manual KYC decision?"
+msgstr ""
+
+msgid "Record physical attachment"
+msgstr ""
+
+msgid "Record results"
+msgstr ""
+
+msgid "Record this decision?"
+msgstr ""
+
+msgid "Red = expired, amber = expiring within 30 days"
+msgstr ""
+
+msgid "Ref"
+msgstr ""
+
+msgid "Reference"
+msgstr ""
+
+msgid "Reference (code)"
+msgstr ""
+
+msgid "Refund"
+msgstr ""
+
+msgid "Refund / withdraw"
+msgstr ""
+
+msgid "Refund from escrow?"
+msgstr ""
+
+msgid "Refunds"
+msgstr ""
+
+msgid "Reg. no."
+msgstr ""
+
+msgid "Register"
+msgstr "पंजीकरण"
+
+msgid "Register as farmer, buyer or transporter"
+msgstr "किसान, खरीदार या ट्रांसपोर्टर के रूप में पंजीकरण करें"
+
+msgid "Register farmer"
+msgstr ""
+
+msgid "Register farmer (service centre)"
+msgstr ""
+
+msgid "Register produce"
+msgstr "उपज पंजीकृत करें"
+
+msgid "Register produce at source"
+msgstr ""
+
+msgid ""
+"Register the commodity where it is stored. The APMC verifies, inspects and digitally seals it there — no need to "
+"transport unsold produce to the market yard."
+msgstr ""
+
+msgid "Registered"
+msgstr ""
+
+msgid "Registered at farm / storage, verified, inspected and sealed under APMC supervision"
+msgstr ""
+
+msgid "Registration / licence no."
+msgstr ""
+
+msgid "Registration no."
+msgstr ""
+
+msgid "Registration, KYC, land records and APMC approval"
+msgstr ""
+
+msgid "Registrations pending"
+msgstr "लंबित पंजीकरण"
+
+msgid "Registry"
+msgstr "पंजीकरण"
+
+msgid "Regulatory audits"
+msgstr ""
+
+msgid "Reinstate"
+msgstr "पुनः बहाल करें"
+
+msgid "Reinstate farmer?"
+msgstr ""
+
+msgid "Reinstate seal"
+msgstr ""
+
+msgid "Reinstate this seal?"
+msgstr ""
+
+msgid "Reinstate trader?"
+msgstr ""
+
+msgid "Reinstate?"
+msgstr ""
+
+msgid "Reinstatement note"
+msgstr ""
+
+msgid "Reissue"
+msgstr ""
+
+msgid "Reject"
+msgstr "अस्वीकार करें"
+
+msgid "Reject driver?"
+msgstr ""
+
+msgid "Reject grievance"
+msgstr ""
+
+msgid "Reject lot"
+msgstr ""
+
+msgid "Reject registration?"
+msgstr ""
+
+msgid "Reject the result?"
+msgstr ""
+
+msgid "Reject this bid?"
+msgstr ""
+
+msgid "Reject this grievance?"
+msgstr ""
+
+msgid "Reject this lot?"
+msgstr ""
+
+msgid "Reject vehicle?"
+msgstr ""
+
+msgid "Reject?"
+msgstr ""
+
+msgid "Rejected"
+msgstr "अस्वीकृत"
+
+msgid "Rejection reason"
+msgstr ""
+
+msgid "Related"
+msgstr ""
+
+msgid "Related lot / order / shipment"
+msgstr ""
+
+msgid "Release held settlements for this order? Only do this after the dispute is resolved."
+msgstr ""
+
+msgid "Release hold"
+msgstr ""
+
+msgid "Release payout?"
+msgstr ""
+
+msgid "Remaining"
+msgstr ""
+
+msgid "Remark"
+msgstr ""
+
+msgid "Remarks"
+msgstr "टिप्पणी"
+
+msgid "Remarks (required for rejection)"
+msgstr ""
+
+msgid "Remarks / observations"
+msgstr ""
+
+msgid "Remember me"
+msgstr "मुझे याद रखें"
+
+msgid "Remote / video verification"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove commodity override?"
+msgstr ""
+
+msgid "Remove override?"
+msgstr ""
+
+msgid "Remove parameter?"
+msgstr ""
+
+msgid "Renew docs"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "Reopen for review"
+msgstr ""
+
+msgid "Replaced by"
+msgstr ""
+
+msgid "Replaces seal"
+msgstr ""
+
+msgid "Report"
+msgstr "रिपोर्ट"
+
+msgid "Report PDF"
+msgstr ""
+
+msgid "Report Verification"
+msgstr "रिपोर्ट सत्यापन"
+
+msgid "Report catalogue"
+msgstr "रिपोर्ट सूची"
+
+msgid "Report hash"
+msgstr ""
+
+msgid "Report no."
+msgstr ""
+
+msgid "Report no. or title…"
+msgstr ""
+
+msgid "Report number"
+msgstr ""
+
+msgid "Report verification"
+msgstr "रिपोर्ट सत्यापन"
+
+msgid "Reports"
+msgstr "रिपोर्ट"
+
+msgid "Reports & Analytics"
+msgstr "रिपोर्ट व विश्लेषण"
+
+msgid "Request"
+msgstr ""
+
+msgid "Request amendment"
+msgstr ""
+
+msgid "Request lab test"
+msgstr ""
+
+msgid "Required for RFID / NFC (hex, min 8 chars)"
+msgstr ""
+
+msgid "Required to confirm or dismiss."
+msgstr ""
+
+msgid "Resend OTP"
+msgstr "ओटीपी पुनः भेजें"
+
+msgid "Reserve"
+msgstr ""
+
+msgid "Reserve price"
+msgstr "आरक्षित मूल्य"
+
+msgid "Reserve price (hidden from buyers)"
+msgstr ""
+
+msgid "Reset MFA"
+msgstr ""
+
+msgid "Reset all permissions to defaults?"
+msgstr ""
+
+msgid "Reset password"
+msgstr "पासवर्ड रीसेट करें"
+
+msgid "Reset to defaults"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Resolution note"
+msgstr ""
+
+msgid "Resolve & release settlement"
+msgstr ""
+
+msgid "Resolve discrepancy & release settlement"
+msgstr ""
+
+msgid "Resolve discrepancy and release settlement?"
+msgstr ""
+
+msgid "Resolved"
+msgstr ""
+
+msgid "Respond before"
+msgstr ""
+
+msgid "Response"
+msgstr ""
+
+msgid "Response due"
+msgstr ""
+
+msgid "Response due by"
+msgstr ""
+
+msgid "Responsible / due"
+msgstr ""
+
+msgid "Responsible officer"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restore from archive"
+msgstr ""
+
+msgid "Restore now"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+msgid "Resubmissions"
+msgstr ""
+
+msgid "Resubmit"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Result hash"
+msgstr ""
+
+msgid "Results by rule"
+msgstr ""
+
+msgid "Retention until"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Retry failed"
+msgstr ""
+
+msgid "Return this report?"
+msgstr ""
+
+msgid "Return to inspector"
+msgstr ""
+
+msgid "Returned by approver"
+msgstr ""
+
+msgid "Revalidate seal"
+msgstr ""
+
+msgid "Review"
+msgstr ""
+
+msgid "Review notes"
+msgstr ""
+
+msgid "Review remarks"
+msgstr ""
+
+msgid "Reviewed by"
+msgstr ""
+
+msgid "Revocation reason"
+msgstr ""
+
+msgid "Revoke"
+msgstr "रद्द करें"
+
+msgid "Revoke access?"
+msgstr ""
+
+msgid "Revoke this key? Devices using it will stop working."
+msgstr ""
+
+msgid "Revoke this seal and issue a replacement?"
+msgstr ""
+
+msgid "Revoked"
+msgstr "रद्द"
+
+msgid "Risk"
+msgstr ""
+
+msgid "Role"
+msgstr "भूमिका"
+
+msgid "Role × permission matrix"
+msgstr ""
+
+msgid "Roles & permissions"
+msgstr ""
+
+msgid "Route"
+msgstr "मार्ग"
+
+msgid "Route deviations"
+msgstr ""
+
+msgid "Route waypoints (optional)"
+msgstr ""
+
+msgid "Row hash recomputes correctly"
+msgstr ""
+
+msgid "Rows"
+msgstr "पंक्तियाँ"
+
+msgid "Rule"
+msgstr ""
+
+msgid "Rule / requirement"
+msgstr ""
+
+msgid "Rule engine, violations, show-cause notices and regulatory audits"
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Run at"
+msgstr ""
+
+msgid "Run automated checks"
+msgstr ""
+
+msgid "Run expiry check"
+msgstr ""
+
+msgid "Run integrity sweep"
+msgstr ""
+
+msgid "Run now"
+msgstr ""
+
+msgid "Run reconciliation"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "SIMULATED BANK / PAYMENT GATEWAY"
+msgstr ""
+
+msgid "SIMULATED DEVICE"
+msgstr ""
+
+msgid "SLA breached"
+msgstr ""
+
+msgid "SLA due"
+msgstr ""
+
+msgid "SMS OTP"
+msgstr "एसएमएस ओटीपी"
+
+msgid "SQLite: consistent online snapshot. PostgreSQL: use pg_dump (instructions file is generated)."
+msgstr ""
+
+msgid "Sale Orders"
+msgstr "बिक्री आदेश"
+
+msgid "Sale mode"
+msgstr ""
+
+msgid "Sale order"
+msgstr ""
+
+msgid "Sale order number"
+msgstr ""
+
+msgid "Sale orders"
+msgstr ""
+
+msgid "Sale orders snapshot the version in force at time of sale"
+msgstr ""
+
+msgid "Sales"
+msgstr "बिक्री"
+
+msgid "Same scope overwrites the existing row"
+msgstr ""
+
+msgid "Satisfaction"
+msgstr ""
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Save & compute grade"
+msgstr ""
+
+msgid "Save & submit to APMC"
+msgstr ""
+
+msgid "Save draft"
+msgstr ""
+
+msgid "Save matrix"
+msgstr ""
+
+msgid "Save new version"
+msgstr ""
+
+msgid "Save preferences"
+msgstr ""
+
+msgid "Save profile"
+msgstr "प्रोफ़ाइल सहेजें"
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Save your profile first."
+msgstr "पहले अपनी प्रोफ़ाइल सहेजें।"
+
+msgid "Scan"
+msgstr ""
+
+msgid "Scan & verify a seal"
+msgstr ""
+
+msgid "Scan QR with camera"
+msgstr ""
+
+msgid "Scan Seal"
+msgstr "सील स्कैन करें"
+
+msgid "Scan history"
+msgstr ""
+
+msgid "Scan seal"
+msgstr ""
+
+msgid "Scan the QR / RFID / NFC seal on the consignment before loading. The seal must match this shipment."
+msgstr ""
+
+msgid "Scan the seal on arrival. If valid, an OTP is sent to the buyer."
+msgstr ""
+
+msgid "Scan this QR code with Google Authenticator / Microsoft Authenticator, then enter the 6-digit code."
+msgstr "इस क्यूआर कोड को गूगल / माइक्रोसॉफ्ट ऑथेंटिकेटर से स्कैन करें, फिर 6 अंकों का कोड दर्ज करें।"
+
+msgid "Schedule"
+msgstr ""
+
+msgid "Schedule hearing"
+msgstr ""
+
+msgid "Schedule inspection & weighment"
+msgstr ""
+
+msgid "Scheduled"
+msgstr ""
+
+msgid "Scheduled inspections"
+msgstr ""
+
+msgid "Scheduled inspections, drafts, approvals, lab tests and appeals"
+msgstr ""
+
+msgid "Scheduled jobs"
+msgstr ""
+
+msgid "Scheduler"
+msgstr "शेड्यूलर"
+
+msgid "Scope"
+msgstr ""
+
+msgid "Scope & findings"
+msgstr ""
+
+msgid "Scopes"
+msgstr ""
+
+msgid "Seal"
+msgstr "सील"
+
+msgid "Seal / lot"
+msgstr ""
+
+msgid "Seal ID"
+msgstr ""
+
+msgid "Seal ID / UID / QR URL / tag serial"
+msgstr ""
+
+msgid "Seal ID / UID / tag"
+msgstr ""
+
+msgid "Seal ID / UID / tag…"
+msgstr "सील आईडी / यूआईडी / टैग…"
+
+msgid "Seal ID, UID, tag, lot…"
+msgstr ""
+
+msgid "Seal actions"
+msgstr "सील कार्रवाइयाँ"
+
+msgid "Seal all pending entries into a new block?"
+msgstr ""
+
+msgid "Seal at Source. Sell Remotely. Regulate Digitally."
+msgstr "स्रोत पर सील। दूर से बेचें। डिजिटल रूप से विनियमित करें।"
+
+msgid "Seal labels"
+msgstr ""
+
+msgid "Seal pending block"
+msgstr ""
+
+msgid "Seal record"
+msgstr ""
+
+msgid "Seal record hash"
+msgstr ""
+
+msgid "Seal status"
+msgstr ""
+
+msgid "Seal tampered / broken"
+msgstr ""
+
+msgid ""
+"Seal verification/activation, inspection maker-checker and conditional dispatch are always enforced by the lifecycle "
+"engine."
+msgstr ""
+
+msgid "Seal verified at destination. Enter the OTP and confirm quantity and quality."
+msgstr ""
+
+msgid "Sealed lot"
+msgstr ""
+
+msgid "Sealed on"
+msgstr "सील तिथि"
+
+msgid "Sealed produce"
+msgstr "सील की गई उपज"
+
+msgid "Sealed produce marketplace"
+msgstr ""
+
+msgid "Sealed quantity"
+msgstr ""
+
+msgid "Seals"
+msgstr ""
+
+msgid "Seals by status"
+msgstr "स्थिति अनुसार सील"
+
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Season"
+msgstr ""
+
+msgid "Security"
+msgstr "सुरक्षा"
+
+msgid "Security & MFA"
+msgstr "सुरक्षा व एमएफए"
+
+msgid "Security & multi-factor authentication"
+msgstr "सुरक्षा व बहु-कारक प्रमाणीकरण"
+
+msgid "Security deposit"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select a farmer to register produce on their behalf."
+msgstr ""
+
+msgid "Selecting a ticket overrides manual weights."
+msgstr ""
+
+msgid "Seller"
+msgstr ""
+
+msgid "Send offer"
+msgstr ""
+
+msgid "Send reset link"
+msgstr "रीसेट लिंक भेजें"
+
+msgid "Sessions"
+msgstr "सत्र"
+
+msgid "Set"
+msgstr ""
+
+msgid "Set grade"
+msgstr ""
+
+msgid "Settlement"
+msgstr "निपटान"
+
+msgid "Settlement is on hold."
+msgstr ""
+
+msgid "Settlement, beneficiary, order…"
+msgstr ""
+
+msgid "Settlements"
+msgstr ""
+
+msgid "Settlements on hold / failed"
+msgstr ""
+
+msgid "Severity"
+msgstr ""
+
+msgid "Shipment"
+msgstr "शिपमेंट"
+
+msgid "Shipment event history"
+msgstr ""
+
+msgid "Shipment no., gate pass, origin or destination…"
+msgstr ""
+
+msgid "Shipment number (optional)"
+msgstr ""
+
+msgid "Shipments"
+msgstr "शिपमेंट"
+
+msgid "Shipments & logistics"
+msgstr ""
+
+msgid ""
+"Short quantity is refunded to the buyer and the farmer is settled on the accepted quantity. Leave as sealed quantity "
+"to accept in full."
+msgstr ""
+
+msgid "Show-cause notice"
+msgstr ""
+
+msgid "Show-cause notices"
+msgstr ""
+
+msgid "Show-cause notices addressed to me"
+msgstr ""
+
+msgid "Sign & submit"
+msgstr ""
+
+msgid "Sign in"
+msgstr "साइन इन करें"
+
+msgid "Sign out"
+msgstr "साइन आउट"
+
+msgid "Sign out all other devices"
+msgstr "अन्य सभी उपकरणों से साइन आउट करें"
+
+msgid "Sign out any device you do not recognise."
+msgstr "जिस उपकरण को आप नहीं पहचानते, उसे साइन आउट करें।"
+
+msgid "Signature"
+msgstr ""
+
+msgid "Signature (Ed25519)"
+msgstr ""
+
+msgid "Signed in"
+msgstr "साइन इन किया"
+
+msgid "Signed payload"
+msgstr ""
+
+msgid "Signer"
+msgstr ""
+
+msgid "Signer key"
+msgstr ""
+
+msgid "Simulate GPS"
+msgstr ""
+
+msgid "Simulator of a connected weighbridge: produces the same HMAC-signed reading a field device posts to the API."
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Snapshot checksum mismatch — this report record has been altered."
+msgstr ""
+
+msgid "Snapshot intact"
+msgstr ""
+
+msgid "Sold"
+msgstr "बिका"
+
+msgid "Sold orders awaiting transport assignment"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Source location"
+msgstr ""
+
+msgid "Source location (farm / warehouse / storage)"
+msgstr ""
+
+msgid "Source locations"
+msgstr ""
+
+msgid "Sowing date"
+msgstr ""
+
+msgid "Special terms"
+msgstr ""
+
+msgid "Staff-assisted registration"
+msgstr ""
+
+msgid "Stage"
+msgstr ""
+
+msgid "Standardized APMC report formats with common header/footer, checksum, digital signature and QR verification."
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start (UTC)"
+msgstr ""
+
+msgid "Start inspection"
+msgstr ""
+
+msgid "Start inspection?"
+msgstr ""
+
+msgid "Start sharing location"
+msgstr ""
+
+msgid "Start the weighment & quality inspection now?"
+msgstr ""
+
+msgid "Starts"
+msgstr ""
+
+msgid "State"
+msgstr "राज्य"
+
+msgid "Statement per sale"
+msgstr "प्रति बिक्री विवरण"
+
+msgid "Status"
+msgstr "स्थिति"
+
+msgid "Status history"
+msgstr ""
+
+msgid "Step 1"
+msgstr ""
+
+msgid "Step 2"
+msgstr ""
+
+msgid "Stop auto-bid"
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "Storage condition"
+msgstr ""
+
+msgid "Stored file matches SHA-256 checksum"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Subject / title"
+msgstr ""
+
+msgid "Submit"
+msgstr "जमा करें"
+
+msgid "Submit grievance"
+msgstr ""
+
+msgid "Submit request"
+msgstr ""
+
+msgid "Submit response"
+msgstr ""
+
+msgid "Submit this lot for APMC verification?"
+msgstr ""
+
+msgid "Submit to APMC"
+msgstr ""
+
+msgid "Submit your response"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Supervision cess"
+msgstr ""
+
+#, python-format
+msgid "Supervision cess %% (buyer)"
+msgstr ""
+
+msgid "Survey no."
+msgstr ""
+
+msgid "Suspend"
+msgstr "निलंबित करें"
+
+msgid "Suspend driver?"
+msgstr ""
+
+msgid "Suspend farmer?"
+msgstr ""
+
+msgid "Suspend registration"
+msgstr ""
+
+msgid "Suspend seal"
+msgstr ""
+
+msgid "Suspend source location?"
+msgstr ""
+
+msgid "Suspend this seal? All further lifecycle steps will be blocked."
+msgstr ""
+
+msgid "Suspend this seal? All transactions stop."
+msgstr ""
+
+msgid "Suspend trader?"
+msgstr ""
+
+msgid "Suspend transporter?"
+msgstr ""
+
+msgid "Suspend vehicle?"
+msgstr ""
+
+msgid "Suspend?"
+msgstr ""
+
+msgid "Suspended"
+msgstr "निलंबित"
+
+msgid "Suspension reason"
+msgstr ""
+
+msgid "System"
+msgstr "सिस्टम"
+
+msgid "System administration"
+msgstr ""
+
+msgid "System settings"
+msgstr ""
+
+msgid "TAMPERED"
+msgstr ""
+
+msgid "Taluka"
+msgstr "तहसील"
+
+msgid "Tamper evidence"
+msgstr ""
+
+msgid "Tamper-evident ledger"
+msgstr ""
+
+msgid "Tare"
+msgstr ""
+
+msgid "Tare weight"
+msgstr "तौल-पात्र वज़न"
+
+msgid "Tare weight (kg)"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Terms"
+msgstr ""
+
+msgid "The APMC will review your profile, KYC and bank details."
+msgstr "एपीएमसी आपकी प्रोफ़ाइल, केवाईसी और बैंक विवरण की समीक्षा करेगी।"
+
+msgid ""
+"The assignment is validated for licence, insurance, fitness, permit, capacity and availability. Dispatch remains "
+"blocked until payment is authorized and the seal is scanned at pickup."
+msgstr ""
+
+msgid "The full number is verified and then discarded — only a masked value is stored."
+msgstr "पूरी संख्या सत्यापित कर हटा दी जाती है — केवल छिपा हुआ (मास्क) मान संग्रहीत होता है।"
+
+msgid "This is an older version."
+msgstr ""
+
+msgid "This order is not awaiting payment"
+msgstr ""
+
+msgid "This replaces the entire database. A safety backup is taken first. Type the filename to confirm:"
+msgstr ""
+
+msgid "This seal replaces"
+msgstr "यह सील प्रतिस्थापित करती है"
+
+msgid "Ticket"
+msgstr ""
+
+msgid "Time"
+msgstr "समय"
+
+msgid "Time left"
+msgstr "शेष समय"
+
+msgid "Title"
+msgstr "शीर्षक"
+
+msgid "Title, doc no., filename, checksum"
+msgstr ""
+
+msgid "Title, recipient, event"
+msgstr ""
+
+msgid "To"
+msgstr "तक"
+
+msgid "Toggle"
+msgstr ""
+
+msgid "Toggle theme"
+msgstr "थीम बदलें"
+
+msgid "Toggle this rule?"
+msgstr ""
+
+msgid "Top buyers by value"
+msgstr ""
+
+msgid "Total"
+msgstr "कुल"
+
+msgid "Total grievances"
+msgstr ""
+
+msgid "Total land"
+msgstr ""
+
+msgid "Total payable"
+msgstr ""
+
+msgid "Trading"
+msgstr ""
+
+msgid "Trading open"
+msgstr ""
+
+msgid "Transaction value & arrivals — last 14 days"
+msgstr "लेनदेन मूल्य व आवक — पिछले 14 दिन"
+
+msgid "Transition"
+msgstr ""
+
+msgid "Transport"
+msgstr ""
+
+msgid "Transport /qtl/km"
+msgstr ""
+
+msgid "Transport assignment, dispatch, GPS tracking and delivery of sealed produce"
+msgstr ""
+
+msgid "Transport charge"
+msgstr ""
+
+msgid "Transport charge (pre-agreed)"
+msgstr ""
+
+msgid "Transport company name"
+msgstr "परिवहन कंपनी का नाम"
+
+msgid "Transport rate per quintal per km (buyer)"
+msgstr ""
+
+msgid "Transporter"
+msgstr "ट्रांसपोर्टर"
+
+msgid "Transporter on-time delivery rate"
+msgstr ""
+
+msgid "Transporter, driver & vehicle"
+msgstr ""
+
+msgid "Transporter, driver & vehicle registry"
+msgstr ""
+
+msgid "Transporters"
+msgstr "ट्रांसपोर्टर"
+
+msgid "Trip operations"
+msgstr ""
+
+msgid "Trip simulator"
+msgstr ""
+
+msgid "Trips"
+msgstr ""
+
+msgid "Trips completed"
+msgstr ""
+
+msgid "Two-step verification"
+msgstr "दो-चरणीय सत्यापन"
+
+msgid "Tx ref"
+msgstr ""
+
+msgid "Txn"
+msgstr ""
+
+msgid "Txn, UTR, order…"
+msgstr ""
+
+msgid "Type"
+msgstr "प्रकार"
+
+msgid "Type / capacity"
+msgstr ""
+
+msgid "UID / tag"
+msgstr ""
+
+msgid "UID code"
+msgstr ""
+
+msgid "UID code (manual)"
+msgstr ""
+
+msgid "UPI ID"
+msgstr ""
+
+msgid "UPI ID (optional)"
+msgstr "यूपीआई आईडी (वैकल्पिक)"
+
+msgid "Under review / escalated"
+msgstr ""
+
+msgid "Unit"
+msgstr "इकाई"
+
+msgid "Unit price"
+msgstr ""
+
+msgid "Unlock"
+msgstr ""
+
+msgid "Unlock account?"
+msgstr ""
+
+msgid "Unread"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""
+
+msgid "Upcoming"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update alert"
+msgstr ""
+
+msgid "Update driver status"
+msgstr ""
+
+msgid "Update licence"
+msgstr ""
+
+msgid "Update password"
+msgstr "पासवर्ड अपडेट करें"
+
+msgid "Uphold original decision"
+msgstr ""
+
+msgid "Upload"
+msgstr "अपलोड करें"
+
+msgid "Upload document"
+msgstr ""
+
+msgid "Upload new version"
+msgstr ""
+
+msgid "Upload photos"
+msgstr ""
+
+msgid "Uploaded"
+msgstr ""
+
+msgid "Uploaded by"
+msgstr ""
+
+msgid "Use 0 for the APMC/yard itself"
+msgstr ""
+
+msgid "Used"
+msgstr ""
+
+msgid "Used by field devices (weighbridge, RFID readers, GPS trackers) and integrations. Send as header"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "Username"
+msgstr "उपयोगकर्ता नाम"
+
+msgid "Username, email or mobile"
+msgstr "उपयोगकर्ता नाम, ईमेल या मोबाइल"
+
+msgid "Username, name, email, mobile"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "VALID"
+msgstr ""
+
+msgid "Valid"
+msgstr ""
+
+msgid "Valid from"
+msgstr ""
+
+msgid "Valid to"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "Values themselves are never stored in the audit log — only SHA-256 hashes, so personal data is not duplicated."
+msgstr ""
+
+msgid "Varieties"
+msgstr ""
+
+msgid "Variety"
+msgstr "किस्म"
+
+msgid "Variety verified"
+msgstr ""
+
+msgid "Variety verified as declared"
+msgstr ""
+
+msgid "Vehicle"
+msgstr "वाहन"
+
+msgid "Vehicle / driver"
+msgstr "वाहन / चालक"
+
+msgid "Vehicle / trolley no."
+msgstr ""
+
+msgid "Vehicles"
+msgstr ""
+
+msgid "Vehicles awaiting approval"
+msgstr ""
+
+msgid "Ver"
+msgstr ""
+
+msgid "Verification"
+msgstr "सत्यापन"
+
+msgid "Verification history"
+msgstr ""
+
+msgid "Verification note"
+msgstr ""
+
+msgid "Verified bank account"
+msgstr ""
+
+msgid "Verified by"
+msgstr ""
+
+msgid "Verified government ID"
+msgstr ""
+
+msgid "Verified lots ready for inspection"
+msgstr ""
+
+msgid "Verified net qty"
+msgstr ""
+
+msgid "Verified net quantity"
+msgstr "सत्यापित शुद्ध मात्रा"
+
+msgid "Verified quantity"
+msgstr ""
+
+msgid "Verify"
+msgstr "सत्यापित करें"
+
+msgid "Verify & save"
+msgstr ""
+
+msgid "Verify & save (penny drop)"
+msgstr "सत्यापित कर सहेजें (पेनी ड्रॉप)"
+
+msgid "Verify / activate"
+msgstr "सत्यापित / सक्रिय करें"
+
+msgid "Verify ID"
+msgstr ""
+
+msgid "Verify a government ID"
+msgstr ""
+
+msgid "Verify a produce seal"
+msgstr "उपज सील सत्यापित करें"
+
+msgid "Verify audit chain and ledger now?"
+msgstr ""
+
+msgid "Verify chain"
+msgstr ""
+
+msgid "Verify hash chain"
+msgstr ""
+
+msgid "Verify lot"
+msgstr ""
+
+msgid "Verify produce seal"
+msgstr "उपज सील सत्यापित करें"
+
+msgid "Verify seal"
+msgstr ""
+
+msgid "Verify seal at destination"
+msgstr ""
+
+msgid "Verify seal at pickup"
+msgstr ""
+
+msgid "Version"
+msgstr "संस्करण"
+
+msgid "Version & migrations"
+msgstr ""
+
+msgid "Version history"
+msgstr "संस्करण इतिहास"
+
+msgid "View"
+msgstr "देखें"
+
+msgid "View on map"
+msgstr ""
+
+msgid "Village"
+msgstr "गाँव"
+
+msgid "Violation type"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "WDRA reg. no."
+msgstr ""
+
+msgid "Waiting for"
+msgstr ""
+
+msgid "Waive (record as waived instead of closed)"
+msgstr ""
+
+msgid "Warehouse"
+msgstr ""
+
+msgid "Warehouses"
+msgstr ""
+
+msgid "Warning"
+msgstr ""
+
+msgid "Weighbridge"
+msgstr ""
+
+msgid "Weighbridge device"
+msgstr ""
+
+msgid "Weighbridge ticket (device reading)"
+msgstr ""
+
+msgid "Weighing /qtl"
+msgstr ""
+
+msgid "Weighing per quintal (farmer)"
+msgstr ""
+
+msgid "Weighment"
+msgstr ""
+
+msgid "Weighment & grading"
+msgstr ""
+
+msgid "Weighment & quality inspection"
+msgstr ""
+
+msgid "Weight source"
+msgstr ""
+
+msgid "Welcome!"
+msgstr "स्वागत है!"
+
+msgid "When"
+msgstr ""
+
+msgid "Withdraw"
+msgstr ""
+
+msgid "Withdraw this lot?"
+msgstr ""
+
+msgid "Within km"
+msgstr ""
+
+msgid "Wrong produce"
+msgstr ""
+
+msgid "Yards & gates"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Yes"
+msgstr "हाँ"
+
+msgid "Yes - matches"
+msgstr ""
+
+msgid "You"
+msgstr ""
+
+msgid "You are all caught up."
+msgstr ""
+
+msgid "You are not eligible to bid"
+msgstr ""
+
+msgid "You are using a temporary password. Please change it now."
+msgstr "आप अस्थायी पासवर्ड का उपयोग कर रहे हैं। कृपया इसे अभी बदलें।"
+
+msgid "You have no notices."
+msgstr ""
+
+msgid "You hold the highest bid"
+msgstr ""
+
+msgid "Your UPI ID (for UPI collect)"
+msgstr ""
+
+msgid "Your complaint is registered with an SLA and assigned to an APMC officer."
+msgstr ""
+
+msgid "Your decision is needed"
+msgstr ""
+
+msgid "Your login is not linked to a driver record. Ask your transporter to link your account."
+msgstr "आपका लॉगिन किसी चालक रिकॉर्ड से जुड़ा नहीं है। अपने ट्रांसपोर्टर से खाता जोड़ने को कहें।"
+
+msgid "Your registration is"
+msgstr "आपका पंजीकरण है"
+
+msgid "active"
+msgstr "सक्रिय"
+
+msgid "all conditions satisfied"
+msgstr ""
+
+msgid "altered"
+msgstr ""
+
+msgid "anti-snipe extension(s)"
+msgstr ""
+
+msgid "append-only, hash-chained events"
+msgstr ""
+
+msgid "applies pending Alembic migrations."
+msgstr ""
+
+msgid "archived"
+msgstr ""
+
+msgid "assisted"
+msgstr ""
+
+msgid "bidders"
+msgstr ""
+
+msgid "bids"
+msgstr ""
+
+msgid "bids today"
+msgstr "आज की बोलियाँ"
+
+msgid "blocked until"
+msgstr ""
+
+msgid "blocks"
+msgstr ""
+
+msgid "breached"
+msgstr ""
+
+msgid "buyers"
+msgstr "खरीदार"
+
+msgid "by"
+msgstr "द्वारा"
+
+msgid "cancelled"
+msgstr ""
+
+msgid "cancelled orders"
+msgstr ""
+
+msgid "checks recorded"
+msgstr ""
+
+msgid "closed"
+msgstr ""
+
+msgid "closed at"
+msgstr "पर बंद हुई"
+
+msgid "consent"
+msgstr ""
+
+msgid "correct and resubmit."
+msgstr ""
+
+msgid "current"
+msgstr ""
+
+msgid "days"
+msgstr "दिन"
+
+msgid "declared"
+msgstr ""
+
+msgid "delayed"
+msgstr "विलंबित"
+
+msgid "dev."
+msgstr ""
+
+msgid "digitally signed"
+msgstr ""
+
+msgid "disabled (run manually, via cron with"
+msgstr ""
+
+msgid "drive to destination"
+msgstr ""
+
+msgid "driver"
+msgstr ""
+
+msgid "drivers"
+msgstr "चालक"
+
+msgid "due"
+msgstr ""
+
+msgid "e.g. covered shed, dry, raised platform"
+msgstr ""
+
+msgid "effective"
+msgstr ""
+
+msgid "enabled"
+msgstr ""
+
+msgid "entries"
+msgstr ""
+
+msgid "events"
+msgstr "घटनाएँ"
+
+msgid "expired"
+msgstr ""
+
+msgid "extension"
+msgstr ""
+
+msgid "farmers"
+msgstr "किसान"
+
+msgid "filed by"
+msgstr ""
+
+msgid "for"
+msgstr "हेतु"
+
+msgid "formats"
+msgstr "प्रारूप"
+
+msgid "from"
+msgstr ""
+
+msgid "generated today"
+msgstr "आज बनाई गई"
+
+msgid "grade"
+msgstr ""
+
+msgid "gross"
+msgstr ""
+
+msgid "head"
+msgstr ""
+
+msgid "hidden"
+msgstr ""
+
+msgid "higher better"
+msgstr ""
+
+msgid "higher is better"
+msgstr ""
+
+msgid "in force"
+msgstr ""
+
+msgid "inactive"
+msgstr ""
+
+msgid "inject deviation"
+msgstr ""
+
+msgid "internal"
+msgstr ""
+
+msgid "jobs have run"
+msgstr ""
+
+msgid "lab"
+msgstr ""
+
+msgid "label(s)"
+msgstr ""
+
+msgid "labels"
+msgstr ""
+
+msgid "latest"
+msgstr ""
+
+msgid "leading"
+msgstr "आगे"
+
+msgid "ledger anchors"
+msgstr ""
+
+msgid "licence"
+msgstr ""
+
+msgid "live"
+msgstr ""
+
+msgid "locked"
+msgstr ""
+
+msgid "lower better"
+msgstr ""
+
+msgid "mandatory"
+msgstr ""
+
+msgid "matches"
+msgstr ""
+
+msgid "min"
+msgstr ""
+
+msgid "missing"
+msgstr ""
+
+msgid "missing / mismatch"
+msgstr ""
+
+msgid "model"
+msgstr ""
+
+msgid "new tag (RFID/NFC)"
+msgstr ""
+
+msgid "no APMC"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "none delayed"
+msgstr "कोई विलंब नहीं"
+
+msgid "not anchored (scan/info)"
+msgstr ""
+
+msgid "not signed"
+msgstr ""
+
+msgid "not valid"
+msgstr ""
+
+msgid "not yet"
+msgstr ""
+
+msgid "not yet registered"
+msgstr ""
+
+msgid "note"
+msgstr ""
+
+msgid "of bid value"
+msgstr ""
+
+msgid "off"
+msgstr ""
+
+msgid "offers"
+msgstr ""
+
+msgid "on"
+msgstr ""
+
+msgid "on time"
+msgstr ""
+
+msgid "open"
+msgstr ""
+
+msgid "opening"
+msgstr ""
+
+msgid "or Farmer ID"
+msgstr ""
+
+msgid "or a role"
+msgstr ""
+
+msgid "pending"
+msgstr ""
+
+msgid "possible tampering; escalate immediately."
+msgstr ""
+
+msgid "previous attempt(s) failed"
+msgstr ""
+
+msgid "price"
+msgstr ""
+
+msgid "primary"
+msgstr "प्राथमिक"
+
+msgid "public key"
+msgstr "सार्वजनिक कुंजी"
+
+msgid "re-test"
+msgstr ""
+
+msgid "reconnecting…"
+msgstr ""
+
+msgid "reserve met"
+msgstr ""
+
+msgid "reserve not met"
+msgstr ""
+
+msgid "respond before"
+msgstr "से पहले उत्तर दें"
+
+msgid "route deviations (recent)"
+msgstr ""
+
+msgid "rows"
+msgstr ""
+
+msgid "rows recomputed; every row hash links to its predecessor."
+msgstr ""
+
+msgid "rule-based + statistical scoring with human review"
+msgstr ""
+
+msgid "sale order"
+msgstr ""
+
+msgid "sales"
+msgstr ""
+
+msgid "sample"
+msgstr ""
+
+msgid "satisfied"
+msgstr ""
+
+msgid "scheduled"
+msgstr ""
+
+msgid "scheduled job or"
+msgstr ""
+
+msgid "seal"
+msgstr ""
+
+msgid "seal scan at pickup"
+msgstr ""
+
+msgid "sealed"
+msgstr ""
+
+msgid "settlements on hold"
+msgstr "रोके गए निपटान"
+
+msgid "steps"
+msgstr ""
+
+msgid "superseded"
+msgstr ""
+
+msgid "temp password"
+msgstr ""
+
+msgid "this device"
+msgstr "यह उपकरण"
+
+msgid "toggle"
+msgstr ""
+
+msgid "transfer details"
+msgstr ""
+
+msgid "transporter confirmation"
+msgstr ""
+
+msgid "transporters"
+msgstr "ट्रांसपोर्टर"
+
+msgid "unreconciled payments"
+msgstr ""
+
+msgid "up to"
+msgstr ""
+
+msgid "username"
+msgstr ""
+
+msgid "valid"
+msgstr ""
+
+msgid "valid to"
+msgstr "तक मान्य"
+
+msgid "vehicles"
+msgstr "वाहन"
+
+msgid "vehicles / drivers"
+msgstr ""
+
+msgid "verified"
+msgstr ""
+
+msgid "version"
+msgstr ""
+
+msgid "where you lead"
+msgstr "जिनमें आप आगे हैं"
+
+msgid "you lead"
+msgstr ""
+
+#~ msgid "APMC Settings"
+#~ msgstr "एपीएमसी सेटिंग्स"
+
+#~ msgid "Actions"
+#~ msgstr "कार्रवाइयाँ"
+
+#~ msgid "Audit Trail"
+#~ msgstr "ऑडिट ट्रेल"
+
+#~ msgid "Back"
+#~ msgstr "वापस"
+
+#~ msgid "Blockchain Ledger"
+#~ msgstr "ब्लॉकचेन लेजर"
+
+#~ msgid "Commodity Masters"
+#~ msgstr "जिंस मास्टर"
+
+#~ msgid "Delete"
+#~ msgstr "हटाएँ"
+
+#~ msgid "Delivery"
+#~ msgstr "डिलीवरी"
+
+#~ msgid "Digital Seals"
+#~ msgstr "डिजिटल सील"
+
+#~ msgid "Fleet & Drivers"
+#~ msgstr "वाहन व चालक"
+
+#~ msgid "Fraud & Anomalies"
+#~ msgstr "धोखाधड़ी व विसंगतियाँ"
+
+#~ msgid "Gate Dispatch"
+#~ msgstr "गेट प्रेषण"
+
+#~ msgid "Governance"
+#~ msgstr "शासन"
+
+#~ msgid "Help"
+#~ msgstr "सहायता"
+
+#~ msgid "KYC Verifications"
+#~ msgstr "केवाईसी सत्यापन"
+
+#~ msgid "Listed"
+#~ msgstr "सूचीबद्ध"
+
+#~ msgid "Logistics"
+#~ msgstr "लॉजिस्टिक्स"
+
+#~ msgid "Market"
+#~ msgstr "बाज़ार"
+
+#~ msgid "Moisture"
+#~ msgstr "नमी"
+
+#~ msgid "My Produce Lots"
+#~ msgstr "मेरे उपज लॉट"
+
+#~ msgid "My Profile & KYC"
+#~ msgstr "मेरी प्रोफ़ाइल व केवाईसी"
+
+#~ msgid "My Statements"
+#~ msgstr "मेरे विवरण"
+
+#~ msgid "Net weight"
+#~ msgstr "शुद्ध वज़न"
+
+#~ msgid "Next"
+#~ msgstr "आगे"
+
+#~ msgid "Opening price"
+#~ msgstr "प्रारंभिक मूल्य"
+
+#~ msgid "Paid"
+#~ msgstr "भुगतान हुआ"
+
+#~ msgid "Payments & Settlement"
+#~ msgstr "भुगतान व निपटान"
+
+#~ msgid "Pending"
+#~ msgstr "लंबित"
+
+#~ msgid "Place bid"
+#~ msgstr "बोली लगाएँ"
+
+#~ msgid "Produce"
+#~ msgstr "उपज"
+
+#~ msgid "Produce Lots"
+#~ msgstr "उपज लॉट"
+
+#~ msgid "Registry"
+#~ msgstr "पंजीकरण"
+
+#~ msgid "Reserve price"
+#~ msgstr "आरक्षित मूल्य"
+
+#~ msgid "Sale Orders"
+#~ msgstr "बिक्री आदेश"
+
+#~ msgid "Scan Seal"
+#~ msgstr "सील स्कैन करें"
+
+#~ msgid "Search"
+#~ msgstr "खोजें"
+
+#~ msgid "Submit"
+#~ msgstr "जमा करें"
+
+#~ msgid "Suspended"
+#~ msgstr "निलंबित"
+
+#~ msgid "System"
+#~ msgstr "सिस्टम"
+

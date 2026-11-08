@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Reports') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Reports & Analytics'), _('Standardized APMC report formats with common header/footer, checksum, digital signature and QR verification.')) %}
+  <a class="btn" href="{{ url_for('reports.analytics') }}">📈 {{ _('Analytics') }}</a>
+{% endcall %}
+
+<div class="grid g-1-2 mb">
+  <form method="post" class="card" id="genform">
+    <div class="card-h"><h2>{{ _('Generate report') }}</h2></div>
+    <div class="card-b stack">
+      {{ ui.csrf() }}
+      <div class="field"><label>{{ _('Report') }} <span class="req">*</span></label>
+        <select name="code" id="code" required>
+          {% for g, items in grouped.items() %}<optgroup label="{{ g }}">
+            {% for r in items %}<option value="{{ r.code }}" data-params="{{ r.params|map(attribute=0)|join(',') }}" {{ 'selected' if preselect == r.code }}>{{ r.code }} — {{ r.title }}</option>{% endfor %}
+          </optgroup>{% endfor %}
+        </select>
+      </div>
+      {% if current_user.role in ('admin', 'auditor') %}
+        {{ ui.field('apmc_id', _('APMC'), type='select', value=current_user.apmc_id or (apmcs[0].id if apmcs else ''), options=apmcs|opts('id','name')) }}
+      {% endif %}
+      <div class="form-grid">
+        {{ ui.field('date_from', _('From'), type='date', value=month_start.isoformat(), required=True) }}
+        {{ ui.field('date_to', _('To'), type='date', value=today.isoformat(), required=True) }}
+      </div>
+      <div class="field param" data-p="seal" hidden><label>{{ _('Seal ID') }}</label><input type="text" name="param_seal" placeholder="SEAL-AMT001-0000001"></div>
+      <div class="field param" data-p="shipment" hidden><label>{{ _('Shipment number (optional)') }}</label><input type="text" name="param_shipment"></div>
+      <div class="field param" data-p="order" hidden><label>{{ _('Sale order number') }}</label><input type="text" name="param_order"></div>
+      <div class="field param" data-p="farmer" hidden><label>{{ _('or Farmer ID') }}</label><input type="text" name="param_farmer"></div>
+      <p class="muted" id="purpose" style="font-size:.8rem"></p>
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Generate') }}</button></div>
+  </form>
+
+  <div class="card">
+    <div class="card-h"><h2>{{ _('Report catalogue') }}</h2><small>{{ reports|length }} {{ _('formats') }}</small></div>
+    <div class="table-wrap"><table class="t">
+      <tr><th>{{ _('Code') }}</th><th>{{ _('Report') }}</th><th>{{ _('Group') }}</th><th></th></tr>
+      {% for g, items in grouped.items() %}{% for r in items %}
+      <tr><td class="mono">{{ r.code }}</td><td>{{ r.title }}<br><small>{{ r.purpose }}</small></td><td>{{ r.group }}</td>
+          <td><a class="btn sm" href="{{ url_for('reports.index', generate=r.code) }}#genform">{{ _('Generate') }}</a></td></tr>
+      {% endfor %}{% endfor %}
+    </table></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h2>{{ _('Generated reports') }}</h2></div>
+  {{ ui.search_bar(_('Report no. or title…'), [('code', reports.keys()|list), ('status', statuses)]) }}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Report no.'), 'created') }}{{ ui.sort_th(_('Code'), 'code') }}<th>{{ _('Title') }}</th><th>APMC</th><th>{{ _('Period') }}</th><th class="num">{{ _('Rows') }}</th><th>{{ _('Version') }}</th><th>{{ _('Status') }}</th><th>{{ _('Generated') }}</th></tr>
+    {% for r in page.items %}
+    <tr><td><a href="{{ url_for('reports.view', report_id=r.id) }}">{{ r.report_no }}</a></td><td class="mono">{{ r.code }}</td><td>{{ r.title }}</td>
+        <td>{{ r.apmc.code if r.apmc else 'ALL' }}</td><td>{{ r.period_from|d }}{% if r.period_to != r.period_from %} – {{ r.period_to|d }}{% endif %}</td>
+        <td class="num">{{ r.row_count }}</td><td>V{{ r.version }}</td><td>{{ ui.badge(r.status) }}</td>
+        <td>{{ r.created_at|dt }}<br><small>{{ r.generated_by.full_name if r.generated_by else _('Scheduler') }}</small></td></tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No reports generated yet.')) }}{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const sel = document.getElementById('code'), purposes = {{ reports.values()|map(attribute='purpose')|list|tojson }}, codes = {{ reports.keys()|list|tojson }};
+  function upd(){ const opt = sel.selectedOptions[0]; const ps = (opt.dataset.params||'').split(',').filter(Boolean);
+    document.querySelectorAll('.param').forEach(el => el.hidden = !ps.includes(el.dataset.p));
+    document.getElementById('purpose').textContent = purposes[codes.indexOf(sel.value)] || ''; }
+  sel.addEventListener('change', upd); upd();
+})();
+</script>
+{% endblock %}

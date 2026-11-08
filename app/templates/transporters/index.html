@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Transporters') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Transporter, driver & vehicle registry'), _('Approval, document validity and performance')) }}
+<div class="grid g3 mb">
+  {{ ui.stat(_('Drivers awaiting approval'), pending_drivers|length, None, true) }}
+  {{ ui.stat(_('Vehicles awaiting approval'), pending_vehicles|length) }}
+  {{ ui.stat(_('Documents expiring ≤ 30 days'), expiring|length + expiring_d|length) }}
+</div>
+{% if pending_drivers or pending_vehicles %}
+<div class="card mb"><div class="card-h"><h3>{{ _('Approval queue') }}</h3></div><div class="table-wrap"><table class="t">
+  {% for d in pending_drivers %}<tr><td>🧑‍✈️ {{ d.name }}<br><small>{{ d.transporter.name }}</small></td><td class="mono">DL {{ d.dl_number }}</td><td><span class="badge {{ doc_state(d.dl_valid_to) }}">{{ _('DL to') }} {{ d.dl_valid_to|d }}</span></td>
+    <td class="row end">{{ ui.confirm_form(url_for('transporters.driver_status', driver_id=d.id), _('Approve'), 'btn sm primary', _('Approve driver?'), {'status':'APPROVED'}) }}{{ ui.confirm_form(url_for('transporters.driver_status', driver_id=d.id), _('Reject'), 'btn sm danger', _('Reject driver?'), {'status':'REJECTED'}, reason=True) }}</td></tr>{% endfor %}
+  {% for v in pending_vehicles %}<tr><td>🚛 {{ v.reg_no }}<br><small>{{ v.transporter.name }}</small></td><td>{{ v.vehicle_type }} · {{ v.capacity_kg }} kg</td>
+    <td>{% for lbl, dt_ in [('Ins', v.insurance_valid_to), ('Fit', v.fitness_valid_to), ('Permit', v.permit_valid_to)] %}<span class="badge {{ doc_state(dt_) }}">{{ lbl }} {{ dt_|d }}</span> {% endfor %}</td>
+    <td class="row end">{{ ui.confirm_form(url_for('transporters.vehicle_status', vehicle_id=v.id), _('Approve'), 'btn sm primary', _('Approve vehicle?'), {'status':'APPROVED'}) }}{{ ui.confirm_form(url_for('transporters.vehicle_status', vehicle_id=v.id), _('Reject'), 'btn sm danger', _('Reject vehicle?'), {'status':'REJECTED'}, reason=True) }}</td></tr>{% endfor %}
+</table></div></div>
+{% endif %}
+<div class="card">
+  {{ ui.search_bar(_('Name, code, contact, mobile'), [('status', statuses)]) }}
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Code'), 'code') }}{{ ui.sort_th(_('Name'), 'name') }}<th class="num">{{ _('Drivers') }}</th><th class="num">{{ _('Vehicles') }}</th>{{ ui.sort_th(_('Trips'), 'trips', 'num') }}<th class="num">{{ _('On-time') }}</th>{{ ui.sort_th(_('Rating'), 'rating', 'num') }}{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for t in page.items %}<tr><td><a class="mono" href="{{ url_for('transporters.detail', transporter_id=t.id) }}">{{ t.code }}</a></td><td>{{ t.name }}<br><small>{{ t.contact_name }} · {{ t.mobile }}</small></td><td class="num">{{ t.drivers.count() }}</td><td class="num">{{ t.vehicles.count() }}</td><td class="num">{{ t.trips_completed }}</td><td class="num">{{ (t.on_time_pct ~ '%') if t.on_time_pct is not none else '-' }}</td><td class="num">{{ t.rating }} ★</td><td>{{ ui.badge(t.status) }}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}
+  {% else %}{{ ui.empty() }}{% endif %}
+</div>
+{% endblock %}

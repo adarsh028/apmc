@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Audit event') }} #{{ row.id }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Audit event') ~ ' #' ~ row.id, row.action ~ ' · ' ~ (row.created_at|dt('%d-%m-%Y %H:%M:%S')) ~ ' UTC', [(_('Audit trail'), url_for('audit.index'))]) %}
+  {% if prev %}<a class="btn sm" href="{{ url_for('audit.detail', log_id=prev.id) }}">‹ #{{ prev.id }}</a>{% endif %}
+  {% if nxt %}<a class="btn sm" href="{{ url_for('audit.detail', log_id=nxt.id) }}">#{{ nxt.id }} ›</a>{% endif %}
+{% endcall %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Event') }}</h3>{{ ui.badge('VALID' if row.result == 'SUCCESS' else row.result, row.result) }}</div><div class="card-b">
+    {{ ui.kv([(_('Event ID'), row.event_id), (_('Category'), row.category), (_('Action'), row.action), (_('User'), (row.username or 'system') ~ ' (#' ~ (row.user_id or '-') ~ ', ' ~ (row.user_role or '-') ~ ')'), (_('Entity'), (row.entity_type or '-') ~ ' ' ~ (row.entity_id or '')), (_('Changed fields'), (row.changes or [])|join(', ')), (_('IP address'), row.ip), (_('Device'), row.user_agent), (_('APMC'), row.apmc_id), (_('Remarks'), row.remarks)]) }}
+  </div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Tamper evidence') }}</h3></div><div class="card-b">
+    <ul class="checklist">
+      <li><span class="ic {{ 'ok' if recomputed == row.row_hash else 'bad' }}">{{ '✓' if recomputed == row.row_hash else '✕' }}</span><div>{{ _('Row hash recomputes correctly') }}<br><span class="mono" style="font-size:.7rem;word-break:break-all">{{ row.row_hash }}</span></div></li>
+      <li><span class="ic {{ 'ok' if link_ok else 'bad' }}">{{ '✓' if link_ok else '✕' }}</span><div>{{ _('Links to previous row hash') }}<br><span class="mono" style="font-size:.7rem;word-break:break-all">{{ row.prev_hash }}</span></div></li>
+    </ul>
+    {{ ui.kv([(_('Previous value hash'), row.old_value_hash), (_('New value hash'), row.new_value_hash)]) }}
+    <p class="muted mt-s" style="font-size:.78rem">{{ _('Values themselves are never stored in the audit log — only SHA-256 hashes, so personal data is not duplicated.') }}</p>
+  </div></div>
+</div>
+{% if related %}<div class="card mt"><div class="card-h"><h3>{{ _('Other events on this entity') }}</h3></div><table class="t">
+  {% for r in related %}<tr><td><a href="{{ url_for('audit.detail', log_id=r.id) }}">#{{ r.id }}</a></td><td>{{ r.created_at|dt }}</td><td>{{ r.username or 'system' }}</td><td class="mono"><small>{{ r.action }}</small></td><td>{{ r.result }}</td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Payments & settlement') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Payments & settlement'), _('Escrowed buyer payments, conditional farmer settlement after verified delivery')) %}
+  {% if current_user.can('payment.manage') %}{{ ui.confirm_form(url_for('payments.reconcile'), '🔄 ' ~ _('Run reconciliation'), 'btn', _('Reconcile all payments with the gateway now?')) }}{% endif %}
+{% endcall %}
+
+{% if summary %}<div class="grid g4 mb">
+  {{ ui.stat(_('Held in escrow'), summary.escrow|inr, None, true) }}
+  {{ ui.stat(_('Paid out to beneficiaries'), summary.paid_out|inr) }}
+  {{ ui.stat(_('Pending / failed payments'), summary.pending ~ ' / ' ~ summary.failed) }}
+  {{ ui.stat(_('Settlements on hold / failed'), summary.held, summary.unreconciled ~ ' ' ~ _('unreconciled payments')) }}
+</div>{% endif %}
+{% if farmer_summary %}<div class="grid g2 mb">{{ ui.stat(_('Received'), farmer_summary.received|inr, None, true) }}{{ ui.stat(_('Pending settlement'), farmer_summary.pending|inr) }}</div>{% endif %}
+
+<div class="tabs">
+  {% set tabs = [('payments',_('Payments'))] %}
+  {% if current_user.role != 'buyer' %}{% set tabs = tabs + [('settlements',_('Settlements'))] %}{% endif %}
+  {% if current_user.role in Role.STAFF %}{% set tabs = tabs + [('refunds',_('Refunds')),('reconciliation',_('Reconciliation'))] %}{% endif %}
+  {% if current_user.role == 'buyer' %}{% set tabs = tabs + [('deposits',_('Deposit & credit ledger'))] %}{% endif %}
+  {% for t, l in tabs %}<a href="{{ url_for('payments.index', tab=t) }}" class="{{ 'active' if tab == t }}">{{ l }}</a>{% endfor %}
+</div>
+
+{% if tab == 'payments' %}
+<div class="card">
+  {% call ui.search_bar(_('Txn, UTR, order…'), [('status', ['INITIATED','PENDING','SUCCESS','FAILED','REFUNDED'])]) %}<input type="hidden" name="tab" value="payments">{% endcall %}
+  {% if payments.items %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Txn') }}</th><th>{{ _('Order') }}</th><th>{{ _('Buyer') }}</th><th>{{ _('Method') }}</th>{{ ui.sort_th(_('Amount'), 'amount', 'num') }}<th>UTR</th><th>{{ _('Escrow') }}</th><th>{{ _('Status') }}</th>{{ ui.sort_th(_('Date'), 'created') }}<th></th></tr>
+    {% for p in payments.items %}<tr>
+      <td class="mono">{{ p.txn_no }}{% if p.reconciled %} <span title="reconciled">✓</span>{% endif %}</td><td><a href="{{ url_for('orders.detail', order_id=p.order_id) }}">{{ p.order.order_no }}</a></td>
+      <td>{{ p.buyer.business_name }}</td><td>{{ p.method }}</td><td class="num">{{ p.amount|inr }}</td><td class="mono">{{ p.gateway_ref or '-' }}</td>
+      <td>{{ ui.badge(p.escrow_status) }}</td><td>{{ ui.badge(p.status) }}</td><td>{{ (p.paid_at or p.created_at)|dt }}</td>
+      <td class="row">{% if p.status in ('SUCCESS','REFUNDED') %}<a class="btn sm" target="_blank" href="{{ url_for('payments.receipt_pdf', payment_id=p.id) }}">{{ _('Receipt') }}</a>{% endif %}
+        {% if p.status in ('PENDING','INITIATED') and (current_user.role == 'buyer' or current_user.can('payment.manage')) %}<a class="btn sm primary" href="{{ url_for('payments.gateway', payment_id=p.id) }}">{{ _('Continue') }}</a>{% endif %}
+        {% if current_user.can('payment.manage') and p.status == 'SUCCESS' and p.escrow_status in ('HELD','PARTIAL') %}
+          <form method="post" action="{{ url_for('payments.refund', payment_id=p.id) }}" class="row" data-confirm="{{ _('Refund from escrow?') }}">{{ ui.csrf() }}<input type="number" step="0.01" name="amount" placeholder="{{ p.amount }}" style="max-width:110px"><input type="text" name="reason" placeholder="{{ _('Reason') }}" required style="max-width:140px"><button class="btn sm danger" type="submit">{{ _('Refund') }}</button></form>{% endif %}</td>
+    </tr>{% endfor %}
+  </table></div>{{ ui.pagination(payments) }}
+  {% else %}{{ ui.empty(_('No payments.')) }}{% endif %}
+</div>
+{% elif tab == 'settlements' %}
+<div class="card">
+  {% call ui.search_bar(_('Settlement, beneficiary, order…'), [('status', ['PENDING','ON_HOLD','PROCESSING','PAID','FAILED'])]) %}<input type="hidden" name="tab" value="settlements">{% endcall %}
+  {% if settlements.items %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Settlement') }}</th><th>{{ _('Order') }}</th><th>{{ _('Beneficiary') }}</th><th class="num">{{ _('Gross') }}</th><th class="num">{{ _('Deductions') }}</th><th class="num">{{ _('Net') }}</th><th>{{ _('Status') }}</th><th>{{ _('Payout ref') }}</th><th></th></tr>
+    {% for s in settlements.items %}<tr>
+      <td class="mono">{{ s.settlement_no }}</td><td><a href="{{ url_for('orders.detail', order_id=s.order_id) }}">{{ s.order.order_no }}</a></td>
+      <td>{{ s.beneficiary_type }}<br><small>{{ s.beneficiary_name }}</small></td><td class="num">{{ s.gross_amount|inr }}</td><td class="num">{{ s.deductions|inr }}</td><td class="num"><strong>{{ s.net_amount|inr }}</strong></td>
+      <td>{{ ui.badge(s.status) }}{% if s.hold_reason or s.failure_reason %}<br><small>{{ s.hold_reason or s.failure_reason }}</small>{% endif %}</td><td class="mono">{{ s.payout_ref or '' }}<br><small>{{ s.paid_at|dt if s.paid_at else '' }}</small></td>
+      <td>{% if current_user.can('payment.manage') %}
+        {% if s.status in ('PENDING','FAILED') %}{{ ui.confirm_form(url_for('payments.pay_settlement', settlement_id=s.id), _('Pay') if s.status == 'PENDING' else _('Retry'), 'btn sm primary', _('Release payout?')) }}{% endif %}
+        {% if s.status == 'ON_HOLD' %}{{ ui.confirm_form(url_for('payments.release_hold', order_id=s.order_id), _('Release hold'), 'btn sm warn', _('Release held settlements for this order? Only do this after the dispute is resolved.')) }}{% endif %}
+      {% endif %}</td>
+    </tr>{% endfor %}
+  </table></div>{{ ui.pagination(settlements) }}
+  {% else %}{{ ui.empty(_('No settlements.')) }}{% endif %}
+</div>
+{% elif tab == 'refunds' %}
+<div class="card">{% if refunds %}<table class="t"><tr><th>{{ _('Refund') }}</th><th>{{ _('Payment') }}</th><th class="num">{{ _('Amount') }}</th><th>{{ _('Reason') }}</th><th>{{ _('Gateway ref') }}</th><th>{{ _('Status') }}</th><th>{{ _('Date') }}</th></tr>
+  {% for r in refunds %}<tr><td class="mono">{{ r.refund_no }}</td><td class="mono">{{ r.payment.txn_no }}</td><td class="num">{{ r.amount|inr }}</td><td>{{ r.reason }}</td><td class="mono">{{ r.gateway_ref or '-' }}</td><td>{{ ui.badge(r.status) }}</td><td>{{ r.created_at|dt }}</td></tr>{% endfor %}</table>
+  {% else %}{{ ui.empty(_('No refunds.')) }}{% endif %}</div>
+{% elif tab == 'reconciliation' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Reconciliation runs') }}</h3></div>
+    {% if runs %}<table class="t"><tr><th>{{ _('Run at') }}</th><th class="num">{{ _('Checked') }}</th><th class="num">{{ _('Matched') }}</th><th class="num">{{ _('Mismatched') }}</th></tr>
+      {% for r in runs %}<tr><td>{{ r.run_at|dt }}</td><td class="num">{{ r.checked }}</td><td class="num">{{ r.matched }}</td><td class="num">{{ r.mismatched }}{% if r.details %}<br><small>{% for d in r.details %}{{ d.txn_no }} ({{ d.system }}/{{ d.gateway }}) {% endfor %}</small>{% endif %}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No runs yet.')) }}{% endif %}</div>
+  <div class="card"><div class="card-h"><h3>{{ _('Gateway webhook events') }}</h3></div>
+    {% if events %}<table class="t"><tr><th>{{ _('Received') }}</th><th>{{ _('Event') }}</th><th>{{ _('Payment') }}</th><th>{{ _('Signature') }}</th></tr>
+      {% for e in events %}<tr><td>{{ e.received_at|dt }}</td><td class="mono">{{ e.event }}</td><td class="mono">{{ e.payment.txn_no if e.payment else '-' }}</td><td>{{ ui.badge('VALID' if e.signature_valid else 'INVALID') if e.signature_valid is not none else '-' }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty() }}{% endif %}</div>
+</div>
+{% elif tab == 'deposits' and buyer %}
+<div class="grid g4 mb">{{ ui.stat(_('Security deposit'), buyer.security_deposit|inr, None, true) }}{{ ui.stat(_('Credit limit'), buyer.credit_limit|inr) }}{{ ui.stat(_('Blocked'), buyer.blocked_amount|inr) }}{{ ui.stat(_('Available limit'), buyer.available_limit|inr) }}</div>
+<div class="card"><div class="card-h"><h3>{{ _('Ledger') }}</h3><small>{{ _('Deposits are credited by APMC accounts after bank confirmation') }}</small></div>
+  {% if ledger %}<table class="t"><tr><th>{{ _('Date') }}</th><th>{{ _('Type') }}</th><th class="num">{{ _('Amount') }}</th><th>{{ _('Reference') }}</th><th class="num">{{ _('Deposit bal.') }}</th><th class="num">{{ _('Blocked bal.') }}</th></tr>
+    {% for l in ledger %}<tr><td>{{ l.created_at|dt }}</td><td>{{ l.entry_type }}</td><td class="num">{{ l.amount|inr }}</td><td class="mono">{{ l.reference or '' }}{% if l.note %}<br><small>{{ l.note }}</small>{% endif %}</td><td class="num">{{ l.deposit_balance|inr }}</td><td class="num">{{ l.blocked_balance|inr }}</td></tr>{% endfor %}</table>
+  {% else %}{{ ui.empty() }}{% endif %}</div>
+{% endif %}
+{% endblock %}

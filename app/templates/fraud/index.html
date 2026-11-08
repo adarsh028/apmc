@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Fraud & anomalies') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Fraud & anomaly detection'), _('Model') ~ ' ' ~ model_version ~ ' · ' ~ _('rule-based + statistical scoring with human review')) %}
+  {{ ui.confirm_form(url_for('fraud.sweep'), '🛡 ' ~ _('Run integrity sweep'), 'btn', _('Verify audit chain and ledger now?')) }}
+{% endcall %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Open'), by_status.get('OPEN', 0), None, true) }}
+  {{ ui.stat(_('Under review / escalated'), by_status.get('UNDER_REVIEW', 0) + by_status.get('ESCALATED', 0)) }}
+  {{ ui.stat(_('Confirmed fraud'), by_status.get('CONFIRMED', 0)) }}
+  {{ ui.stat(_('Dismissed (false positive)'), by_status.get('DISMISSED', 0)) }}
+</div>
+<div class="grid g-2-1 mb">
+  <div class="card"><div class="card-h"><h3>{{ _('Alerts by anomaly type') }}</h3></div>
+    {% if by_type %}<table class="t"><tr><th>{{ _('Anomaly') }}</th><th class="num">{{ _('Total') }}</th><th class="num">{{ _('Open') }}</th></tr>
+    {% for t, n, open in by_type %}<tr><td><a href="?anomaly_type={{ t }}">{{ types.get(t, t) }}</a></td><td class="num">{{ n }}</td><td class="num">{{ open or 0 }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No anomalies detected yet.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Highest-risk entities') }}</h3></div>
+    {% if leaderboard %}<table class="t">{% for r in leaderboard %}<tr><td>{% if r.link[0] %}<a href="{{ safe_url(r.link[0], **r.link[1]) }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}<br><small>{{ r.rs.entity_type }} · {{ r.rs.factors|join(', ') }}</small></td>
+      <td class="num"><span class="badge {{ 'bad' if r.rs.score >= 70 else 'warn' if r.rs.score >= 40 else 'info' }}">{{ r.rs.score }}</span></td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No risk scores.')) }}{% endif %}
+  </div>
+</div>
+<div class="card">
+  {% call ui.search_bar(_('Alert no., entity or description…'), [('status', statuses), ('severity', severities), ('anomaly_type', types.items()|list)]) %}{% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Alert') }}</th>{{ ui.sort_th(_('Anomaly'), 'type') }}<th>{{ _('Entity') }}</th>{{ ui.sort_th(_('Risk'), 'risk', 'num') }}<th>{{ _('Method') }}</th><th>{{ _('Status') }}</th>{{ ui.sort_th(_('Detected'), 'created') }}</tr>
+    {% for a in page.items %}
+    <tr><td><a href="{{ url_for('fraud.detail', alert_id=a.id) }}"><strong>{{ a.alert_no }}</strong></a></td>
+      <td>{{ types.get(a.anomaly_type, a.anomaly_type) }}<br><small class="muted">{{ a.description[:90] }}{{ '…' if a.description|length > 90 }}</small></td>
+      <td>{{ a.entity_type }}<br><small class="mono">{{ a.entity_ref }}</small></td>
+      <td class="num">{{ ui.badge(a.severity) }}<br><span class="mono">{{ a.risk_score }}</span></td>
+      <td><small>{{ a.detection_method }}<br>{{ a.model_version }}</small></td>
+      <td>{{ ui.badge(a.status) }}</td><td>{{ a.created_at|dt }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No alerts match the filters.')) }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Shipments') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Shipments & logistics'), _('Transport assignment, dispatch, GPS tracking and delivery of sealed produce')) %}
+  {% if current_user.can('dispatch.authorize') %}<a class="btn" href="{{ url_for('shipments.gate') }}">🚧 {{ _('Gate dispatch') }}</a>{% endif %}
+{% endcall %}
+
+{% if awaiting %}
+<div class="card mb">
+  <div class="card-h"><h3>🧾 {{ _('Sold orders awaiting transport assignment') }}</h3><span class="badge warn">{{ awaiting|length }}</span></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Order') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Quantity') }}</th><th>{{ _('Buyer') }}</th><th>{{ _('Payment') }}</th><th></th></tr>
+    {% for o in awaiting %}
+    <tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a><br><small class="mono">{{ o.seal.seal_id }}</small></td>
+        <td>{{ o.commodity.name }}</td><td class="num">{{ o.quantity }} {{ o.unit }}</td><td>{{ o.buyer.business_name }}</td>
+        <td>{{ ui.badge(o.status) }}</td>
+        <td><a class="btn sm primary" href="{{ url_for('shipments.assign', order_id=o.id) }}">{{ _('Assign transport') }}</a></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endif %}
+
+<div class="card">
+  {% call ui.search_bar(_('Shipment no., gate pass, origin or destination…'), [('status', statuses)]) %}
+    <label class="check" style="padding:0"><input type="checkbox" name="delayed" value="1" {{ 'checked' if request.args.get('delayed') }} onchange="this.form.submit()"> {{ _('Delayed only') }}</label>
+  {% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Shipment'), 'no') }}<th>{{ _('Consignment') }}</th><th>{{ _('Route') }}</th><th>{{ _('Vehicle / driver') }}</th>{{ ui.sort_th(_('Planned dispatch'), 'dispatch') }}<th>{{ _('ETA') }}</th>{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for s in page.items %}
+    <tr>
+      <td><a href="{{ url_for('shipments.detail', shipment_id=s.id) }}"><strong>{{ s.shipment_no }}</strong></a><br><small class="mono">{{ s.gate_pass_no }}</small></td>
+      <td>{{ s.lot.commodity.name }} · {{ s.load_kg|int }} kg<br><small class="mono">{{ s.seal.seal_id }}</small></td>
+      <td>{{ s.origin_label }}<br><small>→ {{ s.destination_label }} ({{ s.distance_km }} km)</small></td>
+      <td>{{ s.vehicle.reg_no }}<br><small>{{ s.driver.name }} · {{ s.transporter.name }}</small></td>
+      <td>{{ s.planned_dispatch_at|dt }}</td>
+      <td>{{ s.eta_at|dt if s.status in ('DISPATCHED','IN_TRANSIT') else (s.delivered_at|dt if s.delivered_at else '-') }}</td>
+      <td>{{ ui.badge(s.status) }}{% if s.is_delayed and s.status in ('DISPATCHED','IN_TRANSIT') %} {{ ui.badge('HIGH', _('Delayed')) }}{% endif %}{% if s.deviation_count %} <span class="badge warn" title="{{ _('Route deviations') }}">⚠ {{ s.deviation_count }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No shipments found.')) }}{% endif %}
+</div>
+{% endblock %}

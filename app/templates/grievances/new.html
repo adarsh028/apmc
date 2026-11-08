@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('File grievance') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('File a grievance'), _('Your complaint is registered with an SLA and assigned to an APMC officer.'), [(_('Grievances'), url_for('grievances.index'))]) }}
+<form method="post" enctype="multipart/form-data" class="card" style="max-width:860px">
+  {{ ui.csrf() }}
+  <div class="card-b form-grid">
+    {{ ui.field('category', _('Category'), type='select', value=preset_category, options=categories, required=True) }}
+    {{ ui.field('priority', _('Priority'), type='select', value='MEDIUM', options=[('LOW', _('Low (10 days)')), ('MEDIUM', _('Medium (5 days)')), ('HIGH', _('High (48 hours)'))], required=True) }}
+    {{ ui.field('related', _('Related lot / order / shipment'), type='select', value=preset, options=options, cls='full') }}
+    {{ ui.field('subject', _('Subject'), required=True, cls='full') }}
+    {{ ui.field('description', _('Description'), type='textarea', required=True, cls='full', hint=_('Describe what happened, dates, quantities and the resolution you expect (min 10 characters).')) }}
+    <div class="field full"><label>{{ _('Evidence (photos, documents)') }}</label><input type="file" name="evidence" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.xlsx"></div>
+  </div>
+  <div class="card-f row end"><a class="btn ghost" href="{{ url_for('grievances.index') }}">{{ _('Cancel') }}</a><button class="btn primary" type="submit">{{ _('Submit grievance') }}</button></div>
+</form>
+{% endblock %}

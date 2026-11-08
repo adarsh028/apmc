@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Scan seal') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Scan & verify a seal'), _('Enter or scan a Seal ID, UID code, QR verification URL, or tap an RFID/NFC tag.')) }}
+<div class="grid g2">
+  <form method="post" class="card" data-autogeo>{{ ui.csrf() }}
+    <div class="card-h"><h3>📷 {{ _('Scan') }}</h3></div>
+    <div class="card-b stack">
+      <div class="field"><label>{{ _('Seal ID / UID / QR URL / tag serial') }}</label>
+        <input type="text" name="code" id="code" value="{{ code }}" required autofocus placeholder="SEAL-AMT001-0000001"></div>
+      <div class="row">
+        <button type="button" class="btn sm" id="cam">📷 {{ _('Scan QR with camera') }}</button>
+        <span class="muted" id="camhint"></span>
+      </div>
+      <video id="vid" style="display:none;width:100%;max-height:260px;border-radius:8px;background:#000" playsinline></video>
+      {{ ui.field('method', _('Method'), type='select', value='QR', options=[('QR','QR'),('UID',_('UID code (manual)')),('RFID','RFID'),('NFC','NFC')], attrs='id="method"') }}
+      <div id="tagsim" style="display:none" class="alert info">
+        <strong>{{ _('RFID / NFC reader simulator') }}</strong><br>
+        <small>{{ _('Paste the tag serial as a reader would report it (e.g. 04:A2:19:B3:5C:80). Separators are normalised.') }}</small>
+      </div>
+      <div class="field"><label>{{ _('Location') }}</label>{{ ui.geo_capture('lat','lng') }}</div>
+      {{ ui.field('location_label', _('Location label')) }}
+      <button class="btn primary lg" type="submit">{{ _('Verify') }}</button>
+    </div>
+  </form>
+
+  <div class="stack">
+    {% if result %}
+      {% set sc = result.scan %}
+      <div class="card" style="border-left:6px solid {{ 'var(--ok)' if sc.result == 'VALID' else 'var(--bad)' }}"><div class="card-b">
+        <div class="row between"><h2 style="margin:0">{{ '✔ ' ~ _('VALID') if sc.result == 'VALID' else '✖ ' ~ sc.result|replace('_',' ') }}</h2>{{ ui.badge(sc.result) }}</div>
+        <p class="muted">{{ sc.detail }}</p>
+        {% if result.seal %}{% set s = result.seal %}
+          {{ ui.kv([(_('Seal'), s.seal_id), (_('Status'), ui.badge(s.status)), (_('Commodity'), s.lot.commodity.name), (_('Grade'), s.lot.grade.code if s.lot.grade else '-'),
+                    (_('Quantity'), s.lot.quantity ~ ' ' ~ s.lot.unit), (_('APMC'), s.apmc.name)]) }}
+          <div class="row mt">
+            {% if result.visible %}<a class="btn primary" href="{{ url_for('seals.detail', seal_id=s.seal_id) }}">{{ _('Open seal') }} →</a>{% endif %}
+            <a class="btn" href="{{ url_for('public.verify', seal_id=s.seal_id) }}" target="_blank">{{ _('Public verification page') }}</a>
+          </div>
+        {% endif %}
+      </div></div>
+    {% endif %}
+    <div class="card"><div class="card-h"><h3>{{ _('My recent scans') }}</h3></div>
+      {% if recent %}<table class="t">{% for r in recent %}<tr><td class="mono">{{ r.seal.seal_id if r.seal else r.seal_code_presented }}</td><td>{{ r.method }}</td><td>{{ ui.badge(r.result) }}</td><td>{{ r.created_at|dt }}</td></tr>{% endfor %}</table>
+      {% else %}{{ ui.empty(_('No scans yet.')) }}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const m = document.getElementById('method'), sim = document.getElementById('tagsim');
+  m.addEventListener('change', ()=>{ sim.style.display = ['RFID','NFC'].includes(m.value) ? 'block' : 'none'; });
+  const btn = document.getElementById('cam'), vid = document.getElementById('vid'), hint = document.getElementById('camhint');
+  btn.addEventListener('click', async ()=>{
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { hint.textContent = '{{ _("Camera QR scanning not supported in this browser — type the code.") }}'; return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      vid.srcObject = stream; vid.style.display = 'block'; await vid.play();
+      const det = new BarcodeDetector({formats:['qr_code']});
+      const loop = async ()=>{ const codes = await det.detect(vid).catch(()=>[]);
+        if (codes.length) { document.getElementById('code').value = codes[0].rawValue; stream.getTracks().forEach(t=>t.stop()); vid.style.display='none'; hint.textContent='✓'; return; }
+        requestAnimationFrame(loop); }; loop();
+    } catch (e) { hint.textContent = e.message; }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Payment gateway') }}{% endblock %}
+{% block content %}
+<div style="max-width:620px;margin:0 auto">
+  <div class="alert warning mb">🧪 <strong>{{ _('SIMULATED BANK / PAYMENT GATEWAY') }}</strong> — {{ _('No real money moves. In production this page is hosted by the bank/gateway, which then calls the signed webhook.') }}</div>
+  <div class="card">
+    <div class="card-h" style="background:#1e3a8a;color:#fff;border-radius:10px 10px 0 0"><h3 style="color:#fff">🏦 SimBank Payment Gateway</h3><span class="mono">{{ p.gateway_order_id }}</span></div>
+    <div class="card-b">
+      <div class="row between"><div><div class="muted">{{ _('Pay to') }}</div><strong>{{ o.apmc.name }} — {{ _('Escrow') }}</strong></div><div style="text-align:right"><div class="muted">{{ _('Amount') }}</div><div class="price-big" style="font-size:1.8rem">{{ p.amount|inr }}</div></div></div>
+      <hr>
+      {{ ui.kv([(_('Merchant reference'), p.txn_no), (_('Sale order'), o.order_no), (_('Method'), p.method), (_('Payer'), o.buyer.business_name), (_('Status'), ui.badge(p.status))]) }}
+      {% if instructions %}<div class="alert info mt">
+        {% if p.method == 'UPI' %}{{ _('Collect request sent to') }} <strong>{{ p.payer_vpa or 'your UPI app' }}</strong> {{ _('from') }} <span class="mono">{{ instructions.collect_vpa }}</span> · {{ _('note') }} {{ instructions.note }}
+        {% else %}<strong>{{ p.method }} {{ _('transfer details') }}</strong><br>{{ _('Beneficiary') }}: {{ instructions.beneficiary }}<br>{{ _('Account') }}: <span class="mono">{{ instructions.account }}</span><br>IFSC: <span class="mono">{{ instructions.ifsc }}</span>{% endif %}
+      </div>{% endif %}
+      {% if p.status in ('PENDING','INITIATED') %}
+      <div class="row mt">
+        <form method="post">{{ ui.csrf() }}<button class="btn primary lg" name="decision" value="approve">✔ {{ _('Approve payment') }}</button></form>
+        <form method="post" class="row">{{ ui.csrf() }}<input type="text" name="reason" placeholder="{{ _('Decline reason') }}" value="Insufficient funds" style="max-width:200px"><button class="btn danger" name="decision" value="decline">✖ {{ _('Decline') }}</button></form>
+      </div>
+      {% else %}<a class="btn mt" href="{{ url_for('orders.detail', order_id=o.id) }}">← {{ _('Back to order') }}</a>{% endif %}
+    </div>
+    <div class="card-f"><small class="muted">{{ _('On completion the gateway POSTs an HMAC-SHA256 signed webhook to') }} <span class="mono">{{ url_for('payments.webhook', _external=True) }}</span></small></div>
+  </div>
+</div>
+{% endblock %}

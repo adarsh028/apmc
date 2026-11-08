@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block content %}
+{% set can_edit = is_owner or manage %}
+{% call ui.page_head((_('My fleet') ~ ' — ' if is_owner else '') ~ t.name, t.code ~ ' · ' ~ t.apmc.name, [] if is_owner else [(_('Transporters'), url_for('transporters.index'))]) %}
+  {{ ui.badge(t.status) }}
+  {% if manage and not is_owner %}
+    {% if t.status == 'PENDING' %}{{ ui.confirm_form(url_for('transporters.set_status', transporter_id=t.id), _('Approve'), 'btn primary sm', _('Approve transporter?'), {'status':'APPROVED'}) }}{{ ui.confirm_form(url_for('transporters.set_status', transporter_id=t.id), _('Reject'), 'btn danger sm', _('Reject?'), {'status':'REJECTED'}, reason=True) }}
+    {% elif t.status == 'APPROVED' %}{{ ui.confirm_form(url_for('transporters.set_status', transporter_id=t.id), _('Suspend'), 'btn danger sm', _('Suspend transporter?'), {'status':'SUSPENDED'}, reason=True) }}
+    {% elif t.status == 'SUSPENDED' %}{{ ui.confirm_form(url_for('transporters.set_status', transporter_id=t.id), _('Reinstate'), 'btn primary sm', _('Reinstate?'), {'status':'APPROVED'}) }}{% endif %}
+  {% endif %}
+{% endcall %}
+{% if t.status_reason %}<div class="alert warning mb">{{ _('APMC remark') }}: {{ t.status_reason }}</div>{% endif %}
+
+<div class="grid g4 mb">
+  {{ ui.stat(_('Trips completed'), t.trips_completed, _('On-time') ~ ' ' ~ ((t.on_time_pct ~ '%') if t.on_time_pct is not none else '-'), true) }}
+  {{ ui.stat(_('Rating'), t.rating ~ ' ★', deviations ~ ' ' ~ _('route deviations (recent)')) }}
+  {{ ui.stat(_('Earnings received'), earned|inr) }}
+  {{ ui.stat(_('Fleet'), vehicles|length ~ ' / ' ~ drivers|length, _('vehicles / drivers')) }}
+</div>
+
+<div class="card mb">
+  <div class="card-h"><h3>🚛 {{ _('Vehicles') }}</h3><small>{{ _('Red = expired, amber = expiring within 30 days') }}</small></div>
+  {% if vehicles %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Reg. no.') }}</th><th>{{ _('Type / capacity') }}</th><th>RC</th><th>{{ _('Insurance') }}</th><th>{{ _('Fitness') }}</th><th>{{ _('Permit') }}</th><th>PUC</th><th>GPS</th><th>{{ _('Status') }}</th><th>{{ _('Available') }}</th><th></th></tr>
+    {% for v in vehicles %}<tr>
+      <td class="mono">{{ v.reg_no }}</td><td>{{ v.vehicle_type }}<br><small>{{ v.capacity_kg }} kg</small></td>
+      {% for dt_ in [v.rc_valid_to, v.insurance_valid_to, v.fitness_valid_to, v.permit_valid_to, v.puc_valid_to] %}<td><span class="badge {{ doc_state(dt_) if dt_ else 'neutral' }}">{{ dt_|d }}</span></td>{% endfor %}
+      <td><small>{{ v.gps_device_id or '-' }}</small></td><td>{{ ui.badge(v.status) }}</td>
+      <td>{% if can_edit %}<form method="post" action="{{ url_for('transporters.availability', kind='vehicle', obj_id=v.id) }}">{{ ui.csrf() }}<input type="hidden" name="available" value="{{ '0' if v.available else '1' }}"><button class="btn sm" type="submit">{{ '✅' if v.available else '⛔' }}</button></form>{% else %}{{ '✅' if v.available else '⛔' }}{% endif %}</td>
+      <td class="row">
+        {% if manage %}{% if v.status in ('PENDING','SUSPENDED') %}{{ ui.confirm_form(url_for('transporters.vehicle_status', vehicle_id=v.id), _('Approve'), 'btn sm primary', _('Approve vehicle?'), {'status':'APPROVED'}) }}{% elif v.status == 'APPROVED' %}{{ ui.confirm_form(url_for('transporters.vehicle_status', vehicle_id=v.id), _('Suspend'), 'btn sm danger', _('Suspend vehicle?'), {'status':'SUSPENDED'}, reason=True) }}{% endif %}{% endif %}
+        {% if can_edit %}<details><summary class="btn sm">{{ _('Renew docs') }}</summary>
+          <form method="post" action="{{ url_for('transporters.vehicle_documents', vehicle_id=v.id) }}" class="stack" style="min-width:240px;padding:.5rem">{{ ui.csrf() }}
+            {% for f, l in [('rc_valid_to','RC'),('insurance_valid_to',_('Insurance')),('fitness_valid_to',_('Fitness')),('permit_valid_to',_('Permit')),('puc_valid_to','PUC')] %}{{ ui.field(f, l, type='date', value=v[f]) }}{% endfor %}
+            {{ ui.field('insurance_policy_no', _('Policy no.'), value=v.insurance_policy_no) }}{{ ui.field('gps_device_id', _('GPS device ID'), value=v.gps_device_id) }}
+            <button class="btn sm primary" type="submit">{{ _('Save') }}</button></form></details>{% endif %}
+      </td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No vehicles yet.')) }}{% endif %}
+  {% if can_edit %}
+  <details class="card-f"><summary class="btn sm primary">➕ {{ _('Add vehicle') }}</summary>
+    <form method="post" action="{{ url_for('transporters.add_vehicle', transporter_id=t.id) }}" class="mt-s">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('reg_no', _('Registration no.'), required=True, hint='e.g. MH27AB1234') }}{{ ui.field('vehicle_type', _('Type'), type='select', options=vehicle_types, required=True) }}
+        {{ ui.field('capacity_kg', _('Capacity (kg)'), type='number', required=True) }}{{ ui.field('rc_valid_to', _('RC valid to'), type='date') }}
+        {{ ui.field('insurance_policy_no', _('Insurance policy no.')) }}{{ ui.field('insurance_valid_to', _('Insurance valid to'), type='date', required=True) }}
+        {{ ui.field('fitness_valid_to', _('Fitness valid to'), type='date', required=True) }}{{ ui.field('permit_type', _('Permit type'), type='select', options=['STATE','NATIONAL']) }}
+        {{ ui.field('permit_valid_to', _('Permit valid to'), type='date', required=True) }}{{ ui.field('puc_valid_to', _('PUC valid to'), type='date') }}
+        {{ ui.field('gps_device_id', _('GPS device ID')) }}
+      </div><div class="row end mt-s"><button class="btn primary" type="submit">{{ _('Add vehicle') }}</button></div>
+    </form></details>
+  {% endif %}
+</div>
+
+<div class="card mb">
+  <div class="card-h"><h3>🧑‍✈️ {{ _('Drivers') }}</h3></div>
+  {% if drivers %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Driver') }}</th><th>{{ _('Licence') }}</th><th>KYC</th><th>{{ _('Login') }}</th><th>{{ _('Status') }}</th><th>{{ _('Available') }}</th><th></th></tr>
+    {% for d in drivers %}<tr>
+      <td>{{ d.name }}<br><small>{{ d.code }} · {{ d.mobile }} · {{ d.current_status }}</small></td>
+      <td class="mono">{{ d.dl_number }} <small>{{ d.dl_class or '' }}</small><br><span class="badge {{ doc_state(d.dl_valid_to) }}">{{ _('valid to') }} {{ d.dl_valid_to|d }}</span></td>
+      <td>{% for k in driver_kyc[d.id] %}<span class="badge {{ k.status|status_class }}" title="{{ k.remarks or '' }}">{{ KycIdType.LABELS[k.id_type] }} {{ k.masked_value }}</span> {% else %}<span class="badge warn">{{ _('none') }}</span>{% endfor %}</td>
+      <td>{% if d.user %}<span class="mono">{{ d.user.username }}</span>{% elif can_edit %}<form method="post" action="{{ url_for('transporters.driver_login', driver_id=d.id) }}" class="row">{{ ui.csrf() }}<input type="text" name="username" placeholder="{{ _('username') }}" required style="width:120px"><button class="btn sm" type="submit">{{ _('Create') }}</button></form>{% else %}-{% endif %}</td>
+      <td>{{ ui.badge(d.status) }}</td>
+      <td>{% if can_edit %}<form method="post" action="{{ url_for('transporters.availability', kind='driver', obj_id=d.id) }}">{{ ui.csrf() }}<input type="hidden" name="available" value="{{ '0' if d.available else '1' }}"><button class="btn sm" type="submit">{{ '✅' if d.available else '⛔' }}</button></form>{% else %}{{ '✅' if d.available else '⛔' }}{% endif %}</td>
+      <td class="row">
+        {% if manage %}{% if d.status in ('PENDING','SUSPENDED') %}{{ ui.confirm_form(url_for('transporters.driver_status', driver_id=d.id), _('Approve'), 'btn sm primary', _('Approve driver?'), {'status':'APPROVED'}) }}{% elif d.status == 'APPROVED' %}{{ ui.confirm_form(url_for('transporters.driver_status', driver_id=d.id), _('Suspend'), 'btn sm danger', _('Suspend driver?'), {'status':'SUSPENDED'}, reason=True) }}{% endif %}{% endif %}
+        {% if can_edit %}<details><summary class="btn sm">{{ _('KYC / renew') }}</summary><div style="min-width:240px;padding:.5rem" class="stack">
+          <form method="post" action="{{ url_for('transporters.driver_kyc', driver_id=d.id) }}" class="stack">{{ ui.csrf() }}
+            {{ ui.field('id_type', _('ID type'), type='select', options=['AADHAAR','DL','VOTER']|labeled(KycIdType.LABELS), required=True) }}{{ ui.field('id_value', _('ID number'), required=True) }}
+            <label class="check"><input type="checkbox" name="consent" value="1" required> {{ _('Consent obtained') }}</label><button class="btn sm primary" type="submit">{{ _('Verify') }}</button></form>
+          <form method="post" action="{{ url_for('transporters.driver_licence', driver_id=d.id) }}" class="stack">{{ ui.csrf() }}
+            {{ ui.field('dl_valid_to', _('New DL validity'), type='date', required=True) }}{{ ui.field('dl_class', _('DL class'), value=d.dl_class) }}<button class="btn sm" type="submit">{{ _('Update licence') }}</button></form>
+        </div></details>{% endif %}
+      </td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No drivers yet.')) }}{% endif %}
+  {% if can_edit %}
+  <details class="card-f"><summary class="btn sm primary">➕ {{ _('Add driver') }}</summary>
+    <form method="post" action="{{ url_for('transporters.add_driver', transporter_id=t.id) }}" class="mt-s">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('name', _('Name'), required=True) }}{{ ui.field('mobile', _('Mobile'), type='tel', required=True) }}
+        {{ ui.field('dl_number', _('Driving licence no.'), required=True, hint='e.g. MH27 20150012345') }}{{ ui.field('dl_class', _('DL class'), value='HGMV') }}
+        {{ ui.field('dl_valid_to', _('DL valid to'), type='date', required=True) }}{{ ui.field('dob', _('Date of birth'), type='date') }}
+      </div><div class="row end mt-s"><button class="btn primary" type="submit">{{ _('Add driver') }}</button></div>
+    </form></details>
+  {% endif %}
+</div>
+
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Company KYC & bank') }}</h3></div><div class="card-b">
+    {% for k in kyc %}<div class="row between" style="padding:.25rem 0"><span>{{ KycIdType.LABELS[k.id_type] }} <span class="mono">{{ k.masked_value }}</span></span>{{ ui.badge(k.status) }}</div>{% else %}<p class="muted">{{ _('No KYC yet.') }}</p>{% endfor %}
+    {% for b in banks %}<div class="row between" style="padding:.25rem 0"><span>🏦 {{ b.bank_name }} <span class="mono">{{ b.account_masked }}</span></span>{{ ui.badge('VERIFIED' if b.verified else 'PENDING') }}</div>{% endfor %}
+    {% if can_edit %}<form method="post" action="{{ url_for('transporters.transporter_kyc', transporter_id=t.id) }}" class="row mt-s">{{ ui.csrf() }}
+      <select name="id_type" style="width:auto">{% for c in ['PAN','GSTIN','AADHAAR'] %}<option value="{{ c }}">{{ KycIdType.LABELS[c] }}</option>{% endfor %}</select>
+      <input type="text" name="id_value" placeholder="{{ _('ID number') }}" required style="max-width:180px"><label class="check"><input type="checkbox" name="consent" value="1" required> {{ _('consent') }}</label><button class="btn sm" type="submit">{{ _('Verify') }}</button></form>{% endif %}
+    {{ ui.kv([(_('Contact'), t.contact_name), (_('Mobile'), t.mobile), (_('Address'), t.address), ('GSTIN', t.gstin), (_('PAN'), t.pan_masked)]) }}
+  </div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Assignment & performance history') }}</h3></div>
+    {% if trips %}<table class="t">{% for s in trips %}<tr><td><a href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a><br><small>{{ s.vehicle.reg_no }} · {{ s.driver.name }}</small></td><td><small>{{ s.distance_km }} km</small>{% if s.is_delayed %} <span class="badge warn">{{ _('delayed') }}</span>{% endif %}{% if s.deviation_count %} <span class="badge bad">{{ s.deviation_count }} {{ _('dev.') }}</span>{% endif %}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty(_('No trips yet.')) }}{% endif %}
+  </div>
+</div>
+{% endblock %}

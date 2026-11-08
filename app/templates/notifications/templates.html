@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Notification templates') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Notification templates'), _('Override the built-in text per event, channel and language. Placeholders like {lot_no} are filled from the event context.'), [(_('Notifications'), url_for('notifications.index'))]) }}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Events') }}</h3></div><div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Event') }}</th><th>{{ _('Built-in (English)') }}</th><th>{{ _('Overrides') }}</th></tr>
+    {% for ev, tpl in defaults|dictsort %}<tr style="{{ 'background:var(--brand-50)' if sel == ev }}"><td><a class="mono" href="{{ url_for('notifications.templates', event=ev) }}">{{ ev }}</a></td><td><strong>{{ tpl[0] }}</strong><br><small class="muted">{{ tpl[1] }}</small></td>
+      <td>{% for r in rows if r.event == ev %}<span class="badge {{ 'ok' if r.active else 'neutral' }}">{{ r.channel }}/{{ r.lang }}</span> {% endfor %}</td></tr>{% endfor %}
+  </table></div></div>
+  <div class="stack">
+    <form method="post" class="card">{{ ui.csrf() }}
+      <div class="card-h"><h3>{{ _('Add / update override') }}</h3></div>
+      <div class="card-b stack">
+        {{ ui.field('event', _('Event'), type='select', value=sel, options=defaults.keys()|sort, required=True) }}
+        <div class="form-grid">{{ ui.field('channel', _('Channel'), type='select', value='IN_APP', options=channels, required=True) }}{{ ui.field('lang', _('Language'), type='select', value='hi', options=languages.items()|list, required=True) }}</div>
+        {{ ui.field('subject', _('Subject / title'), value=defaults[sel][0] if sel in defaults else '', required=True) }}
+        {{ ui.field('body', _('Body'), type='textarea', value=defaults[sel][1] if sel in defaults else '', required=True) }}
+        <label class="check"><input type="checkbox" name="active" value="1" checked> {{ _('Active') }}</label>
+      </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save') }}</button></div>
+    </form>
+    {% if sel %}<div class="card"><div class="card-h"><h3>{{ _('Overrides for') }} {{ sel }}</h3></div>
+      <table class="t">{% for r in rows if r.event == sel %}<tr><td>{{ r.channel }}/{{ r.lang }}</td><td><strong>{{ r.subject }}</strong><br><small>{{ r.body }}</small></td><td>{{ ui.confirm_form(url_for('notifications.delete_template', tid=r.id), '✕', 'btn sm ghost', _('Remove override?')) }}</td></tr>{% else %}<tr><td class="muted">{{ _('None') }}</td></tr>{% endfor %}</table></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

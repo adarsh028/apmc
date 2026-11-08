@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Farmers') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Farmer registry'), _('Registration, KYC, land records and APMC approval')) %}
+  {% if current_user.can('farmer.manage') %}<a class="btn primary" href="{{ url_for('farmers.new') }}">➕ {{ _('Register farmer (service centre)') }}</a>{% endif %}
+{% endcall %}
+<div class="grid g4 mb">
+  {% for s in statuses %}
+  <a class="card stat" href="{{ url_for('farmers.index', status=s) }}"><span class="label">{{ s|replace('_',' ')|title }}</span><span class="value">{{ counts.get(s, 0) }}</span></a>
+  {% endfor %}
+</div>
+<div class="card">
+  {{ ui.search_bar(_('Name, code, mobile, village, APMC reg. no.'), [('status', statuses), ('village', villages)]) }}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Farmer ID'), 'code') }}{{ ui.sort_th(_('Name'), 'name') }}<th>{{ _('Mobile') }}</th>{{ ui.sort_th(_('Village'), 'village') }}<th>{{ _('Land (ha)') }}</th><th>{{ _('APMC reg. no.') }}</th><th>{{ _('Grade') }}</th>{{ ui.sort_th(_('Status'), 'status') }}{{ ui.sort_th(_('Registered'), 'created') }}</tr>
+    {% for f in page.items %}
+    <tr>
+      <td><a class="mono" href="{{ url_for('farmers.detail', farmer_id=f.id) }}">{{ f.farmer_code }}</a></td>
+      <td>{{ f.full_name }}{% if not f.user_id %} <span class="badge neutral" title="{{ _('No login - assisted') }}">{{ _('assisted') }}</span>{% endif %}</td>
+      <td>{{ f.mobile or '-' }}</td><td>{{ f.village or '-' }}, {{ f.district or '' }}</td>
+      <td class="num">{{ '%.2f'|format(f.total_land_ha) }}</td><td class="mono">{{ f.apmc_reg_no or '-' }}</td>
+      <td>{{ f.farmer_grade }}</td><td>{{ ui.badge(f.status) }}</td><td>{{ f.created_at|d }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No farmers match the filters.')) }}{% endif %}
+</div>
+{% endblock %}

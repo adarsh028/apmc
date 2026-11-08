@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ b.business_name }}{% endblock %}
+{% block content %}
+{% set manage = current_user.can('buyer.manage') %}
+{% set money = current_user.can('payment.manage') or manage %}
+{% call ui.page_head(b.business_name, b.buyer_code ~ ' · ' ~ b.buyer_type ~ ' · ' ~ b.apmc.name, [(_('Buyers'), url_for('buyers.index'))]) %}
+  {{ ui.badge(b.status) }}
+{% endcall %}
+
+{% if manage %}
+<div class="card mb"><div class="card-b row between">
+  <div class="row">
+    <span>{{ _('Licence') }}: {% if b.licence_valid() %}{{ ui.badge('VALID', _('valid to') ~ ' ' ~ (b.licence_valid_to|d)) }}{% else %}{{ ui.badge('EXPIRED', _('not valid')) }}{% endif %}</span>
+    <span>KYC: {{ ui.badge('VERIFIED' if kyc|selectattr('status','equalto','VERIFIED')|list else 'PENDING') }}</span>
+  </div>
+  <div class="row">
+    {% if b.status == 'PENDING' %}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Approve'), 'btn primary sm', _('Approve this trader?'), {'status':'APPROVED'}) }}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Reject'), 'btn danger sm', _('Reject?'), {'status':'REJECTED'}, reason=True) }}
+    {% elif b.status == 'APPROVED' %}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Suspend'), 'btn warn sm', _('Suspend trader?'), {'status':'SUSPENDED'}, reason=True) }}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Blacklist'), 'btn danger sm', _('Blacklist trader? They will be blocked from all auctions.'), {'status':'BLACKLISTED'}, reason=True) }}
+    {% elif b.status in ('SUSPENDED','BLACKLISTED') %}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Reinstate'), 'btn primary sm', _('Reinstate trader?'), {'status':'APPROVED'}) }}
+    {% elif b.status == 'REJECTED' %}
+      {{ ui.confirm_form(url_for('buyers.set_status', buyer_id=b.id), _('Reopen'), 'btn sm', _('Move back to pending?'), {'status':'PENDING'}) }}
+    {% endif %}
+  </div>
+</div>{% if b.status_reason %}<div class="card-f"><small>{{ _('Remark') }}: {{ b.status_reason }}</small></div>{% endif %}</div>
+{% endif %}
+
+<div class="grid g4 mb">
+  {{ ui.stat(_('Security deposit'), b.security_deposit|inr, _('Blocked') ~ ' ' ~ b.blocked_amount|inr, true) }}
+  {{ ui.stat(_('Credit limit'), b.credit_limit|inr, _('Available') ~ ' ' ~ b.available_limit|inr) }}
+  {{ ui.stat(_('Purchases'), stats.orders, stats.value|inr) }}
+  {{ ui.stat(_('Bids / won'), stats.bids ~ ' / ' ~ stats.won, stats.cancelled ~ ' ' ~ _('cancelled orders')) }}
+</div>
+
+<div class="tabs">
+  {% for key, label in [('profile', _('Profile & licence')), ('kyc', _('KYC & bank')), ('ledger', _('Deposit & credit')), ('history', _('Purchase history'))] %}
+  <a class="{{ 'active' if tab == key }}" href="{{ url_for('buyers.detail', buyer_id=b.id, tab=key) }}">{{ label }}</a>{% endfor %}
+</div>
+
+{% if tab == 'profile' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Business') }}</h3></div><div class="card-b">
+    {{ ui.kv([(_('Business'), b.business_name), (_('Entity'), b.entity_type), (_('Contact'), b.contact_name), (_('Mobile'), b.mobile), (_('Email'), b.email), (_('Address'), b.address), (_('District / State'), (b.district or '') ~ ' ' ~ (b.state or '')), (_('PAN'), b.pan_masked), ('GSTIN', b.gstin), (_('Delivery geo'), ('%.5f, %.5f'|format(b.lat, b.lng)) if b.lat is not none else None), (_('Login'), b.user.username if b.user else '-')]) }}
+  </div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('APMC trader licence') }}</h3></div>
+    <div class="card-b">{{ ui.kv([(_('Licence no.'), b.licence_no), (_('Category'), b.licence_category), (_('Valid from'), b.licence_valid_from|d), (_('Valid to'), b.licence_valid_to|d), (_('Approved by'), b.approved_at|dt)]) }}</div>
+    {% if manage %}
+    <form method="post" action="{{ url_for('buyers.licence', buyer_id=b.id) }}" class="card-f">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('licence_no', _('Licence no.'), value=b.licence_no, required=True) }}{{ ui.field('licence_category', _('Category'), value=b.licence_category) }}
+        {{ ui.field('licence_valid_from', _('Valid from'), type='date', value=b.licence_valid_from) }}{{ ui.field('licence_valid_to', _('Valid to'), type='date', value=b.licence_valid_to, required=True) }}
+      </div><div class="row end mt-s"><button class="btn sm primary" type="submit">{{ _('Update licence') }}</button></div>
+    </form>{% endif %}
+  </div>
+</div>
+
+{% elif tab == 'kyc' %}
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>KYC</h3></div>
+      {% if kyc %}<table class="t"><tr><th>{{ _('ID') }}</th><th>{{ _('Masked') }}</th><th>{{ _('Status') }}</th><th>{{ _('Reference') }}</th><th>{{ _('When') }}</th></tr>
+        {% for k in kyc %}<tr><td>{{ KycIdType.LABELS[k.id_type] }}</td><td class="mono">{{ k.masked_value }}</td><td>{{ ui.badge(k.status) }}<br><small>{{ k.remarks or '' }}</small></td><td><small>{{ k.provider }} {{ k.reference }}</small></td><td>{{ k.created_at|dt }}</td></tr>{% endfor %}
+      </table>{% else %}{{ ui.empty() }}{% endif %}
+    </div>
+    <div class="card"><div class="card-h"><h3>{{ _('Bank accounts') }}</h3></div>
+      {% if banks %}<table class="t">{% for a in banks %}<tr><td>{{ a.bank_name }}</td><td class="mono">{{ a.account_masked }}</td><td class="mono">{{ a.ifsc }}</td><td>{{ ui.badge('VERIFIED' if a.verified else 'PENDING') }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty() }}{% endif %}
+    </div>
+  </div>
+  {% if manage %}
+  <form method="post" action="{{ url_for('buyers.verify_kyc', buyer_id=b.id) }}" class="card"><div class="card-h"><h3>{{ _('Verify ID') }}</h3></div>
+    <div class="card-b stack">{{ ui.csrf() }}
+      {{ ui.field('id_type', _('ID type'), type='select', options=id_types|labeled(KycIdType.LABELS), required=True) }}
+      {{ ui.field('id_value', _('ID number'), required=True) }}
+      <label class="check"><input type="checkbox" name="consent" value="1" required> {{ _('Consent obtained') }}</label>
+    </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Verify') }}</button></div></form>
+  {% endif %}
+</div>
+
+{% elif tab == 'ledger' %}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Deposit & credit ledger') }}</h3></div>
+    {% if ledger %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Date') }}</th><th>{{ _('Type') }}</th><th class="num">{{ _('Amount') }}</th><th>{{ _('Reference') }}</th><th class="num">{{ _('Deposit bal.') }}</th><th class="num">{{ _('Blocked') }}</th><th>{{ _('Note') }}</th></tr>
+      {% for e in ledger %}<tr><td>{{ e.created_at|dt }}</td><td>{{ ui.badge(e.entry_type) }}</td><td class="num">{{ e.amount|inr }}</td><td class="mono">{{ e.reference or '-' }}</td><td class="num">{{ e.deposit_balance|inr }}</td><td class="num">{{ e.blocked_balance|inr }}</td><td><small>{{ e.note or '' }}</small></td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+  <div class="stack">
+    {% if money %}
+    <form method="post" action="{{ url_for('buyers.deposit', buyer_id=b.id) }}" class="card"><div class="card-h"><h3>{{ _('Security deposit') }}</h3></div>
+      <div class="card-b stack">{{ ui.csrf() }}
+        {{ ui.field('action', _('Action'), type='select', value='deposit', options=[('deposit', _('Record deposit received')), ('withdraw', _('Refund / withdraw'))], required=True) }}
+        {{ ui.field('amount', _('Amount (₹)'), type='number', required=True, attrs='step="0.01" min="0.01"') }}
+        {{ ui.field('reference', _('Bank reference (UTR)'), required=True) }}
+      </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Post') }}</button></div></form>
+    {% endif %}
+    {% if manage %}
+    <form method="post" action="{{ url_for('buyers.credit', buyer_id=b.id) }}" class="card"><div class="card-h"><h3>{{ _('Credit limit') }}</h3></div>
+      <div class="card-b stack">{{ ui.csrf() }}
+        {{ ui.field('credit_limit', _('New credit limit (₹)'), type='number', value=b.credit_limit, required=True, attrs='step="0.01" min="0"') }}
+        {{ ui.field('note', _('Basis / note')) }}
+      </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Update') }}</button></div></form>
+    {% endif %}
+  </div>
+</div>
+
+{% elif tab == 'history' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Purchases') }}</h3></div>
+    {% if orders %}<table class="t">{% for o in orders %}<tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a><br><small>{{ o.created_at|d }}</small></td><td>{{ o.commodity.name }}<br><small>{{ o.quantity }} {{ o.unit }} @ {{ o.unit_price|inr }}</small></td><td class="num">{{ o.buyer_payable|inr }}</td><td>{{ ui.badge(o.status) }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Bids') }}</h3></div>
+    {% if bids %}<table class="t">{% for x in bids %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=x.auction_id) }}">{{ x.auction.auction_no }}</a></td><td class="num">{{ x.amount|inr }}{% if x.is_proxy %} <small>auto</small>{% endif %}</td><td>{{ x.created_at|dt }}</td><td>{{ ui.badge(x.status) }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

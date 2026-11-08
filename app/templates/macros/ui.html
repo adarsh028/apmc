@@ -21,7 +21,7 @@
 
 {% macro sort_th(label, field, cls='') -%}
 {% set cur = request.args.get('sort') %}{% set dir = request.args.get('dir','desc') %}
-{% set args = request.args.to_dict() %}{% set _ = args.update({'sort': field, 'dir': 'asc' if (cur == field and dir == 'desc') else 'desc', 'page': 1}) %}
+{% set args = request.args.to_dict() %}{% set __ = args.update({'sort': field, 'dir': 'asc' if (cur == field and dir == 'desc') else 'desc', 'page': 1}) %}
 <th class="{{ cls }}"><a href="?{{ args|urlencode }}">{{ label }}{% if cur == field %} {{ '▲' if dir == 'asc' else '▼' }}{% endif %}</a></th>
 {%- endmacro %}
 
@@ -30,12 +30,12 @@
 {% set args = request.args.to_dict() %}
 <div class="pagination">
   <small style="margin-right:auto">{{ page.total }} record(s)</small>
-  {% if page.has_prev %}{% set _ = args.update({'page': page.page - 1}) %}<a href="?{{ args|urlencode }}">‹</a>{% endif %}
+  {% if page.has_prev %}{% set __ = args.update({'page': page.page - 1}) %}<a href="?{{ args|urlencode }}">‹</a>{% endif %}
   {% for n in page.iter_pages() %}
-    {% if n %}{% set _ = args.update({'page': n}) %}{% if n == page.page %}<span class="cur">{{ n }}</span>{% else %}<a href="?{{ args|urlencode }}">{{ n }}</a>{% endif %}
+    {% if n %}{% set __ = args.update({'page': n}) %}{% if n == page.page %}<span class="cur">{{ n }}</span>{% else %}<a href="?{{ args|urlencode }}">{{ n }}</a>{% endif %}
     {% else %}<span>…</span>{% endif %}
   {% endfor %}
-  {% if page.has_next %}{% set _ = args.update({'page': page.page + 1}) %}<a href="?{{ args|urlencode }}">›</a>{% endif %}
+  {% if page.has_next %}{% set __ = args.update({'page': page.page + 1}) %}<a href="?{{ args|urlencode }}">›</a>{% endif %}
 </div>
 {% elif page.total %}<div class="pagination"><small style="margin-right:auto">{{ page.total }} record(s)</small></div>{% endif %}
 {%- endmacro %}

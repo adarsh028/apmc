@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Analytics') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Market analytics'), _('Last') ~ ' ' ~ days ~ ' ' ~ _('days'), crumbs=[(_('Reports'), url_for('reports.index'))]) %}
+  <form method="get" class="row">
+    {% if apmcs %}<select name="apmc" onchange="this.form.submit()"><option value="">{{ _('All APMCs') }}</option>{% for a in apmcs %}<option value="{{ a.id }}" {{ 'selected' if request.args.get('apmc')|int == a.id }}>{{ a.code }}</option>{% endfor %}</select>{% endif %}
+    <select name="days" onchange="this.form.submit()">{% for dd in (7, 30, 90, 180, 365) %}<option value="{{ dd }}" {{ 'selected' if dd == days }}>{{ dd }} {{ _('days') }}</option>{% endfor %}</select>
+  </form>
+{% endcall %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Gross transaction value'), kpi.gtv|inr, kpi.orders ~ ' ' ~ _('sales'), true) }}
+  {{ ui.stat(_('Lots registered'), kpi.lots) }}
+  {{ ui.stat(_('Quantity registered'), '%.1f'|format(kpi.qty) ~ ' QTL') }}
+  {{ ui.stat(_('Active buyers'), kpi.buyers) }}
+</div>
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Average price trend by commodity (₹/unit)') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_price"></canvas></div></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Gross transaction value by day') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_gtv"></canvas></div></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Commodity arrivals (QTL)') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_arr"></canvas></div></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Farmer settlement time') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_settle"></canvas></div></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Top buyers by value') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_buyers"></canvas></div></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Transporter on-time delivery rate') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_trn"></canvas></div></div></div>
+  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>{{ _('Fraud alerts by anomaly type') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="c_fraud"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+  if (!window.Chart) return;
+  const d = {{ data|tojson }};
+  const css = getComputedStyle(document.documentElement);
+  Chart.defaults.color = css.getPropertyValue('--text-2').trim(); Chart.defaults.borderColor = css.getPropertyValue('--border').trim();
+  const pal = ['#15803d','#b45309','#1d4ed8','#9333ea','#0e7490','#be123c','#4d7c0f','#a16207'];
+  const opt = {maintainAspectRatio:false, interaction:{mode:'index', intersect:false}};
+  const ds = (obj) => Object.keys(obj).map((k,i)=>({label:k, data:obj[k], borderColor:pal[i%8], backgroundColor:pal[i%8]+'99', spanGaps:true, tension:.25}));
+  new Chart(c_price, {type:'line', data:{labels:d.dates, datasets:ds(d.price)}, options:opt});
+  new Chart(c_gtv, {type:'bar', data:{labels:d.dates, datasets:[{label:'₹', data:d.gtv, backgroundColor:pal[0]+'cc'}]}, options:opt});
+  new Chart(c_arr, {type:'bar', data:{labels:d.arr_dates, datasets:ds(d.arrivals)}, options:{...opt, scales:{x:{stacked:true}, y:{stacked:true}}}});
+  new Chart(c_settle, {type:'bar', data:{labels:Object.keys(d.settle), datasets:[{label:'{{ _("Orders") }}', data:Object.values(d.settle), backgroundColor:pal[2]+'cc'}]}, options:{...opt, scales:{y:{ticks:{precision:0}}}}});
+  new Chart(c_buyers, {type:'bar', data:{labels:d.buyers.map(x=>x[0]), datasets:[{label:'₹', data:d.buyers.map(x=>x[1]), backgroundColor:pal[1]+'cc'}]}, options:{...opt, indexAxis:'y'}});
+  new Chart(c_trn, {type:'bar', data:{labels:Object.keys(d.transport), datasets:[{label:'%', data:Object.values(d.transport), backgroundColor:pal[4]+'cc'}]}, options:{...opt, scales:{y:{max:100, beginAtZero:true}}}});
+  new Chart(c_fraud, {type:'bar', data:{labels:Object.keys(d.fraud), datasets:[{label:'{{ _("Alerts") }}', data:Object.values(d.fraud), backgroundColor:pal[5]+'cc'}]}, options:{...opt, scales:{y:{ticks:{precision:0}}}}});
+})();
+</script>
+{% endblock %}

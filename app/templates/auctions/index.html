@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Auctions') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Sealed produce marketplace') if current_user.role == 'buyer' else _('Auctions & offers'), _('Only APMC-inspected, digitally sealed lots are listed. Bid remotely — no need to visit the farm or market yard.')) }}
+{% set args = request.args.to_dict() %}
+<div class="tabs">
+  {% for t, l in [('live',_('Live')),('upcoming',_('Upcoming')),('pending',_('Awaiting decision')),('closed',_('Closed'))] + ([('mine',_('My bids'))] if buyer else []) %}
+    {% set _x = args.update({'tab': t}) %}<a href="?{{ args|urlencode }}" class="{{ 'active' if tab == t }}">{{ l }}</a>
+  {% endfor %}
+</div>
+<form class="card mb" method="get"><div class="toolbar">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="{{ _('Auction / lot no.') }}">
+  <select name="commodity"><option value="">{{ _('All commodities') }}</option>{% for c in commodities %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('commodity') == c.id|string }}>{{ c.local_name(current_locale) }}</option>{% endfor %}</select>
+  <select name="grade"><option value="">{{ _('All grades') }}</option>{% for g in grades %}<option {{ 'selected' if request.args.get('grade') == g }}>{{ g }}</option>{% endfor %}</select>
+  <select name="apmc"><option value="">{{ _('All APMCs') }}</option>{% for ap in apmcs %}<option value="{{ ap.id }}" {{ 'selected' if request.args.get('apmc') == ap.id|string }}>{{ ap.code }}</option>{% endfor %}</select>
+  <select name="mode"><option value="">{{ _('Auction & offers') }}</option><option value="AUCTION" {{ 'selected' if request.args.get('mode') == 'AUCTION' }}>{{ _('Auction') }}</option><option value="DIRECT" {{ 'selected' if request.args.get('mode') == 'DIRECT' }}>{{ _('Direct offer') }}</option></select>
+  <input type="number" name="min_price" value="{{ request.args.get('min_price','') }}" placeholder="{{ _('Min ₹/qtl') }}" style="max-width:110px">
+  <input type="number" name="max_price" value="{{ request.args.get('max_price','') }}" placeholder="{{ _('Max ₹/qtl') }}" style="max-width:110px">
+  {% if buyer and buyer.lat is not none %}<input type="number" name="max_km" value="{{ request.args.get('max_km','') }}" placeholder="{{ _('Within km') }}" style="max-width:100px">{% endif %}
+  <select name="sort"><option value="">{{ _('Ending soon') }}</option><option value="price" {{ 'selected' if request.args.get('sort') == 'price' }}>{{ _('Price') }}</option>{% if buyer and buyer.lat is not none %}<option value="distance" {{ 'selected' if request.args.get('sort') == 'distance' }}>{{ _('Distance') }}</option>{% endif %}</select>
+  <button class="btn sm" type="submit">{{ _('Filter') }}</button>
+</div></form>
+
+{% if items %}
+<div class="grid g3">
+  {% for it in items %}{% set a = it.a %}{% set lot = a.lot %}
+  <a class="card" href="{{ url_for('auctions.detail', auction_id=a.id) }}" style="color:inherit;text-decoration:none">
+    <div class="card-h"><div><strong>{{ lot.commodity.local_name(current_locale) }}</strong>{% if lot.variety %} <small>· {{ lot.variety.name }}</small>{% endif %}<br><small class="mono">{{ a.auction_no }}</small></div>
+      <div style="text-align:right">{{ ui.badge(a.status) }}{% if a.mode == 'DIRECT' %}<br><span class="badge info">{{ _('offers') }}</span>{% endif %}</div></div>
+    <div class="card-b">
+      <div class="row between"><div><div class="muted" style="font-size:.75rem">{{ _('Current price') if a.mode == 'AUCTION' else _('Asking price') }}</div><div style="font-size:1.4rem;font-weight:700">{{ it.price|inr }}<small>/{{ a.unit }}</small></div></div>
+        <div style="text-align:right"><div class="muted" style="font-size:.75rem">{{ _('Quantity') }}</div><strong>{{ a.quantity }} {{ a.unit }}</strong></div></div>
+      <div class="row mt-s" style="font-size:.8rem;gap:.8rem">
+        <span>🏷️ {{ _('Grade') }} <strong>{{ lot.grade.code if lot.grade else '-' }}</strong></span>
+        <span>📍 {{ lot.farmer.village }}{% if it.dist is not none %} · {{ it.dist }} km{% endif %}</span>
+        <span>🏛️ {{ a.apmc.code }}</span>
+      </div>
+      <div class="row between mt-s" style="font-size:.8rem">
+        <span>{{ a.bids.count() }} {{ _('bids') }}{% if it.leading %} · <span class="badge ok">{{ _('you lead') }}</span>{% endif %}</span>
+        {% if a.status == 'LIVE' %}<span>⏱ <span data-countdown="{{ a.end_at.isoformat() }}Z"></span></span>
+        {% elif a.status == 'SCHEDULED' %}<span>{{ _('Starts') }} {{ a.start_at|dt }}</span>
+        {% else %}<span>{{ a.closed_at|dt if a.closed_at else a.end_at|dt }}</span>{% endif %}
+      </div>
+      {% if current_user.role in Role.STAFF %}<small class="muted">{{ _('Reserve') }} {{ a.reserve_price|inr }}</small>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<div class="card">{{ ui.empty(_('No auctions in this view.')) }}</div>{% endif %}
+{% endblock %}

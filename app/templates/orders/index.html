@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Sale orders') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Sale orders'), _('Legally and financially traceable sale records created from APMC-approved auction results')) }}
+<div class="card">
+  {{ ui.search_bar(_('Order no., farmer, buyer…'), [('status', statuses)]) }}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Order'), 'order') }}<th>{{ _('Seal / lot') }}</th><th>{{ _('Farmer') }}</th><th>{{ _('Buyer') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Qty') }}</th><th class="num">{{ _('Rate') }}</th>{{ ui.sort_th(_('Gross'), 'amount', 'num') }}{{ ui.sort_th(_('Date'), 'created') }}{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for o in page.items %}
+    <tr><td><a href="{{ url_for('orders.detail', order_id=o.id) }}"><strong>{{ o.order_no }}</strong></a></td>
+      <td class="mono" style="font-size:.78rem">{{ o.seal.seal_id }}<br>{{ o.lot.lot_no }}</td>
+      <td>{{ o.farmer.full_name }}</td><td>{{ o.buyer.business_name }}</td><td>{{ o.commodity.name }}</td>
+      <td class="num">{{ o.quantity }} {{ o.unit }}</td><td class="num">{{ o.unit_price|inr }}</td><td class="num">{{ o.gross_amount|inr }}</td>
+      <td>{{ o.created_at|d }}</td><td>{{ ui.badge(o.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No sale orders.')) }}{% endif %}
+</div>
+{% endblock %}

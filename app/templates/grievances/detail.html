@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ g.grievance_no }}{% endblock %}
+{% block content %}
+{% set open = g.status not in ('RESOLVED','CLOSED','REJECTED') %}
+{% call ui.page_head(g.grievance_no ~ ' · ' ~ g.subject, g.category|title ~ ' · ' ~ _('filed by') ~ ' ' ~ g.complainant.full_name ~ ' (' ~ g.stakeholder_type ~ ') · ' ~ (g.created_at|dt), [(_('Grievances'), url_for('grievances.index'))]) %}
+  {{ ui.badge(g.priority) }} {{ ui.badge(g.status) }}
+{% endcall %}
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Complaint') }}</h3>
+      <small style="color:{{ 'var(--bad)' if g.sla_breached or (open and g.sla_due_at and g.sla_due_at < now) else 'var(--text-3)' }}">{{ _('SLA due') }} {{ g.sla_due_at|dt }}{% if g.sla_breached %} · {{ _('breached') }}{% endif %}</small></div>
+      <div class="card-b">
+        <p style="white-space:pre-wrap">{{ g.description }}</p>
+        {{ ui.kv([(_('Related'), (g.related_type ~ ' ' ~ g.related_ref) if g.related_ref else '-'), (_('Assigned officer'), g.assigned_officer.full_name if g.assigned_officer else '-'),
+                  (_('Resolution'), g.resolution), (_('Decision'), g.decision), (_('Compensation'), g.compensation_amount|inr if g.compensation_amount else '-'),
+                  (_('Resolved'), g.resolved_at|dt), (_('Appeal'), (g.appeal_status ~ ': ' ~ g.appeal_reason) if g.appeal_status else '-'),
+                  (_('Satisfaction'), (g.satisfaction ~ ' / 5') if g.satisfaction else '-')]) }}
+        {% if g.related_type == 'order' %}<a class="btn sm mt" href="{{ safe_url('orders.detail', order_id=g.related_id) }}">{{ _('Open order') }}</a>{% elif g.related_type == 'lot' %}<a class="btn sm mt" href="{{ safe_url('lots.detail', lot_id=g.related_id) }}">{{ _('Open lot') }}</a>{% endif %}
+      </div></div>
+
+    {% if shipment %}
+    <div class="card"><div class="card-h"><h3>🚚 {{ _('Linked shipment') }} {{ shipment.shipment_no }}</h3><a class="btn sm" href="{{ url_for('shipments.detail', shipment_id=shipment.id) }}">{{ _('Open') }}</a></div>
+      <div class="card-b">
+        {% if delivery %}{{ ui.kv([(_('POD'), delivery.pod_no), (_('Delivery status'), ui.badge(delivery.status)), (_('Sealed quantity'), shipment.order.quantity ~ ' ' ~ shipment.order.unit),
+                                   (_('Delivered quantity'), delivery.delivered_qty), (_('Discrepancy'), (delivery.discrepancy_type ~ ': ' ~ delivery.discrepancy_details) if delivery.discrepancy_type else '-')]) }}
+          {% if staff and delivery.status == 'DISCREPANCY' %}
+          <form method="post" action="{{ url_for('shipments.resolve', shipment_id=shipment.id) }}" class="stack mt" data-confirm="{{ _('Resolve discrepancy and release settlement?') }}">
+            {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('grievances.detail', grievance_id=g.id) }}">
+            <div class="form-grid">{{ ui.field('accepted_qty', _('Accepted quantity'), type='number', value=delivery.delivered_qty, attrs='step="0.001" min="0"') }}{{ ui.field('note', _('Resolution note'), required=True) }}</div>
+            <button class="btn warn" type="submit">{{ _('Resolve discrepancy & release settlement') }}</button></form>
+          {% endif %}
+        {% else %}<p class="muted">{{ _('No delivery recorded.') }}</p>{% endif %}
+      </div></div>
+    {% endif %}
+
+    <div class="card"><div class="card-h"><h3>{{ _('Case record') }}</h3></div><div class="card-b">
+      {% if notes %}<ul class="timeline">{% for n in notes %}<li class="{{ 'warn' if n.note_type in ('HEARING','APPEAL') else '' }}">
+        <strong>{{ n.note_type|title }}</strong>{% if n.internal %} <span class="badge neutral">{{ _('internal') }}</span>{% endif %} — {{ n.author.full_name }}
+        <div style="white-space:pre-wrap">{{ n.content }}</div>
+        {% if n.hearing_at %}<div class="when">🗓 {{ _('Hearing') }} {{ n.hearing_at|dt }}{% if n.attendees %} · {{ n.attendees }}{% endif %}</div>{% endif %}
+        <div class="when">{{ n.created_at|dt }}</div></li>{% endfor %}</ul>{% else %}{{ ui.empty() }}{% endif %}
+      {% if g.status not in ('CLOSED',) %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="stack mt">{{ ui.csrf() }}<input type="hidden" name="act" value="note">
+        {{ ui.field('content', _('Add a note / reply'), type='textarea', required=True) }}
+        {% if staff %}<label class="check"><input type="checkbox" name="internal" value="1"> {{ _('Internal (not visible to complainant)') }}</label>{% endif %}
+        <button class="btn" type="submit">{{ _('Add note') }}</button></form>
+      {% endif %}
+    </div></div>
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Evidence') }}</h3></div><div class="card-b">
+      {% for d in docs %}<div class="row between" style="padding:.25rem 0;border-bottom:1px dashed var(--border)"><a href="{{ url_for('grievances.evidence', grievance_id=g.id, doc_id=d.id) }}">📎 {{ d.original_filename }}</a><small class="mono">{{ d.sha256[:10] }}</small></div>{% else %}<p class="muted">{{ _('No evidence uploaded.') }}</p>{% endfor %}
+      {% if g.status != 'CLOSED' %}<form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" enctype="multipart/form-data" class="row mt-s">{{ ui.csrf() }}<input type="hidden" name="act" value="evidence">
+        <input type="file" name="evidence" multiple required style="flex:1"><button class="btn sm" type="submit">{{ _('Upload') }}</button></form>{% endif %}
+    </div></div>
+
+    {% if staff %}
+      {% if g.status in ('OPEN','ASSIGNED','INVESTIGATING','HEARING') %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card">{{ ui.csrf() }}<input type="hidden" name="act" value="assign">
+        <div class="card-h"><h3>{{ _('Assign officer') }}</h3></div><div class="card-b row">
+          <select name="assignee_id" required style="flex:1">{% for o in officers %}<option value="{{ o.id }}" {{ 'selected' if o.id == g.assigned_officer_id }}>{{ o.full_name }}</option>{% endfor %}</select>
+          <button class="btn sm primary" type="submit">{{ _('Assign') }}</button></div></form>
+      {% endif %}
+      {% if g.status in ('ASSIGNED','INVESTIGATING','HEARING') %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card">{{ ui.csrf() }}<input type="hidden" name="act" value="hearing">
+        <div class="card-h"><h3>🗓 {{ _('Schedule hearing') }}</h3></div><div class="card-b stack">
+          {{ ui.field('hearing_at', _('Date & time'), type='datetime-local', required=True) }}{{ ui.field('attendees', _('Parties / attendees')) }}{{ ui.field('agenda', _('Agenda'), type='textarea') }}
+          <button class="btn sm" type="submit">{{ _('Schedule') }}</button></div></form>
+      {% endif %}
+      {% if g.status in ('OPEN','ASSIGNED','INVESTIGATING','HEARING') %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card" data-confirm="{{ _('Record final decision?') }}">{{ ui.csrf() }}<input type="hidden" name="act" value="decide">
+        <div class="card-h"><h3>⚖️ {{ _('Decision') }}</h3></div><div class="card-b stack">
+          {{ ui.field('resolution', _('Resolution'), type='select', options=resolutions, required=True) }}
+          {{ ui.field('decision', _('Decision & reasoning'), type='textarea', required=True) }}
+          {{ ui.field('compensation', _('Compensation (₹, optional)'), type='number', attrs='step="0.01" min="0"') }}
+          <button class="btn primary" type="submit">{{ _('Record decision') }}</button></div></form>
+      {% endif %}
+      {% if g.status in ('OPEN','ASSIGNED') %}{{ ui.confirm_form(url_for('grievances.action', grievance_id=g.id), _('Reject grievance'), 'btn danger sm', _('Reject this grievance?'), fields={'act': 'reject'}, reason=True) }}{% endif %}
+      {% if g.status == 'APPEALED' %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card">{{ ui.csrf() }}<input type="hidden" name="act" value="decide_appeal">
+        <div class="card-h"><h3>{{ _('Decide appeal') }}</h3></div><div class="card-b stack">
+          {{ ui.field('uphold', _('Outcome'), type='select', options=[('1', _('Uphold original decision')), ('0', _('Overturn / revise'))], required=True) }}
+          {{ ui.field('decision', _('Appeal decision'), type='textarea', required=True) }}<button class="btn primary" type="submit">{{ _('Decide appeal') }}</button></div></form>
+      {% endif %}
+    {% endif %}
+
+    {% if g.complainant_id == current_user.id %}
+      {% if g.status in ('RESOLVED','REJECTED') %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card">{{ ui.csrf() }}<input type="hidden" name="act" value="appeal">
+        <div class="card-h"><h3>{{ _('Not satisfied? Appeal') }}</h3></div><div class="card-b stack">{{ ui.field('reason', _('Grounds for appeal'), type='textarea', required=True) }}<button class="btn warn" type="submit">{{ _('File appeal') }}</button></div></form>
+      {% endif %}
+      {% if g.status in ('RESOLVED','APPEALED') %}
+      <form method="post" action="{{ url_for('grievances.action', grievance_id=g.id) }}" class="card">{{ ui.csrf() }}<input type="hidden" name="act" value="close">
+        <div class="card-h"><h3>{{ _('Close grievance') }}</h3></div><div class="card-b row">
+          <select name="satisfaction">{% for i in range(5, 0, -1) %}<option value="{{ i }}">{{ '★' * i }}</option>{% endfor %}</select>
+          <button class="btn primary" type="submit">{{ _('Close') }}</button></div></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

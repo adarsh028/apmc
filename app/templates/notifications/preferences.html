@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Notification preferences') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Notification preferences'), _('In-app notifications are always on. One-time passwords and security alerts are always delivered.'), [(_('Notifications'), url_for('notifications.index'))]) }}
+<form method="post" class="card">{{ ui.csrf() }}
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Event') }}</th>{% for ch in channels %}<th style="text-align:center">{{ ch }}</th>{% endfor %}</tr>
+    <tr style="background:var(--surface-2)"><td><strong>{{ _('Default for all events') }}</strong></td>{% for ch in channels %}<td style="text-align:center"><input type="checkbox" name="{{ ch }}__*" value="1" {{ 'checked' if enabled(ch, '*') }}></td>{% endfor %}</tr>
+    {% for ev in events %}<tr><td>{{ templates[ev][0] }}<br><small class="mono muted">{{ ev }}</small></td>{% for ch in channels %}<td style="text-align:center"><input type="checkbox" name="{{ ch }}__{{ ev }}" value="1" {{ 'checked' if enabled(ch, ev) }}></td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save preferences') }}</button></div>
+</form>
+{% endblock %}

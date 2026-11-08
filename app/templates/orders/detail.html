@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ o.order_no }}{% endblock %}
+{% block content %}
+{% set snap = o.fee_snapshot or {} %}
+{% call ui.page_head(_('Sale order') ~ ' ' ~ o.order_no, o.commodity.name ~ ' · ' ~ o.quantity ~ ' ' ~ o.unit ~ ' @ ' ~ (o.unit_price|inr) ~ '/' ~ o.unit, [(_('Sale orders'), url_for('orders.index'))]) %}
+  {{ ui.badge(o.status) }}
+  <a class="btn" href="{{ url_for('orders.contract_pdf', order_id=o.id) }}" target="_blank">📄 {{ _('Contract') }}</a>
+  {% if role == 'buyer' and o.status == 'PAYMENT_PENDING' %}<a class="btn primary" href="{{ url_for('payments.pay', order_id=o.id) }}">💳 {{ _('Pay') }} {{ o.buyer_payable|inr }}</a>{% endif %}
+{% endcall %}
+{% if o.status == 'PAYMENT_PENDING' %}<div class="alert warning mb">{{ _('Awaiting buyer payment into APMC escrow by') }} <strong>{{ o.payment_due_at|dt }}</strong> (<span data-countdown="{{ o.payment_due_at.isoformat() }}Z"></span>). {{ _('Dispatch remains blocked until payment is authorized.') }}</div>{% endif %}
+{% if o.status == 'CANCELLED' %}<div class="alert danger mb">{{ _('Cancelled') }}: {{ o.cancel_reason }}</div>{% endif %}
+{% if o.status == 'DISPUTED' %}<div class="alert danger mb">{{ _('Disputed — settlement on hold pending APMC resolution.') }}</div>{% endif %}
+
+<div class="card mb"><div class="card-b">{{ ui.seal_stepper(o.seal) }}</div></div>
+
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><h3>👨‍🌾 {{ _('Seller') }}</h3></div><div class="card-b">{{ ui.kv([(_('Farmer'), o.farmer.full_name), (_('Code'), o.farmer.farmer_code), (_('Village'), o.farmer.village), (_('APMC reg.'), o.farmer.apmc_reg_no)]) }}</div></div>
+      <div class="card"><div class="card-h"><h3>🏬 {{ _('Buyer') }}</h3></div><div class="card-b">{{ ui.kv([(_('Buyer'), o.buyer.business_name), (_('Code'), o.buyer.buyer_code), (_('Licence'), o.buyer.licence_no), (_('Deliver to'), o.delivery_address)]) }}</div></div>
+    </div>
+
+    <div class="card"><div class="card-h"><h3>🧮 {{ _('Price & charges') }}</h3><small>{{ _('Rates frozen at sale (fee config #') }}{{ snap.fee_config_id }}, {{ _('effective') }} {{ snap.effective_from }})</small></div>
+      <div class="grid g2" style="gap:0">
+        <table class="t"><tr><th colspan="2">{{ _('Buyer pays') }}</th></tr>
+          <tr><td>{{ _('Produce value') }} ({{ o.quantity }} × {{ o.unit_price|inr }})</td><td class="num">{{ o.gross_amount|inr }}</td></tr>
+          <tr><td>{{ _('Market fee') }} {{ snap.market_fee_pct }}%</td><td class="num">{{ o.market_fee|inr }}</td></tr>
+          <tr><td>{{ _('Supervision cess') }} {{ snap.supervision_cess_pct }}%</td><td class="num">{{ o.statutory_charges|inr }}</td></tr>
+          <tr><td>{{ _('GST on fee') }} {{ snap.gst_pct_on_fee }}%</td><td class="num">{{ o.gst_on_fee|inr }}</td></tr>
+          <tr><td>{{ _('Transport') }} ({{ snap.distance_km or 0 }} km × ₹{{ snap.transport_rate_per_km_unit }}/{{ o.unit }}/km)</td><td class="num">{{ o.transport_charges|inr }}</td></tr>
+          <tr><td><strong>{{ _('Total payable') }}</strong></td><td class="num"><strong>{{ o.buyer_payable|inr }}</strong></td></tr></table>
+        <table class="t"><tr><th colspan="2">{{ _('Farmer receives') }}</th></tr>
+          <tr><td>{{ _('Gross sale value') }}</td><td class="num">{{ o.gross_amount|inr }}</td></tr>
+          <tr><td>{{ _('Less handling (hamali)') }} ₹{{ snap.handling_per_unit }}/{{ o.unit }}</td><td class="num">-{{ o.handling_charges|inr }}</td></tr>
+          <tr><td>{{ _('Less weighing') }} ₹{{ snap.weighing_per_unit }}/{{ o.unit }}</td><td class="num">-{{ o.weighing_charges|inr }}</td></tr>
+          <tr><td>{{ _('Other deductions') }} {{ snap.farmer_deduction_pct }}%</td><td class="num">-{{ o.other_deductions|inr }}</td></tr>
+          <tr><td><strong>{{ _('Net to farmer') }}</strong></td><td class="num"><strong>{{ o.farmer_net|inr }}</strong></td></tr></table>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-h"><h3>💳 {{ _('Payment') }}</h3></div>
+      {% if payments %}<table class="t"><tr><th>{{ _('Txn') }}</th><th>{{ _('Method') }}</th><th class="num">{{ _('Amount') }}</th><th>UTR</th><th>{{ _('Escrow') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+        {% for p in payments %}<tr><td class="mono">{{ p.txn_no }}</td><td>{{ p.method }}</td><td class="num">{{ p.amount|inr }}</td><td class="mono">{{ p.gateway_ref or '-' }}</td><td>{{ ui.badge(p.escrow_status) }}</td><td>{{ ui.badge(p.status) }}{% if p.failure_reason %}<br><small>{{ p.failure_reason }}</small>{% endif %}</td>
+          <td>{% if p.status in ('PENDING','INITIATED') and (role == 'buyer' or current_user.can('payment.manage')) %}<a class="btn sm" href="{{ url_for('payments.gateway', payment_id=p.id) }}">{{ _('Continue') }}</a>{% elif p.status in ('SUCCESS','REFUNDED') %}<a class="btn sm" target="_blank" href="{{ url_for('payments.receipt_pdf', payment_id=p.id) }}">{{ _('Receipt') }}</a>{% endif %}</td></tr>{% endfor %}</table>
+      {% else %}{{ ui.empty(_('No payment yet.')) }}{% endif %}
+    </div>
+
+    {% if settlements %}<div class="card"><div class="card-h"><h3>🏦 {{ _('Settlement') }}</h3></div><table class="t">
+      <tr><th>{{ _('No.') }}</th><th>{{ _('Beneficiary') }}</th><th class="num">{{ _('Gross') }}</th><th class="num">{{ _('Deductions') }}</th><th class="num">{{ _('Net') }}</th><th>{{ _('Status') }}</th><th>{{ _('Ref') }}</th></tr>
+      {% for s in settlements %}<tr><td class="mono">{{ s.settlement_no }}</td><td>{{ s.beneficiary_type }}<br><small>{{ s.beneficiary_name }}</small></td><td class="num">{{ s.gross_amount|inr }}</td><td class="num">{{ s.deductions|inr }}</td><td class="num">{{ s.net_amount|inr }}</td><td>{{ ui.badge(s.status) }}{% if s.hold_reason %}<br><small>{{ s.hold_reason }}</small>{% endif %}</td><td class="mono">{{ s.payout_ref or '' }}</td></tr>{% endfor %}
+    </table></div>{% endif %}
+
+    <div class="card"><div class="card-h"><h3>✏️ {{ _('Amendments') }}</h3></div>
+      {% if amendments %}<table class="t">{% for am in amendments %}<tr><td>{{ am.field }}</td><td>{{ am.old_value }} → <strong>{{ am.new_value }}</strong><br><small>{{ am.reason }} · {{ am.requested_by.full_name }} · {{ am.created_at|dt }}</small>{% if am.decision_note %}<br><small>{{ _('Decision') }}: {{ am.decision_note }}</small>{% endif %}</td><td>{{ ui.badge(am.status) }}</td>
+        <td>{% if am.status == 'PENDING' and current_user.can('sale.manage') %}<form method="post" action="{{ url_for('orders.decide_amendment', amendment_id=am.id) }}" class="row">{{ ui.csrf() }}<input type="text" name="note" placeholder="{{ _('Note') }}" style="max-width:140px"><button class="btn sm primary" name="decision" value="approve">✔</button><button class="btn sm danger" name="decision" value="reject">✖</button></form>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+      {% if (role or current_user.can('sale.manage')) and o.status in ('CREATED','PAYMENT_PENDING') %}
+      <form method="post" action="{{ url_for('orders.amend', order_id=o.id) }}" class="card-b row">{{ ui.csrf() }}
+        <select name="field" style="max-width:180px"><option value="quantity">{{ _('Quantity') }}</option><option value="unit_price">{{ _('Unit price') }}</option><option value="delivery_address">{{ _('Delivery address') }}</option><option value="CANCEL">{{ _('Cancel order') }}</option></select>
+        <input type="text" name="new_value" placeholder="{{ _('New value') }}" style="max-width:180px">
+        <input type="text" name="reason" placeholder="{{ _('Reason') }}" required style="max-width:260px">
+        <button class="btn sm" type="submit">{{ _('Request amendment') }}</button></form>
+      {% elif not amendments %}{{ ui.empty(_('No amendments.')) }}{% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>📜 {{ _('Contract') }}</h3></div><div class="card-b">
+      {{ ui.kv([(_('Contract no.'), o.contract_no), (_('Auction'), o.auction.auction_no), (_('Seal'), o.seal.seal_id), (_('Lot'), o.lot.lot_no), (_('Grade'), o.lot.grade.code if o.lot.grade else '-')]) }}
+      <p class="mono mt-s" style="font-size:.68rem;word-break:break-all">SHA-256 {{ o.contract_hash }}</p>
+      <div class="row"><a class="btn sm" href="{{ url_for('orders.contract_pdf', order_id=o.id) }}" target="_blank">📄 {{ _('Contract PDF') }}</a><a class="btn sm" href="{{ url_for('auctions.detail', auction_id=o.auction_id) }}">🔨 {{ _('Auction') }}</a><a class="btn sm" href="{{ url_for('seals.detail', seal_id=o.seal.seal_id) }}">🔏 {{ _('Seal') }}</a></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>🧾 {{ _('Invoices & receipts') }}</h3></div>
+      {% if invoices %}<table class="t">{% for inv in invoices %}{% if not role or inv.party_type == role or (role == 'buyer' and inv.invoice_type == 'FEE_RECEIPT') %}<tr><td>{{ inv.invoice_type|replace('_',' ')|title }}<br><small class="mono">{{ inv.invoice_no }}</small></td><td class="num">{{ inv.amount|inr }}</td><td><a class="btn sm" href="{{ url_for('orders.invoice_pdf', invoice_id=inv.id) }}" target="_blank">PDF</a>{% if inv.cancelled %} <span class="badge bad">{{ _('cancelled') }}</span>{% endif %}</td></tr>{% endif %}{% endfor %}</table>
+      {% else %}{{ ui.empty(_('Issued after payment authorization.')) }}{% endif %}
+    </div>
+    <div class="card"><div class="card-h"><h3>🚚 {{ _('Transport') }}</h3></div><div class="card-b">
+      {% if sh %}{{ ui.kv([(_('Shipment'), sh.shipment_no), (_('Vehicle'), sh.vehicle.reg_no), (_('Driver'), sh.driver.name), (_('Status'), ui.badge(sh.status)), (_('ETA'), sh.eta_at|dt)]) }}
+        <a class="btn sm mt-s" href="{{ safe_url('shipments.detail', shipment_id=sh.id) }}">{{ _('Open shipment') }} →</a>
+      {% elif o.status in ('PAYMENT_PENDING','PAYMENT_AUTHORIZED') and (current_user.can('shipment.assign') or role == 'buyer') and has_endpoint('shipments.assign') %}
+        <p class="muted">{{ _('No transport assigned yet.') }}</p><a class="btn primary sm" href="{{ url_for('shipments.assign', order_id=o.id) }}">🚚 {{ _('Assign transport') }}</a>
+      {% else %}<p class="muted">{{ _('No transport assigned.') }}</p>{% endif %}
+    </div></div>
+    {% if current_user.can('sale.manage') and o.status in ('CREATED','PAYMENT_PENDING','PAYMENT_AUTHORIZED','DISPUTED') %}
+    <div class="card"><div class="card-b">{{ ui.confirm_form(url_for('orders.cancel', order_id=o.id), _('Cancel order'), 'btn danger sm', _('Cancel this sale order? Escrowed payment will be refunded and the seal returns to ACTIVE.'), reason=True) }}</div></div>
+    {% endif %}
+    <div class="card"><div class="card-h"><h3>🕒 {{ _('Status history') }}</h3></div><div class="card-b">
+      <ul class="timeline">{% for h in history|reverse %}<li class="{{ 'bad' if h.to_status in ('CANCELLED','DISPUTED') else '' }}"><strong>{{ h.to_status|replace('_',' ')|title }}</strong>{% if h.note %} — {{ h.note }}{% endif %}<div class="when">{{ h.created_at|dt }}{% if h.actor %} · {{ h.actor.full_name }}{% endif %}</div></li>{% endfor %}</ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Administration') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('System administration'), app_name ~ ' · v' ~ app_version) }}
+<div class="tabs">
+  {% for k, l in [('users', _('Users')), ('permissions', _('Roles & permissions')), ('settings', _('System settings')), ('apikeys', _('API keys')), ('backups', _('Backup & recovery')), ('jobs', _('Scheduled jobs')), ('health', _('Health & integrations')), ('about', _('Version & migrations'))] %}
+  <a class="{{ 'active' if tab == k }}" href="{{ url_for('admin.index', tab=k) }}">{{ l }}</a>{% endfor %}
+</div>
+
+{% if tab == 'users' %}
+<div class="grid g-2-1">
+  <div class="card">
+    {% call ui.search_bar(_('Username, name, email, mobile'), [('role', Role.ALL|labeled(Role.LABELS)), ('state', [('locked', _('Locked')), ('inactive', _('Inactive'))])]) %}<input type="hidden" name="tab" value="users">{% endcall %}
+    {% if page.items %}<div class="table-wrap"><table class="t">
+      <tr>{{ ui.sort_th(_('User'), 'username') }}{{ ui.sort_th(_('Role'), 'role') }}<th>APMC</th><th>MFA</th>{{ ui.sort_th(_('Last login'), 'last') }}<th>{{ _('State') }}</th><th></th></tr>
+      {% for u in page.items %}<tr>
+        <td><strong>{{ u.full_name }}</strong><br><small class="mono">{{ u.username }}</small> <small>{{ u.phone or '' }}</small></td>
+        <td>{{ u.role_label }}<br><small>{{ u.designation or '' }}</small></td><td>{{ u.apmc.code if u.apmc else '-' }}</td>
+        <td>{{ (u.mfa_method if u.mfa_enabled else '–') }}</td><td><small>{{ u.last_login_at|dt }}<br>{{ u.last_login_ip or '' }}</small></td>
+        <td>{% if not u.is_active %}{{ ui.badge('SUSPENDED', _('inactive')) }}{% elif u.is_locked %}{{ ui.badge('ON_HOLD', _('locked')) }}{% else %}{{ ui.badge('ACTIVE', _('active')) }}{% endif %}{% if u.must_change_password %}<br><small>{{ _('temp password') }}</small>{% endif %}</td>
+        <td><details><summary class="btn sm">{{ _('Manage') }}</summary><div class="stack" style="min-width:260px;padding:.5rem">
+          <form method="post" action="{{ url_for('admin.update_user', user_id=u.id) }}" class="stack">{{ ui.csrf() }}<input type="hidden" name="action" value="update">
+            <select name="role">{% for r in Role.ALL %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ Role.LABELS[r] }}</option>{% endfor %}</select>
+            <select name="apmc_id"><option value="">— {{ _('no APMC') }} —</option>{% for a in apmcs %}<option value="{{ a.id }}" {{ 'selected' if u.apmc_id == a.id }}>{{ a.code }}</option>{% endfor %}</select>
+            <input type="text" name="designation" value="{{ u.designation or '' }}" placeholder="{{ _('Designation') }}">
+            <button class="btn sm" type="submit">{{ _('Save') }}</button></form>
+          <div class="row">
+            {% if u.is_active %}{{ ui.confirm_form(url_for('admin.update_user', user_id=u.id), _('Deactivate'), 'btn sm danger', _('Deactivate and sign out this user?'), {'action':'deactivate'}) }}{% else %}{{ ui.confirm_form(url_for('admin.update_user', user_id=u.id), _('Activate'), 'btn sm primary', _('Activate user?'), {'action':'activate'}) }}{% endif %}
+            {% if u.is_locked %}{{ ui.confirm_form(url_for('admin.update_user', user_id=u.id), _('Unlock'), 'btn sm', _('Unlock account?'), {'action':'unlock'}) }}{% endif %}
+            {{ ui.confirm_form(url_for('admin.update_user', user_id=u.id), _('Reset password'), 'btn sm', _('Generate a temporary password and sign out all sessions?'), {'action':'reset'}) }}
+            {% if u.mfa_enabled %}{{ ui.confirm_form(url_for('admin.update_user', user_id=u.id), _('Reset MFA'), 'btn sm', _('Disable MFA for this user?'), {'action':'disable_mfa'}) }}{% endif %}
+          </div></div></details></td></tr>{% endfor %}
+    </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('admin.create_user') }}" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>➕ {{ _('Create user') }}</h3></div>
+    <div class="card-b stack">
+      {{ ui.field('full_name', _('Full name'), required=True) }}{{ ui.field('username', _('Username'), required=True) }}
+      {{ ui.field('role', _('Role'), type='select', value='apmc_officer', options=Role.ALL|labeled(Role.LABELS), required=True) }}
+      {{ ui.field('apmc_id', _('APMC'), type='select', options=apmcs|opts('id','name')) }}
+      {{ ui.field('department_id', _('Department'), type='select', options=departments|opts('id','name')) }}
+      {{ ui.field('designation', _('Designation')) }}{{ ui.field('phone', _('Mobile'), type='tel') }}{{ ui.field('email', _('Email'), type='email') }}
+      <p class="muted" style="font-size:.78rem">{{ _('A strong temporary password is generated; the user must change it at first sign-in.') }}</p>
+    </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Create') }}</button></div>
+  </form>
+</div>
+
+{% elif tab == 'permissions' %}
+<form method="post" action="{{ url_for('admin.save_permissions') }}" class="card">{{ ui.csrf() }}
+  <div class="card-h"><h3>{{ _('Role × permission matrix') }}</h3><div class="row"><button class="btn sm" name="reset" value="1" type="submit" data-confirm="{{ _('Reset all permissions to defaults?') }}">{{ _('Reset to defaults') }}</button><button class="btn sm primary" type="submit">{{ _('Save matrix') }}</button></div></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Permission') }}</th>{% for r in Role.ALL %}<th style="text-align:center;font-size:.72rem">{{ Role.LABELS[r] }}</th>{% endfor %}</tr>
+    {% for p, label in perms.items() %}<tr><td><span class="mono">{{ p }}</span><br><small class="muted">{{ label }}</small></td>
+      {% for r in Role.ALL %}<td style="text-align:center"><input type="checkbox" name="p__{{ r }}__{{ p }}" value="1" {{ 'checked' if r == 'admin' or p in matrix.get(r, []) }} {{ 'disabled' if r == 'admin' }}></td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  <div class="card-f"><small>{{ _('Administrators always hold every permission. Changes are audited and take effect on the next request.') }}</small></div>
+</form>
+
+{% elif tab == 'settings' %}
+<form method="post" action="{{ url_for('admin.save_settings') }}" class="stack">{{ ui.csrf() }}
+  {% for group, rows in groups.items() %}
+  <div class="card"><div class="card-h"><h3>{{ group|title }}</h3></div><div class="card-b form-grid">
+    {% for s in rows %}
+      {% if s.value_type == 'bool' %}
+        <label class="check"><input type="checkbox" name="{{ s.key }}" value="1" {{ 'checked' if s.value|lower in ('1','true','yes','on') }}> <span><strong class="mono" style="font-size:.8rem">{{ s.key }}</strong><br><small class="muted">{{ s.description }}</small></span></label>
+      {% else %}
+        {{ ui.field(s.key, s.key, type='number' if s.value_type in ('int','float') else 'text', value=s.value, hint=s.description, attrs='step="any"' if s.value_type == 'float' else '') }}
+      {% endif %}
+    {% endfor %}
+  </div></div>
+  {% endfor %}
+  <div class="row end"><button class="btn primary" type="submit">{{ _('Save settings') }}</button></div>
+</form>
+
+{% elif tab == 'apikeys' %}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('API keys') }}</h3><small>{{ _('Used by field devices (weighbridge, RFID readers, GPS trackers) and integrations. Send as header') }} <code>X-API-Key</code></small></div>
+    {% if keys %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Name') }}</th><th>{{ _('Prefix') }}</th><th>{{ _('Owner') }}</th><th>{{ _('Scopes') }}</th><th>{{ _('Expires') }}</th><th>{{ _('Last used') }}</th><th>{{ _('State') }}</th><th></th></tr>
+      {% for k in keys %}<tr><td>{{ k.name }}</td><td class="mono">apmc_{{ k.key_prefix }}_…</td><td>{{ k.user.username }}</td><td><small>{{ k.scopes }}</small></td><td>{{ k.expires_at|d }}</td><td>{{ k.last_used_at|dt }}</td>
+        <td>{{ ui.badge('ACTIVE' if k.active else 'REVOKED') }}</td><td>{% if k.active %}{{ ui.confirm_form(url_for('admin.revoke_key', key_id=k.id), _('Revoke'), 'btn sm danger', _('Revoke this key? Devices using it will stop working.')) }}{% endif %}</td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('admin.create_key') }}" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>{{ _('Create API key') }}</h3></div>
+    <div class="card-b stack">{{ ui.field('name', _('Name / device'), required=True, hint='e.g. Weighbridge WB-01') }}
+      {{ ui.field('user_id', _('Acts as user'), type='select', value=current_user.id, options=users|opts('id','username')) }}
+      <div class="field"><label>{{ _('Scopes') }}</label>{% for s in scopes %}<label class="check"><input type="checkbox" name="scopes" value="{{ s }}" {{ 'checked' if s == 'read' }}> {{ s }}</label>{% endfor %}</div>
+      {{ ui.field('expires_days', _('Expires in (days, blank = never)'), type='number') }}</div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Generate') }}</button></div>
+  </form>
+</div>
+
+{% elif tab == 'backups' %}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Backups') }}</h3><small>{{ _('Database') }}: {{ dialect }}</small></div>
+    {% if backups %}<div class="table-wrap"><table class="t"><tr><th>{{ _('File') }}</th><th class="num">{{ _('Size') }}</th><th>SHA-256</th><th>{{ _('Created') }}</th><th>{{ _('Checksum') }}</th><th>{{ _('Restored') }}</th><th></th></tr>
+      {% for b in backups %}<tr><td class="mono"><small>{{ b.filename }}</small><br><small class="muted">{{ b.note or '' }}</small></td><td class="num">{{ '{:,}'.format(b.size_bytes or 0) }}</td><td class="mono"><small>{{ (b.sha256 or '')[:12] }}</small></td><td>{{ b.created_at|dt }}</td>
+        <td>{{ ui.badge('VALID' if verified[b.id] else 'INVALID', _('verified') if verified[b.id] else _('missing / mismatch')) }}</td><td>{{ b.restored_at|dt }}</td>
+        <td>{% if dialect == 'sqlite' and verified[b.id] and b.filename.endswith('.db') %}<details><summary class="btn sm danger">{{ _('Restore') }}</summary>
+          <form method="post" action="{{ url_for('admin.restore_backup', backup_id=b.id) }}" class="stack" style="min-width:260px;padding:.5rem">{{ ui.csrf() }}
+            <small>{{ _('This replaces the entire database. A safety backup is taken first. Type the filename to confirm:') }}</small>
+            <input type="text" name="confirm" placeholder="{{ b.filename }}" required><button class="btn sm danger" type="submit">{{ _('Restore now') }}</button></form></details>{% endif %}</td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty(_('No backups yet.')) }}{% endif %}
+  </div>
+  <div class="stack">
+    <form method="post" action="{{ url_for('admin.create_backup') }}" class="card">{{ ui.csrf() }}
+      <div class="card-h"><h3>{{ _('Create backup') }}</h3></div>
+      <div class="card-b stack">{{ ui.field('note', _('Note')) }}<p class="muted" style="font-size:.78rem">{{ _('SQLite: consistent online snapshot. PostgreSQL: use pg_dump (instructions file is generated).') }}</p></div>
+      <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Back up now') }}</button></div></form>
+    <div class="card"><div class="card-b"><small>{{ _('Nightly backups run via the') }} <code>nightly_backup</code> {{ _('scheduled job or') }} <code>flask backup</code>.</small></div></div>
+  </div>
+</div>
+
+{% elif tab == 'jobs' %}
+<div class="card mb"><div class="card-h"><h3>{{ _('Scheduled jobs') }}</h3><small>{{ _('Scheduler') }}: {{ _('enabled') if config.SCHEDULER_ENABLED else _('disabled (run manually, via cron with') ~ ' flask run-jobs)' }}</small></div>
+  <div class="table-wrap"><table class="t"><tr><th>{{ _('Job') }}</th><th>{{ _('Interval') }}</th><th>{{ _('Last run') }}</th><th>{{ _('Status') }}</th><th>{{ _('Output') }}</th><th>{{ _('Next run') }}</th><th></th></tr>
+    {% for name, j in jobs.items() %}{% set r = last.get(name) %}<tr><td><strong class="mono">{{ name }}</strong><br><small class="muted">{{ j[2] }}</small></td>
+      <td><small>{% for k, v in j[1].items() %}{{ v }} {{ k }}{% endfor %}</small></td><td>{{ r.started_at|dt if r else '-' }}</td><td>{{ ui.badge(r.status) if r else '-' }}</td>
+      <td><small>{{ (r.output or '')[:120] if r else '' }}</small></td><td><small>{{ next_runs.get(name)|dt if next_runs.get(name) else '-' }}</small></td>
+      <td><form method="post" action="{{ url_for('admin.run_now', name=name) }}">{{ ui.csrf() }}<button class="btn sm" type="submit">▶ {{ _('Run now') }}</button></form></td></tr>{% endfor %}
+  </table></div></div>
+<div class="card"><div class="card-h"><h3>{{ _('Recent runs') }}</h3></div><div class="table-wrap"><table class="t">
+  {% for r in runs %}<tr><td class="mono"><small>{{ r.job_name }}</small></td><td>{{ r.trigger }}</td><td>{{ r.started_at|dt('%d-%m %H:%M:%S') }}</td><td>{{ ((r.finished_at - r.started_at).total_seconds()|round(2) ~ 's') if r.finished_at else '…' }}</td><td>{{ ui.badge(r.status) }}</td><td><small style="white-space:pre-wrap">{{ (r.output or '')[:300] }}</small></td></tr>{% endfor %}
+</table></div></div>
+
+{% elif tab == 'health' %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Database'), '✔ ' ~ sys.db_ms ~ ' ms' if sys.db_ok else '✖ DOWN', sys.db_dialect, true) }}
+  {{ ui.stat(_('Audit chain'), _('Intact') if sys.audit_ok else _('BROKEN'), sys.audit_rows ~ ' ' ~ _('rows')) }}
+  {{ ui.stat(_('Ledger'), _('Valid') if sys.ledger.ok else _('TAMPERED'), sys.ledger.entries ~ ' ' ~ _('entries') ~ ' / ' ~ sys.ledger.blocks ~ ' ' ~ _('blocks')) }}
+  {{ ui.stat(_('Scheduler'), _('Running') if sys.scheduler else (_('Enabled') if sys.scheduler_enabled else _('Manual')), sys.last_jobs|length ~ ' ' ~ _('jobs have run')) }}
+</div>
+{% if sys.ledger.problems %}<div class="alert danger mb">{{ _('Ledger problems') }}: {% for p in sys.ledger.problems[:5] %}{{ p }}; {% endfor %}</div>{% endif %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Integrations (last 24 h)') }}</h3></div>
+    {% if integ.rows %}<table class="t"><tr><th>{{ _('Integration') }}</th><th>{{ _('Provider') }}</th><th class="num">{{ _('Calls') }}</th><th class="num">{{ _('Success') }}</th><th class="num">{{ _('Avg latency') }}</th><th>{{ _('Status') }}</th></tr>
+      {% for r in integ.rows %}<tr><td>{{ r.integration }}</td><td><small>{{ r.provider }}</small></td><td class="num">{{ r.calls }}</td><td class="num">{{ r.success_rate }}%</td><td class="num">{{ r.avg_latency_ms }} ms</td><td>{{ ui.badge('ACTIVE' if r.status == 'OK' else 'HIGH', r.status) }}</td></tr>{% endfor %}</table>
+    {% else %}{{ ui.empty(_('No integration calls in the last 24 hours.')) }}{% endif %}
+    <div class="card-f"><small>{{ _('Configured adapters') }}: {% for k, v in integ.configured.items() %}<span class="badge neutral">{{ k }}={{ v }}</span> {% endfor %}</small></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Recent integration errors') }}</h3></div>
+    {% if integ.recent_errors %}<table class="t">{% for e in integ.recent_errors %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.integration }}/{{ e.operation }}</td><td><small style="color:var(--bad)">{{ e.error }}</small></td></tr>{% endfor %}</table>{% else %}{{ ui.empty(_('No errors.')) }}{% endif %}
+  </div>
+</div>
+
+{% elif tab == 'about' %}
+<div class="grid g3">
+  <div class="card"><div class="card-h"><h3>{{ _('Version') }}</h3></div><div class="card-b">{{ ui.kv([(_('Application'), version.app), ('Python', version.python), ('Flask', version.flask), ('SQLAlchemy', version.sqlalchemy), (_('Platform'), version.platform)]) }}</div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Database migrations') }}</h3></div><div class="card-b">{{ ui.kv([(_('Mode'), migration.mode), (_('Current revision'), migration.current), (_('Head revision'), migration.head), (_('Up to date'), migration.up_to_date)]) }}
+    <p class="muted mt-s" style="font-size:.78rem"><code>flask db upgrade</code> {{ _('applies pending Alembic migrations.') }}</p></div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Record counts') }}</h3></div><div class="card-b">{{ ui.kv(counts.items()|list) }}</div></div>
+</div>
+{% endif %}
+{% endblock %}

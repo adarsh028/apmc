@@ -92,7 +92,8 @@ def create_lot(farmer, data, actor, submit=False):
     )
     db.session.add(lot)
     db.session.flush()
-    set_status(lot, L.DRAFT, actor, "Lot created")
+    db.session.add(LotStatusHistory(lot_id=lot.id, from_status=None, to_status=L.DRAFT,
+                                    actor_id=getattr(actor, "id", None), note="Lot created", created_at=utcnow()))
     audit_service.log("lot_created", "RECORD", lot, new=lot)
     if submit:
         submit_lot(lot, actor)

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Documents') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Documents'), _('Certificates, receipts, images and legal records — checksummed, versioned and access-controlled')) %}
+  <a class="btn sm {{ 'primary' if scope == 'mine' }}" href="{{ url_for('documents.index', scope='mine') }}">{{ _('My documents') }}</a>
+  <a class="btn sm {{ 'primary' if scope == 'all' }}" href="{{ url_for('documents.index', scope='all') }}">{{ _('All accessible') }}</a>
+  <a class="btn sm" href="{{ url_for('documents.index', scope=scope, expiring=1) }}">⏰ {{ _('Expiring ≤ 30 days') }}</a>
+{% endcall %}
+<div class="grid g-2-1">
+  <div class="card">
+    {{ ui.search_bar(_('Title, doc no., filename, checksum'), [('category', categories), ('owner_type', owner_types), ('verification_status', ['PENDING','VERIFIED','REJECTED'])]) }}
+    {% if page.items %}<div class="table-wrap"><table class="t">
+      <tr><th>{{ _('Doc no.') }}</th>{{ ui.sort_th(_('Title'), 'title') }}{{ ui.sort_th(_('Category'), 'category') }}<th>{{ _('Owner') }}</th><th>{{ _('Ver') }}</th><th>{{ _('Verification') }}</th>{{ ui.sort_th(_('Expires'), 'expires') }}{{ ui.sort_th(_('Uploaded'), 'created') }}<th></th></tr>
+      {% for d in page.items %}<tr>
+        <td><a class="mono" href="{{ url_for('documents.detail', doc_id=d.id) }}">{{ d.doc_no }}</a></td>
+        <td>{{ d.title }}<br><small>{{ d.original_filename }} · {{ (d.size_bytes / 1024)|round(1) }} KB</small>{% if d.archived %} <span class="badge neutral">{{ _('archived') }}</span>{% endif %}</td>
+        <td>{{ d.category|replace('_',' ')|title }}</td><td><small>{{ d.owner_type }} #{{ d.owner_id }}</small></td><td>v{{ d.version }}</td>
+        <td>{{ ui.badge(d.verification_status) }}{% if d.signature %} <span title="{{ _('digitally signed') }}">✍️</span>{% endif %}</td>
+        <td>{% if d.expires_on %}<span class="badge {{ doc_state(d.expires_on) if has_endpoint('transporters.index') else 'info' }}">{{ d.expires_on|d }}</span>{% else %}-{% endif %}</td>
+        <td>{{ d.created_at|d }}</td>
+        <td><a class="btn sm" href="{{ url_for('documents.download', doc_id=d.id) }}">⬇</a></td></tr>{% endfor %}
+    </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty(_('No documents.')) }}{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('documents.upload') }}" enctype="multipart/form-data" class="card">{{ ui.csrf() }}
+    <div class="card-h"><h3>⬆ {{ _('Upload document') }}</h3></div>
+    <div class="card-b stack">
+      <div class="field"><label>{{ _('File') }} <span class="req">*</span></label><input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,.txt"><div class="hint">PDF, PNG, JPG, WEBP, CSV, XLSX, TXT · max 16 MB</div></div>
+      {{ ui.field('title', _('Title'), required=True) }}
+      {{ ui.field('category', _('Category'), type='select', options=categories, required=True) }}
+      {% if staff %}
+        <div class="form-grid">{{ ui.field('owner_type', _('Owner type'), type='select', value=default_owner_type, options=owner_types) }}{{ ui.field('owner_id', _('Owner ID'), type='number', value=default_owner_id) }}</div>
+      {% endif %}
+      <div class="form-grid">{{ ui.field('issued_on', _('Issued on'), type='date') }}{{ ui.field('expires_on', _('Expires on'), type='date') }}</div>
+      {{ ui.field('visibility', _('Visibility'), type='select', value='PRIVATE', options=[('PRIVATE', _('Private (owner + authorised officers)')), ('APMC', _('All APMC staff')), ('PUBLIC', _('Public'))]) }}
+      <details><summary class="muted">{{ _('Detached digital signature (optional)') }}</summary>
+        {{ ui.field('signature', _('Ed25519 signature (base64) over SHA-256')) }}{{ ui.field('signer', _('Signer')) }}</details>
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Upload') }}</button></div>
+  </form>
+</div>
+{% endblock %}

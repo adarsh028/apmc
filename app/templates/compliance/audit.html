@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ a.audit_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(a.audit_no ~ ' · ' ~ a.title, (a.period_from|d) ~ ' – ' ~ (a.period_to|d), [(_('Compliance'), url_for('compliance.index', tab='audits'))]) %}
+  {{ ui.badge(a.status) }}<a class="btn sm" href="{{ url_for('compliance.audit_pdf', audit_id=a.id) }}" target="_blank">📄 {{ _('Compliance report (CRR)') }}</a>
+{% endcall %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Checks'), checks|length, None, true) }}{{ ui.stat(_('Passed'), passed) }}{{ ui.stat(_('Failed'), checks|length - passed) }}
+  {{ ui.stat(_('Compliance'), ((100 * passed / checks|length)|round(1) ~ '%') if checks else '-') }}
+</div>
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Audit checks') }}</h3>
+    {% if a.status != 'COMPLETED' %}<form method="post" action="{{ url_for('compliance.execute_audit', audit_id=a.id) }}">{{ ui.csrf() }}<button class="btn sm primary" type="submit">▶ {{ _('Execute automated checks') }}</button></form>{% endif %}</div>
+    {% if checks %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Check') }}</th><th>{{ _('Rule') }}</th><th>{{ _('Entity') }}</th><th>{{ _('Result') }}</th><th>{{ _('Details') }}</th></tr>
+      {% for c in checks %}<tr><td><a href="{{ url_for('compliance.check', check_id=c.id) }}">{{ c.check_no }}</a></td><td class="mono">{{ c.rule.code }}</td><td>{{ c.entity_type }} {{ c.entity_ref }}</td><td>{{ ui.badge(c.result) }}</td><td><small>{{ c.details }}</small></td></tr>{% endfor %}</table></div>
+    {% else %}{{ ui.empty(_('Execute the audit to record checks.')) }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Scope & findings') }}</h3></div><div class="card-b">
+    <p style="white-space:pre-wrap">{{ a.scope or '-' }}</p>
+    {% if a.status == 'COMPLETED' %}<h4>{{ _('Findings') }}</h4><p style="white-space:pre-wrap">{{ a.findings }}</p><small class="muted">{{ _('Completed') }} {{ a.completed_at|dt }}</small>
+    {% else %}<form method="post" action="{{ url_for('compliance.complete_audit', audit_id=a.id) }}" class="stack">{{ ui.csrf() }}
+      {{ ui.field('findings', _('Findings & recommendations'), type='textarea', required=True) }}<button class="btn primary" type="submit">{{ _('Complete audit') }}</button></form>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

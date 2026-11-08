@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Commodity masters') }}{% endblock %}
+{% block content %}
+{% set manage = current_user.can('commodity.manage') %}
+{{ ui.page_head(_('Commodity, variety & grade masters'), _('Grades are computed automatically from inspection readings against these specifications')) }}
+<div class="grid g-1-2">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Commodities') }}</h3></div>
+      <table class="t">{% for r in rows %}<tr style="{{ 'background:var(--brand-50)' if c and r.id == c.id }}"><td><a href="{{ url_for('commodities.index', id=r.id) }}">{{ r.name }}</a><br><small>{{ r.name_hi or '' }} · {{ r.name_mr or '' }}</small></td><td class="mono">{{ r.code }}</td><td>{{ r.category }}</td><td>{{ ui.badge('ACTIVE' if r.active else 'SUSPENDED', _('active') if r.active else _('inactive')) }}</td></tr>{% endfor %}</table>
+    </div>
+    {% if manage %}
+    <form method="post" action="{{ url_for('commodities.save') }}" class="card">{{ ui.csrf() }}
+      <div class="card-h"><h3>{{ _('Add commodity') }}</h3></div>
+      <div class="card-b form-grid">
+        {{ ui.field('code', _('Code'), required=True) }}{{ ui.field('name', _('Name (English)'), required=True) }}
+        {{ ui.field('name_hi', _('Name (Hindi)')) }}{{ ui.field('name_mr', _('Name (Marathi)')) }}
+        {{ ui.field('category', _('Category'), type='select', options=categories, required=True) }}{{ ui.field('unit', _('Unit'), type='select', value='QTL', options=units, required=True) }}
+        {{ ui.field('hsn_code', 'HSN') }}{{ ui.field('msp_per_unit', _('MSP per unit (₹)'), type='number', attrs='step="0.01"') }}
+        <label class="check"><input type="checkbox" name="perishable" value="1"> {{ _('Perishable') }}</label>
+      </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Add') }}</button></div>
+    </form>{% endif %}
+  </div>
+
+  {% if c %}
+  <div class="stack">
+    <form method="post" action="{{ url_for('commodities.save') }}" class="card">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ c.id }}">
+      <div class="card-h"><h3>{{ c.name }} <small class="mono">{{ c.code }}</small></h3>{% if manage %}{{ ui.confirm_form(url_for('commodities.toggle', cid=c.id), _('Deactivate') if c.active else _('Activate'), 'btn sm', _('Change commodity status?')) }}{% endif %}</div>
+      <div class="card-b form-grid">
+        {{ ui.field('code', _('Code'), value=c.code, required=True) }}{{ ui.field('name', _('Name (English)'), value=c.name, required=True) }}
+        {{ ui.field('name_hi', _('Name (Hindi)'), value=c.name_hi) }}{{ ui.field('name_mr', _('Name (Marathi)'), value=c.name_mr) }}
+        {{ ui.field('category', _('Category'), type='select', value=c.category, options=categories, required=True) }}{{ ui.field('unit', _('Unit'), type='select', value=c.unit, options=units, required=True) }}
+        {{ ui.field('hsn_code', 'HSN', value=c.hsn_code) }}{{ ui.field('msp_per_unit', _('MSP per unit (₹)'), type='number', value=c.msp_per_unit, attrs='step="0.01"') }}
+        <label class="check"><input type="checkbox" name="perishable" value="1" {{ 'checked' if c.perishable }}> {{ _('Perishable') }}</label>
+        <input type="hidden" name="active" value="{{ '1' if c.active else '' }}">
+      </div>{% if manage %}<div class="card-f row end"><button class="btn primary" type="submit">{{ _('Save') }}</button></div>{% endif %}
+    </form>
+
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><h3>{{ _('Varieties') }}</h3></div><div class="card-b">
+        <div class="pill-list">{% for v in varieties %}
+          {% if manage %}<form method="post" action="{{ url_for('commodities.toggle_variety', vid=v.id) }}" style="display:inline">{{ ui.csrf() }}<button class="badge {{ 'ok' if v.active else 'neutral' }}" style="border:0;cursor:pointer" title="{{ _('toggle') }}">{{ v.name }}</button></form>
+          {% else %}<span class="badge {{ 'ok' if v.active else 'neutral' }}">{{ v.name }}</span>{% endif %}{% else %}<span class="muted">{{ _('None') }}</span>{% endfor %}</div>
+        {% if manage %}<form method="post" action="{{ url_for('commodities.add_variety', cid=c.id) }}" class="row mt-s">{{ ui.csrf() }}<input type="text" name="name" placeholder="{{ _('New variety') }}" required style="flex:1"><button class="btn sm" type="submit">{{ _('Add') }}</button></form>{% endif %}
+      </div></div>
+      <div class="card"><div class="card-h"><h3>{{ _('Quality parameters') }}</h3></div>
+        <table class="t">{% for p in params %}<tr><td class="mono">{{ p.code }}</td><td>{{ p.name }}<br><small>{{ p.min_value }}–{{ p.max_value }} {{ p.unit }} · {{ _('higher better') if p.higher_is_better else _('lower better') }}{{ ' · ' ~ _('lab') if p.lab_only }}{{ ' · ' ~ _('mandatory') if p.mandatory }}</small></td>
+          <td>{% if manage %}{{ ui.confirm_form(url_for('commodities.delete_parameter', pid=p.id), '✕', 'btn sm ghost', _('Remove parameter?')) }}{% endif %}</td></tr>{% endfor %}</table>
+        {% if manage %}<details class="card-f"><summary class="btn sm">➕ {{ _('Add parameter') }}</summary>
+          <form method="post" action="{{ url_for('commodities.add_parameter', cid=c.id) }}" class="form-grid mt-s">{{ ui.csrf() }}
+            {{ ui.field('code', _('Code'), required=True) }}{{ ui.field('name', _('Name'), required=True) }}{{ ui.field('unit', _('Unit'), value='%') }}
+            {{ ui.field('min_value', _('Min'), type='number', attrs='step="any"') }}{{ ui.field('max_value', _('Max'), type='number', attrs='step="any"') }}
+            <div><label class="check"><input type="checkbox" name="higher_is_better" value="1"> {{ _('Higher is better') }}</label><label class="check"><input type="checkbox" name="mandatory" value="1" checked> {{ _('Mandatory') }}</label><label class="check"><input type="checkbox" name="lab_only" value="1"> {{ _('Lab only') }}</label></div>
+            <div class="full row end"><button class="btn sm primary" type="submit">{{ _('Add') }}</button></div></form></details>{% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('commodities.save_matrix', cid=c.id) }}" class="card">{{ ui.csrf() }}
+      <div class="card-h"><h3>{{ _('Grade specification matrix') }}</h3><small>{{ _('Limit per parameter (max for lower-better, min for higher-better). Blank = not graded on that parameter.') }}</small></div>
+      <div class="table-wrap"><table class="t"><tr><th>{{ _('Grade') }}</th><th>{{ _('Rank') }}</th>{% for p in params %}<th class="num">{{ p.code }}<br><small>{{ '≥' if p.higher_is_better else '≤' }} {{ p.unit }}</small></th>{% endfor %}</tr>
+        {% for g in grades %}<tr><td><strong>{{ g.code }}</strong><br><small>{{ g.name }}</small></td><td><input type="number" name="rank_{{ g.id }}" value="{{ g.rank }}" min="1" style="width:60px" {{ 'disabled' if not manage }}></td>
+          {% for p in params %}<td class="num"><input type="number" step="any" name="spec_{{ g.id }}_{{ p.id }}" value="{{ matrix.get((g.id, p.id), '') }}" style="width:80px;text-align:right" {{ 'disabled' if not manage }}></td>{% endfor %}</tr>{% endfor %}
+      </table></div>
+      {% if manage %}<div class="card-f row between"><span></span><button class="btn primary" type="submit">{{ _('Save matrix') }}</button></div>{% endif %}
+    </form>
+    {% if manage %}<form method="post" action="{{ url_for('commodities.add_grade', cid=c.id) }}" class="card"><div class="card-b row">{{ ui.csrf() }}
+      <strong>{{ _('Add grade') }}</strong><input type="text" name="code" placeholder="{{ _('Code e.g. A') }}" required style="width:110px"><input type="text" name="name" placeholder="{{ _('Name') }}" required style="width:180px"><input type="number" name="rank" placeholder="{{ _('Rank') }}" style="width:80px"><button class="btn sm" type="submit">{{ _('Add') }}</button></div></form>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

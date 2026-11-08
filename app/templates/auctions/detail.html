@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ a.auction_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(lot.commodity.local_name(current_locale) ~ ' · ' ~ a.quantity ~ ' ' ~ a.unit ~ ' · ' ~ _('Grade') ~ ' ' ~ (lot.grade.code if lot.grade else '-'),
+                     a.auction_no ~ ' · ' ~ (_('Online auction') if a.mode == 'AUCTION' else _('Direct offers')) ~ ' · ' ~ a.apmc.name, [(_('Auctions'), url_for('auctions.index'))]) %}
+  <span id="status-badge">{{ ui.badge(a.status) }}</span>
+{% endcall %}
+
+{% if a.status == 'AWAITING_FARMER' and is_farmer %}
+<div class="card mb" style="border-left:6px solid var(--accent)"><div class="card-b">
+  <h2>🔔 {{ _('Your decision is needed') }}</h2>
+  <p>{{ _('Highest bid') }}: <strong class="price-big" style="font-size:1.6rem">{{ a.winning_bid.amount|inr }}</strong>/{{ a.unit }} — {{ _('gross') }} <strong>{{ (a.winning_bid.amount * a.quantity)|inr }}</strong>.
+     {{ _('Respond before') }} <strong>{{ a.farmer_deadline|dt }}</strong> (<span data-countdown="{{ a.farmer_deadline.isoformat() }}Z"></span>).</p>
+  <div class="row">
+    <form method="post" action="{{ url_for('auctions.farmer_decide', auction_id=a.id) }}" data-confirm="{{ _('Accept this bid and sell?') }}">{{ ui.csrf() }}<button class="btn primary lg" name="decision" value="accept">✔ {{ _('Accept & sell') }}</button></form>
+    <form method="post" action="{{ url_for('auctions.farmer_decide', auction_id=a.id) }}" class="row" data-confirm="{{ _('Reject this bid?') }}">{{ ui.csrf() }}<input type="text" name="reason" placeholder="{{ _('Reason (optional)') }}" style="max-width:220px"><button class="btn danger" name="decision" value="reject">✖ {{ _('Reject') }}</button></form>
+  </div>
+</div></div>
+{% endif %}
+
+{% if a.status == 'AWAITING_APMC' and current_user.can('auction.approve') %}
+<div class="card mb" style="border-left:6px solid var(--info)"><div class="card-b">
+  <h2>🏛️ {{ _('APMC approval of auction result') }}</h2>
+  <p>{{ _('Farmer accepted') }} {{ a.winning_bid.amount|inr }}/{{ a.unit }} {{ _('from') }} <strong>{{ a.winning_bid.buyer.business_name }}</strong> ({{ a.winning_bid.buyer.buyer_code }}, {{ _('licence') }} {{ a.winning_bid.buyer.licence_no }}).
+     {{ _('Reserve') }} {{ a.reserve_price|inr }} · {{ a.bidder_count }} {{ _('bidders') }} · {{ a.bids.count() }} {{ _('bids') }}.</p>
+  <form method="post" action="{{ url_for('auctions.apmc_decide', auction_id=a.id) }}" class="row">{{ ui.csrf() }}
+    <input type="text" name="remarks" placeholder="{{ _('Remarks (required for rejection)') }}" style="max-width:320px">
+    <button class="btn primary" name="decision" value="approve">✔ {{ _('Approve & create sale order') }}</button>
+    <button class="btn danger" name="decision" value="reject" data-confirm="{{ _('Reject the result?') }}">✖ {{ _('Reject') }}</button></form>
+</div></div>
+{% endif %}
+
+{% if a.status == 'CONFIRMED' and a.sale_order %}<div class="alert success mb">✔ {{ _('Sold') }} — {{ _('sale order') }} <a href="{{ url_for('orders.detail', order_id=a.sale_order.id) }}">{{ a.sale_order.order_no }}</a></div>{% endif %}
+{% if a.status in ('NO_SALE','CANCELLED','REJECTED') %}<div class="alert warning mb">{{ a.status|replace('_',' ') }}{% if a.cancel_reason %}: {{ a.cancel_reason }}{% elif a.farmer_reject_reason %}: {{ a.farmer_reject_reason }}{% elif a.apmc_remarks %}: {{ a.apmc_remarks }}{% endif %}</div>{% endif %}
+
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-b">
+      <div class="grid g3">
+        <div><div class="muted">{{ _('Current price') if a.mode == 'AUCTION' else _('Asking price') }}</div><div class="price-big" id="cur-price">{{ snap.current_price|inr }}</div><small>/{{ a.unit }} · {{ _('opening') }} {{ a.opening_price|inr }}</small></div>
+        <div><div class="muted">{{ _('Time left') if a.status == 'LIVE' else _('Starts') if a.status == 'SCHEDULED' else _('Closed') }}</div>
+          <div class="countdown" id="countdown" {% if a.status in ('LIVE','SCHEDULED') %}data-countdown="{{ (a.end_at if a.status == 'LIVE' else a.start_at).isoformat() }}Z"{% endif %}>{{ (a.closed_at or a.end_at)|dt if a.status not in ('LIVE','SCHEDULED') else '' }}</div>
+          <small id="ext">{% if a.extensions_count %}{{ a.extensions_count }} {{ _('anti-snipe extension(s)') }}{% endif %}</small></div>
+        <div><div class="muted">{{ _('Activity') }}</div><div style="font-size:1.3rem;font-weight:700"><span id="bid-count">{{ snap.bid_count }}</span> {{ _('bids') }}</div><small><span id="bidder-count">{{ snap.bidder_count }}</span> {{ _('bidders') }} · <span id="reserve">{{ _('reserve met') if snap.reserve_met else _('reserve not met') }}</span></small></div>
+      </div>
+      <div id="leading" class="alert success mt-s" style="{{ '' if snap.leading else 'display:none' }}">🏆 {{ _('You hold the highest bid') }}</div>
+    </div></div>
+
+    {% if buyer %}
+    <div class="card"><div class="card-h"><h3>{{ _('Place a bid') if a.mode == 'AUCTION' else _('Make an offer') }}</h3><small>{{ _('Available limit') }} {{ buyer.available_limit|inr }}</small></div><div class="card-b">
+      {% if eligibility %}<div class="alert danger">{{ _('You are not eligible to bid') }}:<ul>{% for e in eligibility %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      {% elif a.status != 'LIVE' %}<p class="muted">{{ _('Bidding is not open.') }}</p>
+      {% else %}
+      <form method="post" action="{{ url_for('auctions.bid', auction_id=a.id) }}" id="bid-form" class="row" data-no-lock>{{ ui.csrf() }}
+        <span>₹</span><input type="number" step="0.01" name="amount" id="bid-amount" value="{{ snap.min_next_bid }}" min="{{ snap.min_next_bid if a.mode == 'AUCTION' else a.opening_price }}" required style="max-width:160px">
+        <span>/{{ a.unit }}</span>
+        {% if a.mode == 'DIRECT' %}<input type="text" name="message" placeholder="{{ _('Message to farmer') }}" style="max-width:220px">{% endif %}
+        <button class="btn primary" type="submit">{{ _('Bid') if a.mode == 'AUCTION' else _('Send offer') }}</button>
+        {% if a.mode == 'AUCTION' %}<button class="btn sm" type="button" id="quick-bid">+ {{ _('min') }} (<span id="min-next">{{ snap.min_next_bid|inr }}</span>)</button>{% endif %}
+      </form>
+      <div id="bid-msg" class="mt-s"></div>
+      <small class="muted">{{ _('Bid value') }} = {{ _('price') }} × {{ a.quantity }} {{ a.unit }}. {{ _('Market fee & cess are added on the invoice. Bids are binding.') }}</small>
+      {% if a.mode == 'AUCTION' %}
+      <hr><form method="post" action="{{ url_for('auctions.proxy', auction_id=a.id) }}" class="row">{{ ui.csrf() }}
+        <strong>🤖 {{ _('Auto-bid') }}</strong><span>{{ _('up to') }} ₹</span>
+        <input type="number" step="0.01" name="max_amount" value="{{ proxy.max_amount if proxy and proxy.active else '' }}" required style="max-width:140px">
+        <button class="btn sm" type="submit">{{ _('Set') }}</button>
+        {% if proxy and proxy.active %}<span class="badge ok">{{ _('active') }} {{ proxy.max_amount|inr }}</span>{% endif %}
+      </form>
+      {% if proxy and proxy.active %}<form method="post" action="{{ url_for('auctions.proxy', auction_id=a.id) }}">{{ ui.csrf() }}<input type="hidden" name="disable" value="1"><button class="btn sm ghost" type="submit">{{ _('Stop auto-bid') }}</button></form>{% endif %}
+      {% endif %}
+      {% endif %}
+    </div></div>
+    {% endif %}
+
+    {% if a.mode == 'DIRECT' and (is_farmer or staff) and offers %}
+    <div class="card"><div class="card-h"><h3>{{ _('Offers received') }}</h3></div><table class="t">
+      {% for o in offers %}<tr><td>{{ o.buyer.business_name if staff else ('Buyer #' ~ '%03d'|format(o.buyer_id * 7919 % 1000)) }}<br><small>{{ o.message or '' }}</small></td><td class="num">{{ o.amount|inr }}</td><td>{{ o.created_at|dt }}</td>
+        <td>{% if is_farmer and a.status == 'LIVE' %}{{ ui.confirm_form(url_for('auctions.select_offer', auction_id=a.id, bid_id=o.id), _('Accept offer'), 'btn primary sm', _('Accept this offer and sell?')) }}{% endif %}</td></tr>{% endfor %}
+    </table></div>
+    {% endif %}
+
+    <div class="card"><div class="card-h"><h3>📜 {{ _('Bid history') }}</h3><small id="live-ind" class="muted"></small></div>
+      <div class="table-wrap"><table class="t" id="bid-table"><thead><tr><th>{{ _('Bidder') }}</th><th class="num">{{ _('Amount') }}</th><th>{{ _('Time') }}</th><th>{{ _('Status') }}</th></tr></thead><tbody>
+      {% for b in bids %}<tr><td>{% if staff %}{{ b.buyer.business_name }} <small>{{ b.buyer.buyer_code }}</small>{% elif buyer and b.buyer_id == buyer.id %}{{ _('You') }}{% else %}Bidder #{{ '%03d'|format(b.buyer_id * 7919 % 1000) }}{% endif %}{% if b.is_proxy %} <span class="badge info">auto</span>{% endif %}</td>
+        <td class="num">{{ b.amount|inr }}</td><td>{{ b.created_at|dt('%d-%m %H:%M:%S') }}</td><td>{{ ui.badge(b.status) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">{{ _('No bids yet.') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>🔏 {{ _('Sealed lot') }}</h3><a class="btn sm" target="_blank" href="{{ url_for('public.verify', seal_id=seal.seal_id) }}">{{ _('Verify') }}</a></div><div class="card-b">
+      {{ ui.kv([(_('Seal'), seal.seal_id), (_('Seal status'), ui.badge(seal.status)), (_('Lot'), lot.lot_no), (_('Variety'), lot.variety.name if lot.variety else '-'),
+                (_('Verified net qty'), lot.quantity ~ ' ' ~ lot.unit), (_('Bags'), lot.bags_count), (_('Location'), lot.farmer.village ~ ', ' ~ (lot.farmer.district or '')),
+                (_('Storage'), lot.storage_condition), (_('Harvest'), lot.harvest_date|d)]) }}
+      {% if insp %}<hr><strong>{{ _('Inspection') }} {{ insp.report_no }}</strong>
+        <table class="kv">{% for r in insp.readings %}<tr><th>{{ r.parameter.name }}</th><td>{{ r.value }} {{ r.parameter.unit }}</td></tr>{% endfor %}</table>
+        <a class="btn sm mt-s" href="{{ url_for('quality.inspection_pdf', inspection_id=insp.id) }}" target="_blank">📄 {{ _('Quality certificate') }}</a>{% endif %}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>{{ _('Terms') }}</h3></div><div class="card-b">
+      {{ ui.kv([(_('Start'), a.start_at|dt), (_('End'), a.end_at|dt), (_('Original end'), a.original_end_at|dt), (_('Min increment'), a.min_increment|inr),
+                (_('Anti-sniping'), a.anti_snipe_seconds ~ 's'), (_('Reserve'), a.reserve_price|inr if staff or is_farmer else _('hidden'))]) }}
+      {% if a.terms %}<p class="mt-s">{{ a.terms }}</p>{% endif %}
+    </div></div>
+    {% if staff and current_user.can('auction.manage') %}
+    <div class="card"><div class="card-h"><h3>⚙️ {{ _('Manage') }}</h3></div><div class="card-b stack">
+      {% if a.status == 'LIVE' %}{{ ui.confirm_form(url_for('auctions.close', auction_id=a.id), _('Close bidding now'), 'btn warn sm', _('Close bidding now?')) }}{% endif %}
+      {% if a.status in ('SCHEDULED','LIVE','AWAITING_FARMER','AWAITING_APMC') %}{{ ui.confirm_form(url_for('auctions.cancel', auction_id=a.id), _('Cancel auction'), 'btn danger sm', _('Cancel this auction?'), reason=True) }}{% endif %}
+      {% if a.status in ('NO_SALE','CANCELLED','REJECTED') and seal.status == 'ACTIVE' %}
+        <form method="post" action="{{ url_for('auctions.reopen', auction_id=a.id) }}" class="stack">{{ ui.csrf() }}<strong>{{ _('Re-open') }}</strong>
+          <input type="datetime-local" name="start_at" value="{{ now.strftime('%Y-%m-%dT%H:%M') }}" required>
+          <input type="datetime-local" name="end_at" required>
+          <div class="row"><input type="number" step="0.01" name="opening_price" placeholder="{{ _('Opening') }} {{ a.opening_price }}"><input type="number" step="0.01" name="reserve_price" placeholder="{{ _('Reserve') }} {{ a.reserve_price }}"></div>
+          <button class="btn sm primary" type="submit">{{ _('Re-open') }}</button></form>
+      {% endif %}
+      {% if a.result_hash %}<small class="mono" style="word-break:break-all">{{ _('Result hash') }}: {{ a.result_hash }}</small>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const live = {{ (a.status in ('LIVE','SCHEDULED'))|tojson }};
+  const fmt = (v)=>'₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const staff = {{ staff|tojson }};
+  let lastStatus = {{ a.status|tojson }};
+  function render(s){
+    document.getElementById('cur-price').textContent = fmt(s.current_price);
+    document.getElementById('bid-count').textContent = s.bid_count;
+    document.getElementById('bidder-count').textContent = s.bidder_count;
+    document.getElementById('reserve').textContent = s.reserve_met ? '{{ _("reserve met") }}' : '{{ _("reserve not met") }}';
+    const mn = document.getElementById('min-next'); if (mn) mn.textContent = fmt(s.min_next_bid);
+    const amt = document.getElementById('bid-amount'); if (amt && s.mode === 'AUCTION') { amt.min = s.min_next_bid; if (Number(amt.value) < s.min_next_bid) amt.value = s.min_next_bid; }
+    const cd = document.getElementById('countdown'); if (cd && s.status === 'LIVE') cd.setAttribute('data-countdown', s.end_at);
+    document.getElementById('ext').textContent = s.extensions ? s.extensions + ' {{ _("anti-snipe extension(s)") }}' : '';
+    document.getElementById('leading').style.display = s.leading ? '' : 'none';
+    if (!staff) {
+      const tb = document.querySelector('#bid-table tbody');
+      tb.innerHTML = s.bids.length ? s.bids.map(b => `<tr><td>${b.bidder}${b.proxy?' <span class="badge info">auto</span>':''}</td><td class="num">${fmt(b.amount)}</td><td>${new Date(b.time).toLocaleTimeString()}</td><td><span class="badge">${b.status}</span></td></tr>`).join('') : '<tr><td colspan="4" class="empty">{{ _("No bids yet.") }}</td></tr>';
+    }
+    if (s.status !== lastStatus) { lastStatus = s.status; setTimeout(()=>location.reload(), 800); }
+  }
+  const ind = document.getElementById('live-ind');
+  function poll(){ fetch('{{ url_for("auctions.state", auction_id=a.id) }}', {headers:{Accept:'application/json'}}).then(r=>r.json()).then(render).catch(()=>{}); }
+  if (live) {
+    if (window.EventSource) {
+      const es = new EventSource('{{ url_for("auctions.stream", auction_id=a.id) }}');
+      es.addEventListener('snapshot', e => { ind.textContent = '● {{ _("live") }}'; render(JSON.parse(e.data)); });
+      es.onerror = () => { ind.textContent = '{{ _("reconnecting…") }}'; };
+    } else { setInterval(poll, 3000); }
+    document.addEventListener('countdown-end', ()=> setTimeout(poll, 1500));
+  }
+  const form = document.getElementById('bid-form'), msg = document.getElementById('bid-msg');
+  if (form) {
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault(); const fd = new FormData(form);
+      APMC.post(form.action, {amount: fd.get('amount'), message: fd.get('message')})
+        .then(s => { msg.innerHTML = '<div class="alert success">✔ {{ _("Bid accepted") }}</div>'; render(s); })
+        .catch(err => { msg.innerHTML = '<div class="alert danger">' + (err.message || '{{ _("Bid rejected") }}') + '</div>'; poll(); });
+    });
+    const q = document.getElementById('quick-bid');
+    if (q) q.addEventListener('click', ()=>{ document.getElementById('bid-amount').value = document.getElementById('bid-amount').min; form.requestSubmit(); });
+  }
+})();
+</script>
+{% endblock %}

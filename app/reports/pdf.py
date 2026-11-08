@@ -235,8 +235,11 @@ def build_pdf(meta: PdfMeta, blocks) -> bytes:
         elif kind == "image":
             story.append(Image(val["path"], width=val.get("width", 120), height=val.get("height", val.get("width", 120))))
         elif kind == "qr":
-            img, s = _qr_image(val["data"], val.get("size_mm", 30))
-            story.append(Image(img, width=s, height=s))
+            s = val.get("size_mm", 30) * mm
+            qbuf = io.BytesIO()
+            qrcode.make(val["data"], box_size=4, border=1).save(qbuf, format="PNG")
+            qbuf.seek(0)
+            story.append(Image(qbuf, width=s, height=s))
         elif kind == "signature":
             story.append(Spacer(1, 18))
             story.append(KeepTogether([_kv([("Signed (digital)", val.get("by", "-")),

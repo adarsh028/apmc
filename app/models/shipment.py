@@ -69,6 +69,8 @@ class Shipment(TimestampMixin, SerializeMixin, db.Model):
     driver = db.relationship("Driver")
     vehicle = db.relationship("Vehicle")
     gate = db.relationship("Gate")
+    dispatch_authorized_by = db.relationship("User", foreign_keys=[dispatch_authorized_by_id])
+    assigned_by = db.relationship("User", foreign_keys=[assigned_by_id])
     points = db.relationship("TrackingPoint", backref="shipment", lazy="dynamic", order_by="TrackingPoint.id")
     events = db.relationship("ShipmentEvent", backref="shipment", lazy="dynamic", order_by="ShipmentEvent.id")
 

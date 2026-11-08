@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Produce lots') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('My produce lots') if current_user.role == 'farmer' else _('Produce lots'), _('Registered at farm / storage, verified, inspected and sealed under APMC supervision')) %}
+  {% if current_user.role == 'farmer' or current_user.can('lot.register') %}<a class="btn primary" href="{{ url_for('lots.new') }}">➕ {{ _('Register produce') }}</a>{% endif %}
+{% endcall %}
+<div class="tabs">
+  <a href="{{ url_for('lots.index') }}" class="{{ 'active' if not request.args.get('status') }}">{{ _('All') }}</a>
+  {% for s in ['DRAFT','SUBMITTED','VERIFIED','INSPECTION_SCHEDULED','INSPECTED','SEALED','LISTED','SOLD','DISPATCHED','COMPLETED','REJECTED'] %}
+    {% if counts.get(s) %}<a href="{{ url_for('lots.index', status=s) }}" class="{{ 'active' if request.args.get('status') == s }}">{{ s|replace('_',' ')|title }} <span class="badge neutral">{{ counts[s] }}</span></a>{% endif %}
+  {% endfor %}
+</div>
+<div class="card">
+  {% call ui.search_bar(_('Lot no., farmer, village…'), [('commodity', commodities|opts('id','name'))]) %}
+    {% if request.args.get('status') %}<input type="hidden" name="status" value="{{ request.args.get('status') }}">{% endif %}
+  {% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Lot'), 'lot_no') }}<th>{{ _('Farmer') }}</th><th>{{ _('Commodity') }}</th>{{ ui.sort_th(_('Quantity'), 'qty', 'num') }}<th>{{ _('Grade') }}</th><th>{{ _('Seal') }}</th>{{ ui.sort_th(_('Registered'), 'created') }}{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for l in page.items %}{% set s = l.active_seal %}
+    <tr>
+      <td><a href="{{ url_for('lots.detail', lot_id=l.id) }}"><strong>{{ l.lot_no }}</strong></a></td>
+      <td>{{ l.farmer.full_name }}<br><small>{{ l.farmer.village }}</small></td>
+      <td>{{ l.commodity.local_name(current_locale) }}{% if l.variety %}<br><small>{{ l.variety.name }}</small>{% endif %}</td>
+      <td class="num">{{ l.quantity }} {{ l.unit }}{% if l.net_qty is not none %}<br><small>{{ _('declared') }} {{ l.declared_qty }}</small>{% endif %}</td>
+      <td>{{ l.grade.code if l.grade else '–' }}</td>
+      <td>{% if s %}<a class="mono" href="{{ url_for('seals.detail', seal_id=s.seal_id) }}">{{ s.seal_id }}</a>{% else %}–{% endif %}</td>
+      <td>{{ l.created_at|d }}</td>
+      <td>{{ ui.badge(l.status) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No produce lots found.')) }}{% endif %}
+</div>
+{% endblock %}

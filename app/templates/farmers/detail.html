@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ f.full_name }}{% endblock %}
+{% block content %}
+{% set manage = current_user.can('farmer.manage') %}
+{% call ui.page_head(f.full_name, f.farmer_code ~ ' · ' ~ (f.apmc_reg_no or _('not yet registered')) ~ ' · ' ~ f.apmc.name, [(_('Farmers'), url_for('farmers.index'))]) %}
+  {{ ui.badge(f.status) }} <span class="badge neutral">{{ _('Grade') }} {{ f.farmer_grade }}</span>
+{% endcall %}
+
+{% if manage %}
+<div class="card mb"><div class="card-b row between">
+  <ul class="checklist row" style="gap:1.2rem">
+    <li><span class="ic {{ 'ok' if has_kyc else 'bad' }}">{{ '✓' if has_kyc else '!' }}</span>{{ _('Verified government ID') }}</li>
+    <li><span class="ic {{ 'ok' if has_bank else 'bad' }}">{{ '✓' if has_bank else '!' }}</span>{{ _('Verified bank account') }}</li>
+    <li><span class="ic {{ 'ok' if landholdings else 'bad' }}">{{ '✓' if landholdings else '!' }}</span>{{ _('Land records') }}</li>
+  </ul>
+  <div class="row">
+    {% if f.status in ('PENDING',) %}
+      {{ ui.confirm_form(url_for('farmers.set_status', farmer_id=f.id), _('Approve'), 'btn primary sm', _('Approve this farmer registration?'), {'status': 'APPROVED'}) }}
+      {{ ui.confirm_form(url_for('farmers.set_status', farmer_id=f.id), _('Reject'), 'btn danger sm', _('Reject registration?'), {'status': 'REJECTED'}, reason=True) }}
+    {% elif f.status == 'APPROVED' %}
+      {{ ui.confirm_form(url_for('farmers.set_status', farmer_id=f.id), _('Suspend'), 'btn danger sm', _('Suspend farmer?'), {'status': 'SUSPENDED'}, reason=True) }}
+    {% elif f.status == 'SUSPENDED' %}
+      {{ ui.confirm_form(url_for('farmers.set_status', farmer_id=f.id), _('Reinstate'), 'btn primary sm', _('Reinstate farmer?'), {'status': 'APPROVED'}) }}
+    {% elif f.status == 'REJECTED' %}
+      {{ ui.confirm_form(url_for('farmers.set_status', farmer_id=f.id), _('Reopen for review'), 'btn sm', _('Move back to pending?'), {'status': 'PENDING'}) }}
+    {% endif %}
+    <form method="post" action="{{ url_for('farmers.set_grade', farmer_id=f.id) }}" class="row">{{ ui.csrf() }}
+      <select name="grade" style="width:auto">{% for g in ['A','B','C'] %}<option {{ 'selected' if f.farmer_grade == g }}>{{ g }}</option>{% endfor %}</select>
+      <button class="btn sm" type="submit">{{ _('Set grade') }}</button></form>
+  </div>
+</div>
+{% if f.status_reason %}<div class="card-f"><small>{{ _('Last remark') }}: {{ f.status_reason }}</small></div>{% endif %}
+</div>
+{% endif %}
+
+<div class="tabs">
+  {% for key, label in [('profile', _('Profile')), ('kyc', _('KYC')), ('land', _('Land, crops & sources')), ('bank', _('Bank')), ('lots', _('Lots & sales'))] %}
+  <a class="{{ 'active' if tab == key }}" href="{{ url_for('farmers.detail', farmer_id=f.id, tab=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if tab == 'profile' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Personal') }}</h3></div><div class="card-b">
+    {{ ui.kv([(_('Name'), f.full_name), (_("Father's/spouse's name"), f.father_or_spouse_name), (_('Date of birth'), f.dob|d), (_('Gender'), f.gender), (_('Category'), f.category), (_('Mobile'), f.mobile), (_('Email'), f.email), (_('Login'), f.user.username if f.user else _('No login (assisted)'))]) }}
+  </div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('Address & registration') }}</h3></div><div class="card-b">
+    {{ ui.kv([(_('Village'), f.village), (_('Taluka'), f.taluka), (_('District'), f.district), (_('State'), f.state), (_('PIN'), f.pincode), (_('FPO'), f.fpo_name), (_('APMC'), f.apmc.name), (_('APMC reg. no.'), f.apmc_reg_no), (_('Approved by'), f.approved_by.full_name if f.approved_by else None), (_('Approved on'), f.approved_at|dt), (_('Total land'), '%.3f ha'|format(f.total_land_ha))]) }}
+  </div></div>
+</div>
+
+{% elif tab == 'kyc' %}
+<div class="grid g-2-1">
+  <div class="card"><div class="card-h"><h3>{{ _('Verification history') }}</h3></div>
+    {% if kyc %}<div class="table-wrap"><table class="t"><tr><th>{{ _('ID type') }}</th><th>{{ _('Masked') }}</th><th>{{ _('Method') }}</th><th>{{ _('Provider / ref') }}</th><th>{{ _('Name match') }}</th><th>{{ _('Status') }}</th><th>{{ _('Valid to') }}</th><th>{{ _('When') }}</th></tr>
+      {% for k in kyc %}<tr><td>{{ KycIdType.LABELS[k.id_type] }}</td><td class="mono">{{ k.masked_value }}</td><td>{{ k.method }}</td><td><small>{{ k.provider }}<br>{{ k.reference }}</small></td><td>{{ k.name_match_score if k.name_match_score is not none else '-' }}</td><td>{{ ui.badge(k.status) }}{% if not k.is_current %}<br><small>{{ _('superseded') }}</small>{% endif %}<br><small>{{ k.remarks or '' }}</small></td><td>{{ k.expires_at|d }}</td><td>{{ k.created_at|dt }}</td></tr>{% endfor %}
+    </table></div>{% else %}{{ ui.empty(_('No KYC attempts yet.')) }}{% endif %}
+  </div>
+  {% if manage %}
+  <form method="post" action="{{ url_for('farmers.verify_kyc', farmer_id=f.id) }}" class="card">
+    <div class="card-h"><h3>{{ _('Verify a government ID') }}</h3></div>
+    <div class="card-b stack">{{ ui.csrf() }}
+      {{ ui.field('id_type', _('ID type'), type='select', options=id_types|labeled(KycIdType.LABELS), required=True) }}
+      {{ ui.field('id_value', _('ID number'), required=True, hint=_('Never stored in full — only a masked value and token.')) }}
+      {{ ui.field('method', _('Method'), type='select', value='ONLINE', options=[('ONLINE',_('Online')),('DIGILOCKER','DigiLocker'),('OFFLINE_XML',_('Offline XML')),('MANUAL',_('Physical document seen'))]) }}
+      <label class="check"><input type="checkbox" name="consent" value="1" required> {{ _('Farmer has given informed consent (recorded).') }}</label>
+    </div>
+    <div class="card-f row end"><button class="btn primary" type="submit">{{ _('Verify') }}</button></div>
+  </form>
+  {% endif %}
+</div>
+
+{% elif tab == 'land' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Landholdings') }}</h3></div>
+    {% if landholdings %}<table class="t"><tr><th>{{ _('Survey no.') }}</th><th>{{ _('Village') }}</th><th class="num">{{ _('Area (ha)') }}</th><th>{{ _('Type') }}</th><th></th></tr>
+      {% for lh in landholdings %}<tr><td class="mono">{{ lh.survey_no }}{% if lh.khata_no %}<br><small>Khata {{ lh.khata_no }}</small>{% endif %}</td><td>{{ lh.village }}</td><td class="num">{{ lh.area_hectare }}</td><td>{{ lh.ownership_type }}<br><small>{{ lh.irrigation or '' }}</small></td>
+        <td>{% if lh.verified %}{{ ui.badge('VERIFIED') }}{% elif manage %}{{ ui.confirm_form(url_for('farmers.verify_landholding', lh_id=lh.id), _('Verify'), 'btn sm', _('Confirm land record verified against 7/12 extract?')) }}{% else %}{{ ui.badge('PENDING') }}{% endif %}</td></tr>{% endfor %}
+    </table>{% else %}{{ ui.empty(_('No land records.')) }}{% endif %}
+    {% if manage %}
+    <form method="post" action="{{ url_for('farmers.add_landholding', farmer_id=f.id) }}" class="card-f">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('survey_no', _('Survey no.'), required=True) }}{{ ui.field('khata_no', _('Khata no.')) }}
+        {{ ui.field('village', _('Village'), value=f.village) }}{{ ui.field('area_hectare', _('Area (ha)'), type='number', required=True, attrs='step="0.001" min="0.001"') }}
+        {{ ui.field('ownership_type', _('Ownership'), type='select', value='OWNED', options=['OWNED','LEASED','SHARED']) }}{{ ui.field('irrigation', _('Irrigation')) }}
+        <div class="field full"><label>{{ _('Plot location') }}</label>{{ ui.geo_capture() }}</div>
+      </div><div class="row end mt-s"><button class="btn sm primary" type="submit">{{ _('Add landholding') }}</button></div>
+    </form>{% endif %}
+  </div>
+
+  <div class="card"><div class="card-h"><h3>{{ _('Crop & seasonal details') }}</h3></div>
+    {% if crops %}<table class="t"><tr><th>{{ _('Season') }}</th><th>{{ _('Crop') }}</th><th class="num">{{ _('Area') }}</th><th class="num">{{ _('Expected yield') }}</th><th>{{ _('Harvest') }}</th></tr>
+      {% for c in crops %}<tr><td>{{ c.season }} {{ c.year }}</td><td>{{ c.commodity.name }}</td><td class="num">{{ c.area_hectare or '-' }}</td><td class="num">{{ c.expected_yield_qtl or '-' }}</td><td>{{ c.expected_harvest|d }}</td></tr>{% endfor %}
+    </table>{% else %}{{ ui.empty(_('No crop records.')) }}{% endif %}
+    {% if manage %}
+    <form method="post" action="{{ url_for('farmers.add_crop', farmer_id=f.id) }}" class="card-f">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('season', _('Season'), type='select', options=['KHARIF','RABI','ZAID'], required=True) }}{{ ui.field('year', _('Year'), type='number', value=current_year, required=True) }}
+        {{ ui.field('commodity_id', _('Crop'), type='select', options=commodities|opts('id','name'), required=True) }}{{ ui.field('landholding_id', _('Landholding'), type='select', options=landholdings|opts('id')) }}
+        {{ ui.field('area_hectare', _('Area (ha)'), type='number', attrs='step="0.001"') }}{{ ui.field('expected_yield_qtl', _('Expected yield (qtl)'), type='number', attrs='step="0.1"') }}
+        {{ ui.field('sowing_date', _('Sowing date'), type='date') }}{{ ui.field('expected_harvest', _('Expected harvest'), type='date') }}
+      </div><div class="row end mt-s"><button class="btn sm primary" type="submit">{{ _('Add crop') }}</button></div>
+    </form>{% endif %}
+  </div>
+
+  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>{{ _('Authorised source locations (farm / warehouse / FPO)') }}</h3></div>
+    {% if sources %}<table class="t"><tr><th>{{ _('Name') }}</th><th>{{ _('Type') }}</th><th>{{ _('Location') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+      {% for s in sources %}<tr><td>{{ s.name }}<br><small>{{ s.address or '' }}</small></td><td>{{ s.location_type }}</td><td class="mono">{{ '%.5f'|format(s.lat or 0) }}, {{ '%.5f'|format(s.lng or 0) }}</td><td>{{ ui.badge(s.status) }}<br><small>{{ s.remarks or '' }}</small></td>
+        <td>{% if manage %}{% if s.status != 'APPROVED' %}{{ ui.confirm_form(url_for('farmers.decide_source', source_id=s.id), _('Authorise'), 'btn sm primary', _('Authorise this source location?'), {'status':'APPROVED'}) }}{% else %}{{ ui.confirm_form(url_for('farmers.decide_source', source_id=s.id), _('Suspend'), 'btn sm danger', _('Suspend source location?'), {'status':'SUSPENDED'}, reason=True) }}{% endif %}{% endif %}</td></tr>{% endfor %}
+    </table>{% else %}{{ ui.empty(_('No source locations.')) }}{% endif %}
+    {% if manage %}
+    <form method="post" action="{{ url_for('farmers.add_source', farmer_id=f.id) }}" class="card-f">{{ ui.csrf() }}
+      <div class="form-grid">
+        {{ ui.field('name', _('Name'), required=True) }}{{ ui.field('location_type', _('Type'), type='select', value='FARM', options=['FARM','WAREHOUSE','FPO','STORAGE','COLLECTION'], required=True) }}
+        {{ ui.field('address', _('Address')) }}{{ ui.field('landholding_id', _('Linked landholding'), type='select', options=landholdings|opts('id')) }}
+        <div class="field full"><label>{{ _('Geolocation') }} <span class="req">*</span></label>{{ ui.geo_capture() }}</div>
+      </div><div class="row end mt-s"><button class="btn sm primary" type="submit">{{ _('Add & authorise') }}</button></div>
+    </form>{% endif %}
+  </div>
+</div>
+
+{% elif tab == 'bank' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Bank accounts') }}</h3></div>
+    {% if banks %}<table class="t"><tr><th>{{ _('Bank') }}</th><th>{{ _('Account') }}</th><th>IFSC</th><th>{{ _('Name at bank') }}</th><th>{{ _('Status') }}</th></tr>
+      {% for b in banks %}<tr><td>{{ b.bank_name }}<br><small>{{ b.branch or '' }}</small></td><td class="mono">{{ b.account_masked }}{% if b.is_primary %} <span class="badge info">{{ _('primary') }}</span>{% endif %}</td><td class="mono">{{ b.ifsc }}</td><td>{{ b.verified_name or '-' }}</td><td>{{ ui.badge('VERIFIED' if b.verified else 'PENDING') }}<br><small>{{ b.verification_ref or '' }}</small></td></tr>{% endfor %}
+    </table>{% else %}{{ ui.empty(_('No bank account on record — settlements will be held.')) }}{% endif %}
+  </div>
+  {% if manage %}
+  <form method="post" action="{{ url_for('farmers.add_bank', farmer_id=f.id) }}" class="card">
+    <div class="card-h"><h3>{{ _('Add bank account (penny-drop verification)') }}</h3></div>
+    <div class="card-b stack">{{ ui.csrf() }}
+      {{ ui.field('holder_name', _('Account holder name'), value=f.full_name, required=True) }}
+      {{ ui.field('account_no', _('Account number'), required=True) }}{{ ui.field('ifsc', _('IFSC'), required=True) }}{{ ui.field('upi_vpa', _('UPI ID')) }}
+    </div><div class="card-f row end"><button class="btn primary" type="submit">{{ _('Verify & save') }}</button></div>
+  </form>{% endif %}
+</div>
+
+{% elif tab == 'lots' %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><h3>{{ _('Produce lots') }}</h3></div>
+    {% if lots %}<table class="t">{% for l in lots %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a></td><td>{{ l.commodity.name }}</td><td class="num">{{ l.quantity }} {{ l.unit }}</td><td>{{ ui.badge(l.status) }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Sales') }}</h3></div>
+    {% if orders %}<table class="t">{% for o in orders %}<tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a></td><td class="num">{{ o.farmer_net|inr }}</td><td>{{ ui.badge(o.status) }}</td></tr>{% endfor %}</table>{% else %}{{ ui.empty() }}{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Register farmer') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Assisted farmer registration'), _('For farmers registering at the APMC service centre or through an authorised field representative.'), [(_('Farmers'), url_for('farmers.index'))]) }}
+<form method="post" class="card">
+  {{ ui.csrf() }}
+  <div class="card-h"><h2>{{ _('Farmer details') }}</h2></div>
+  <div class="card-b form-grid">
+    {{ ui.field('apmc_id', _('APMC'), type='select', value=data.apmc_id, options=apmcs|opts('id','name'), required=True, errors=errors) }}
+    {{ ui.field('full_name', _('Full name (as per ID)'), value=data.full_name, required=True, errors=errors) }}
+    {{ ui.field('father_or_spouse_name', _("Father's / spouse's name"), value=data.father_or_spouse_name) }}
+    {{ ui.field('dob', _('Date of birth'), type='date', value=data.dob, errors=errors) }}
+    {{ ui.field('gender', _('Gender'), type='select', value=data.gender, options=[('M',_('Male')),('F',_('Female')),('O',_('Other'))]) }}
+    {{ ui.field('category', _('Farmer category'), type='select', value=data.category, options=['MARGINAL','SMALL','MEDIUM','LARGE']) }}
+    {{ ui.field('mobile', _('Mobile'), type='tel', value=data.mobile, required=True, errors=errors) }}
+    {{ ui.field('email', _('Email'), type='email', value=data.email) }}
+    {{ ui.field('village', _('Village'), value=data.village, required=True, errors=errors) }}
+    {{ ui.field('taluka', _('Taluka'), value=data.taluka) }}
+    {{ ui.field('district', _('District'), value=data.district, required=True, errors=errors) }}
+    {{ ui.field('state', _('State'), value=data.state, required=True, errors=errors) }}
+    {{ ui.field('pincode', _('PIN code'), value=data.pincode, errors=errors) }}
+    {{ ui.field('fpo_name', _('FPO / cooperative'), value=data.fpo_name) }}
+  </div>
+  <div class="card-h"><h2>{{ _('Online login (optional)') }}</h2></div>
+  <div class="card-b form-grid">
+    <label class="check full"><input type="checkbox" name="create_login" value="1" {{ 'checked' if data.create_login }}> {{ _('Create a login so the farmer can use the mobile app / portal (a temporary password will be generated).') }}</label>
+    {{ ui.field('username', _('Username'), value=data.username, errors=errors) }}
+    {{ ui.field('preferred_lang', _('Preferred language'), type='select', value=data.preferred_lang or 'mr', options=languages.items()|list) }}
+  </div>
+  <div class="card-f row end"><a class="btn" href="{{ url_for('farmers.index') }}">{{ _('Cancel') }}</a><button class="btn primary" type="submit">{{ _('Register farmer') }}</button></div>
+</form>
+<p class="muted mt">{{ _('After registration, verify a government ID, add land records and a bank account on the farmer page, then approve.') }}</p>
+{% endblock %}

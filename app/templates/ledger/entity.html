@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ ref }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Chain of custody') ~ ': ' ~ ref, entries|length ~ ' ' ~ _('ledger anchors'), [(_('Ledger'), url_for('ledger.index'))]) %}
+  {% if seal %}<a class="btn sm" href="{{ safe_url('seals.detail', seal_id=seal.seal_id) }}">🔏 {{ _('Seal') }}</a><a class="btn sm" href="{{ url_for('public.verify', seal_id=seal.seal_id) }}">{{ _('Public verification') }}</a>{% endif %}
+{% endcall %}
+{% if seal %}
+<div class="card mb"><div class="card-b">{{ ui.seal_stepper(seal) }}
+  <div class="row mt-s">{{ _('Seal record hash') }} {{ ui.badge('VALID' if integ.hash_ok else 'INVALID') }} · {{ _('APMC signature') }} {{ ui.badge('VALID' if integ.signature_ok else 'INVALID') }}</div></div></div>
+<div class="card mb"><div class="card-h"><h3>{{ _('Lifecycle events vs ledger anchors') }}</h3><small class="muted">{{ _('Payload recomputed from stored event fields and compared to the anchored hash') }}</small></div>
+  <div class="table-wrap"><table class="t"><tr><th>{{ _('Time') }}</th><th>{{ _('Event') }}</th><th>{{ _('Transition') }}</th><th>{{ _('Actor') }}</th><th>{{ _('Ledger') }}</th><th>{{ _('Payload verification') }}</th></tr>
+  {% for r in events %}{% set ev = r.ev %}<tr><td>{{ ev.created_at|dt }}</td><td>{{ ev.event_type|replace('_',' ')|title }}<br><small>{{ ev.note or '' }}</small></td>
+    <td>{{ ev.from_status or '-' }} → {{ ev.to_status or '-' }}</td><td>{{ ev.actor.full_name if ev.actor else (ev.actor_role or 'system') }}</td>
+    <td>{% if ev.ledger_entry %}<span class="mono">#{{ ev.ledger_entry.seq }}</span>{% else %}-{% endif %}</td>
+    <td>{% if r.verified is none %}<small class="muted">{{ _('not anchored (scan/info)') }}</small>{% elif r.verified %}{{ ui.badge('VALID', _('matches')) }}{% else %}{{ ui.badge('MISMATCH', _('altered')) }}{% endif %}</td></tr>{% endfor %}
+  </table></div></div>
+{% endif %}
+<div class="card"><div class="card-h"><h3>{{ _('Ledger entries') }}</h3></div>
+  {% if entries %}<div class="table-wrap"><table class="t"><tr><th>#</th><th>{{ _('Event') }}</th><th>{{ _('Tx ref') }}</th><th>{{ _('Payload hash') }}</th><th>{{ _('Block') }}</th><th>{{ _('Time') }}</th></tr>
+  {% for e in entries %}<tr><td class="mono">{{ e.seq }}</td><td>{{ e.event_type }}</td><td class="mono" style="font-size:.72rem">{{ e.tx_ref }}</td><td class="mono" style="font-size:.72rem">{{ e.payload_hash }}</td>
+    <td>{% if e.block %}<a href="{{ url_for('ledger.block', height=e.block.height) }}">#{{ e.block.height }}</a>{% else %}{{ _('pending') }}{% endif %}</td><td>{{ e.created_at|dt }}</td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No ledger anchors for this reference.')) }}{% endif %}
+</div>
+{% endblock %}

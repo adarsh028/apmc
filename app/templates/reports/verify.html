@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Report verification') }}{% endblock %}
+{% macro body() %}
+<div style="max-width:720px;margin:1.5rem auto">
+  <h1>🧾 {{ _('Report Verification') }}</h1>
+  <p class="muted">{{ _('Checksum') }}: <span class="mono" style="word-break:break-all">{{ checksum }}</span></p>
+  {% if not result.exists %}
+    <div class="alert danger"><strong>{{ _('NOT FOUND') }}</strong> — {{ _('No report with this checksum was issued by the system. The document may be forged or altered.') }}</div>
+  {% else %}
+    {% set ok = result.intact and result.signature_valid %}
+    <div class="card mb" style="border-left:6px solid {{ 'var(--ok)' if ok else 'var(--bad)' }}"><div class="card-b">
+      <div style="font-size:1.3rem;font-weight:700;color:{{ 'var(--ok)' if ok else 'var(--bad)' }}">{{ '✔ ' ~ _('GENUINE REPORT') if ok else '✖ ' ~ _('INTEGRITY FAILURE') }}</div>
+      {% if ok and not result.official %}<div class="alert warning mt-s">{{ _('Genuine, but not yet approved — status') }}: {{ rec.status }}</div>{% endif %}
+    </div></div>
+    <div class="card"><div class="card-b">
+      {{ ui.kv([(_('Report number'), rec.report_no), (_('Title'), rec.title), (_('APMC'), rec.apmc.name if rec.apmc else _('All')),
+                (_('Period'), (rec.period_from|d) ~ ' – ' ~ (rec.period_to|d)), (_('Version'), 'V' ~ rec.version),
+                (_('Status'), ui.badge(rec.status)), (_('Rows'), rec.row_count),
+                (_('Snapshot intact'), '✔' if result.intact else '✖'), (_('APMC digital signature'), '✔ valid' if result.signature_valid else '✖ invalid'),
+                (_('Approved'), (rec.approved_at|dt) if rec.approved_at else '-')]) }}
+      <p class="muted mt" style="font-size:.78rem">{{ _('For confidentiality, report contents are not shown on this public page.') }}</p>
+    </div></div>
+  {% endif %}
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public_content %}{{ body() }}{% endblock %}

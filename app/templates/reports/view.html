@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ rec.report_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(rec.title, rec.report_no ~ ' · ' ~ rec.code ~ ' · V' ~ rec.version, crumbs=[(_('Reports'), url_for('reports.index'))]) %}
+  {{ ui.badge(rec.status) }}
+{% endcall %}
+{% if not intact %}<div class="alert danger mb">⚠️ {{ _('Snapshot checksum mismatch — this report record has been altered.') }}</div>{% endif %}
+<div class="card mb no-print"><div class="card-b row between">
+  <div class="row">
+    <strong>{{ _('Export') }}:</strong>
+    {% for f, label in formats.items() %}<a class="btn sm" href="{{ url_for('reports.export', report_id=rec.id, fmt=f) }}" title="{{ label }}">{{ f|upper if f != 'qrpdf' else 'QR-PDF' }}</a>{% endfor %}
+  </div>
+  <div class="row">
+    {% for a in actions %}
+      <form method="post" action="{{ url_for('reports.status', report_id=rec.id) }}" class="row" {% if a in ('REJECTED','CANCELLED') %}data-confirm="{{ _('Confirm') }} {{ a }}?"{% endif %}>
+        {{ ui.csrf() }}<input type="hidden" name="status" value="{{ a }}">
+        {% if a == 'REJECTED' %}<input type="text" name="remarks" placeholder="{{ _('Reason') }}" required style="width:160px">{% endif %}
+        <button class="btn sm {{ 'primary' if a in ('VERIFIED','APPROVED','FINAL','UNDER_REVIEW') else 'danger' if a in ('REJECTED','CANCELLED') else '' }}" type="submit">→ {{ a|replace('_',' ')|title }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</div></div>
+{% include "reports/_snapshot.html" %}
+{% if versions|length > 1 %}
+<div class="card mt"><div class="card-h"><h3>{{ _('Version history') }}</h3></div><table class="t">
+  {% for r in versions %}<tr><td><a href="{{ url_for('reports.view', report_id=r.id) }}">{{ r.report_no }}</a></td><td>V{{ r.version }}</td><td>{{ ui.badge(r.status) }}</td><td>{{ r.created_at|dt }}</td><td class="mono">{{ r.data_checksum[:16] }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

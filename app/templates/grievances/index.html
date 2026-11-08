@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Grievances') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Grievances & disputes'), _('Quality, quantity, payment, transport and delivery disputes resolved under APMC supervision')) %}
+  <a class="btn primary" href="{{ url_for('grievances.new') }}">➕ {{ _('File grievance') }}</a>
+{% endcall %}
+{% if analytics %}
+<div class="grid g4 mb">
+  {{ ui.stat(_('Total grievances'), analytics.total, None, true) }}
+  {{ ui.stat(_('Avg. resolution time'), (analytics.avg_resolution_hours ~ ' h') if analytics.avg_resolution_hours is not none else '-') }}
+  {{ ui.stat(_('SLA breached'), analytics.sla_breached) }}
+  {{ ui.stat(_('Avg. satisfaction'), (analytics.avg_satisfaction ~ ' / 5') if analytics.avg_satisfaction else '-') }}
+</div>
+<div class="grid g2 mb">
+  <div class="card"><div class="card-h"><h3>{{ _('By category') }}</h3></div><div class="card-b pill-list">{% for k, v in analytics.by_category.items() %}<a class="badge neutral" href="?category={{ k }}">{{ k|title }} · {{ v }}</a>{% else %}<span class="muted">-</span>{% endfor %}</div></div>
+  <div class="card"><div class="card-h"><h3>{{ _('By status') }}</h3></div><div class="card-b pill-list">{% for k, v in analytics.by_status.items() %}<a class="badge {{ k|status_class }}" href="?status={{ k }}">{{ k|replace('_',' ') }} · {{ v }}</a>{% else %}<span class="muted">-</span>{% endfor %}</div></div>
+</div>
+{% endif %}
+<div class="card">
+  {% call ui.search_bar(_('Grievance no., subject or reference…'), [('status', statuses), ('category', categories), ('priority', priorities)]) %}
+    {% if analytics %}<label class="check" style="padding:0"><input type="checkbox" name="mine" value="1" {{ 'checked' if request.args.get('mine') }} onchange="this.form.submit()"> {{ _('Assigned to me') }}</label>
+    <label class="check" style="padding:0"><input type="checkbox" name="breached" value="1" {{ 'checked' if request.args.get('breached') }} onchange="this.form.submit()"> {{ _('SLA breached') }}</label>{% endif %}
+  {% endcall %}
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Grievance') }}</th><th>{{ _('Subject') }}</th><th>{{ _('Category') }}</th>{{ ui.sort_th(_('Priority'), 'priority') }}<th>{{ _('Complainant') }}</th><th>{{ _('Officer') }}</th>{{ ui.sort_th(_('SLA due'), 'sla') }}<th>{{ _('Status') }}</th></tr>
+    {% for g in page.items %}{% set open = g.status not in ('RESOLVED','CLOSED','REJECTED') %}
+    <tr><td><a href="{{ url_for('grievances.detail', grievance_id=g.id) }}"><strong>{{ g.grievance_no }}</strong></a><br><small>{{ g.created_at|dt }}</small></td>
+      <td>{{ g.subject }}{% if g.related_ref %}<br><small class="mono">{{ g.related_ref }}</small>{% endif %}</td><td>{{ g.category|title }}</td><td>{{ ui.badge(g.priority) }}</td>
+      <td>{{ g.complainant.full_name }}<br><small>{{ g.stakeholder_type }}</small></td><td>{{ g.assigned_officer.full_name if g.assigned_officer else '-' }}</td>
+      <td style="color:{{ 'var(--bad)' if (g.sla_breached or (open and g.sla_due_at and g.sla_due_at < now)) else 'inherit' }}">{{ g.sla_due_at|dt }}{% if g.sla_breached %}<br><small>{{ _('breached') }}</small>{% endif %}</td>
+      <td>{{ ui.badge(g.status) }}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty(_('No grievances.')) }}{% endif %}
+</div>
+{% endblock %}

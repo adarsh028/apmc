@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ sh.shipment_no }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+{% endblock %}
+{% block content %}
+{% set o = sh.order %}
+{% call ui.page_head(_('Shipment') ~ ' ' ~ sh.shipment_no, sh.lot.commodity.name ~ ' · ' ~ sh.load_kg|int ~ ' kg · ' ~ sh.origin_label ~ ' → ' ~ sh.destination_label, [(_('Shipments'), url_for('shipments.index'))]) %}
+  {{ ui.badge(sh.status) }}
+  {% if sh.is_delayed and sh.status in ('DISPATCHED','IN_TRANSIT') %}{{ ui.badge('HIGH', _('Delayed')) }}{% endif %}
+  <a class="btn sm" href="{{ url_for('shipments.gate_pass_pdf', shipment_id=sh.id) }}" target="_blank">🎫 {{ _('Gate pass') }}</a>
+  {% if d and d.otp_verified %}<a class="btn sm" href="{{ url_for('shipments.pod_pdf', shipment_id=sh.id) }}" target="_blank">📄 {{ _('Proof of delivery') }}</a>{% endif %}
+{% endcall %}
+
+<div class="card mb"><div class="card-b">{{ ui.seal_stepper(sh.seal) }}</div></div>
+
+<div class="grid g-2-1 mb">
+  <div class="card">
+    <div class="card-h"><h3>🗺️ {{ _('Live tracking') }}</h3><small id="trk-meta" class="muted"></small></div>
+    <div class="card-b"><div id="map" class="map"></div>
+      <div class="grid g4 mt" style="gap:.5rem">
+        <div><small class="muted">{{ _('Distance') }}</small><div><strong id="k-dist">{{ sh.distance_km }} km</strong></div></div>
+        <div><small class="muted">{{ _('Remaining') }}</small><div><strong id="k-rem">-</strong></div></div>
+        <div><small class="muted">{{ _('ETA') }}</small><div><strong id="k-eta">{{ sh.eta_at|dt }}</strong></div></div>
+        <div><small class="muted">{{ _('Deviations') }}</small><div><strong id="k-dev">{{ sh.deviation_count or 0 }}</strong></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>📦 {{ _('Consignment') }}</h3></div>
+    <div class="card-b">
+      {{ ui.kv([(_('Seal'), sh.seal.seal_id), (_('Sale order'), o.order_no), (_('Lot'), sh.lot.lot_no),
+                (_('Quantity'), o.quantity ~ ' ' ~ o.unit),
+                (_('Buyer'), o.buyer.business_name), (_('Transporter'), sh.transporter.name),
+                (_('Driver'), sh.driver.name ~ ' · ' ~ (sh.driver.mobile or '')), (_('Vehicle'), sh.vehicle.reg_no ~ ' (' ~ sh.vehicle.capacity_kg ~ ' kg)'),
+                (_('Gate pass'), sh.gate_pass_no), (_('Planned dispatch'), sh.planned_dispatch_at|dt),
+                (_('Dispatched'), sh.dispatched_at|dt), (_('Expected delivery'), sh.expected_delivery_at|dt),
+                (_('Delivered'), sh.delivered_at|dt), (_('Transport charge'), sh.transport_charge|inr)]) }}
+      {% if sh.cancel_reason %}<div class="alert warning mt-s">{{ sh.cancel_reason }}</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid g2 mb">
+  {# ---------------- transporter confirmation #}
+  {% if sh.status == 'ASSIGNED' and (roles.transporter or current_user.can('shipment.assign')) %}
+  <div class="card"><div class="card-h"><h3>✅ {{ _('Confirm assignment') }}</h3></div><div class="card-b">
+    <p>{{ _('Confirm that the vehicle and driver will report for pickup at the planned time.') }}</p>
+    <div class="row">
+      {{ ui.confirm_form(url_for('shipments.confirm', shipment_id=sh.id), _('Confirm assignment'), 'btn primary', _('Confirm this assignment?')) }}
+      {{ ui.confirm_form(url_for('shipments.decline', shipment_id=sh.id), _('Decline'), 'btn danger', _('Decline this assignment?'), reason=True) }}
+    </div>
+  </div></div>
+  {% endif %}
+
+  {# ---------------- pickup seal scan #}
+  {% if sh.status in ('CONFIRMED','PICKUP_VERIFIED') and roles.operate %}
+  <div class="card"><div class="card-h"><h3>📷 {{ _('Pickup seal scan') }}</h3>{% if sh.pickup_verified_at %}{{ ui.badge('VERIFIED') }}{% endif %}</div>
+    <form method="post" action="{{ url_for('shipments.pickup', shipment_id=sh.id) }}" class="card-b stack" data-autogeo>
+      {{ ui.csrf() }}
+      <p class="muted">{{ _('Scan the QR / RFID / NFC seal on the consignment before loading. The seal must match this shipment.') }}</p>
+      <div class="form-grid">
+        {{ ui.field('code', _('Seal ID / UID / tag'), required=True, value=request.args.get('code','')) }}
+        {{ ui.field('method', _('Method'), type='select', value='QR', options=['QR','UID','RFID','NFC','MANUAL']) }}
+      </div>
+      {{ ui.geo_capture() }}
+      <button class="btn primary" type="submit">{{ _('Verify seal at pickup') }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {# ---------------- dispatch checklist #}
+  {% if checks %}
+  <div class="card"><div class="card-h"><h3>🚧 {{ _('Conditional dispatch checklist') }}</h3>{{ ui.badge('PASS' if checks|selectattr(1)|list|length == checks|length else 'FAIL', _('Ready') if checks|selectattr(1)|list|length == checks|length else _('Blocked')) }}</div>
+    <div class="card-b">
+      <ul class="checklist">{% for name, ok, detail in checks %}<li><span class="ic {{ 'ok' if ok else 'bad' }}">{{ '✓' if ok else '✕' }}</span><div>{{ _(name) }}<br><small class="muted">{{ detail }}</small></div></li>{% endfor %}</ul>
+      {% if roles.dispatch and sh.status == 'PICKUP_VERIFIED' %}
+      <form method="post" action="{{ url_for('shipments.authorize', shipment_id=sh.id) }}" class="row mt" data-autogeo data-confirm="{{ _('Authorize gate-out of this consignment?') }}">
+        {{ ui.csrf() }}<input type="hidden" name="next" value="{{ url_for('shipments.detail', shipment_id=sh.id) }}">
+        <input type="hidden" name="lat"><input type="hidden" name="lng">
+        <input type="text" name="gate_pass_no" placeholder="{{ _('Gate pass no.') }}" required style="max-width:200px">
+        <select name="gate_id" style="max-width:200px">{% for g in gates %}<option value="{{ g.id }}" {{ 'selected' if g.id == sh.gate_id }}>{{ g.name }}</option>{% endfor %}</select>
+        <button class="btn primary" type="submit">{{ _('Authorize dispatch') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---------------- in-transit operations #}
+  {% if sh.status in ('DISPATCHED','IN_TRANSIT') and roles.operate %}
+  <div class="card"><div class="card-h"><h3>📡 {{ _('Trip operations') }}</h3></div><div class="card-b stack">
+    {% if roles.driver or roles.transporter %}
+    <div>
+      <button class="btn primary" type="button" id="share-btn">▶ {{ _('Start sharing location') }}</button>
+      <small id="share-status" class="muted"></small>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('shipments.checkpoint', shipment_id=sh.id) }}" class="stack" data-autogeo>
+      {{ ui.csrf() }}<h4>{{ _('Checkpoint seal revalidation') }}</h4>
+      <div class="form-grid">
+        {{ ui.field('code', _('Seal ID / UID / tag'), required=True) }}
+        {{ ui.field('label', _('Checkpoint name'), value=_('Highway checkpoint')) }}
+      </div>
+      {{ ui.geo_capture() }}
+      <button class="btn" type="submit">{{ _('Revalidate seal') }}</button>
+    </form>
+    <form method="post" action="{{ url_for('shipments.driver_status', shipment_id=sh.id) }}" class="row">
+      {{ ui.csrf() }}
+      <select name="status" style="max-width:200px">{% for s in ['ON_TRIP','BREAK','AT_CHECKPOINT','BREAKDOWN','UNLOADING'] %}<option>{{ s }}</option>{% endfor %}</select>
+      <input type="text" name="note" placeholder="{{ _('Note') }}" style="max-width:240px"><button class="btn sm" type="submit">{{ _('Update driver status') }}</button>
+    </form>
+    {% if roles.staff and current_user.can('tracking.update') or roles.dispatch %}
+    <form method="post" action="{{ url_for('shipments.simulate', shipment_id=sh.id) }}" class="row" style="border-top:1px dashed var(--border);padding-top:.75rem">
+      {{ ui.csrf() }}<strong>🧪 {{ _('Trip simulator') }}</strong>
+      <input type="number" name="steps" value="10" min="3" max="40" style="max-width:80px" title="{{ _('steps') }}">
+      <label class="check"><input type="checkbox" name="deviate" value="1"> {{ _('inject deviation') }}</label>
+      <label class="check"><input type="checkbox" name="full" value="1"> {{ _('drive to destination') }}</label>
+      <button class="btn sm" type="submit">{{ _('Simulate GPS') }}</button>
+    </form>
+    {% endif %}
+  </div></div>
+  {% endif %}
+</div>
+
+{# ---------------- delivery #}
+<div class="card mb" id="delivery">
+  <div class="card-h"><h3>📥 {{ _('Delivery & proof of delivery') }}</h3>{% if d %}{{ ui.badge(d.status) }}{% endif %}</div>
+  <div class="card-b">
+    {% if d and d.otp_verified %}
+      <div class="grid g2">
+        <div>{{ ui.kv([(_('POD no.'), d.pod_no), (_('Receiver'), d.receiver_name ~ (' · ' ~ d.receiver_mobile if d.receiver_mobile else '')),
+                       (_('Delivered quantity'), d.delivered_qty ~ ' ' ~ o.unit ~ ' / ' ~ o.quantity ~ ' ' ~ _('sealed')),
+                       (_('Quality'), _('OK') if d.quality_ok else _('Not OK') ~ ': ' ~ (d.quality_remarks or '')),
+                       (_('Delivered at'), d.delivered_at|dt), (_('POD hash'), d.pod_hash[:24] ~ '…' if d.pod_hash else '-')]) }}</div>
+        <div>
+          {% if d.status == 'DISCREPANCY' %}
+            <div class="alert danger"><strong>{{ d.discrepancy_type }}</strong>: {{ d.discrepancy_details }}<br>{{ _('Settlement is on hold.') }}
+              {% if d.grievance_id %}<a href="{{ safe_url('grievances.detail', grievance_id=d.grievance_id) }}">{{ _('Open grievance') }} →</a>{% endif %}</div>
+            {% if roles.resolve %}
+            <form method="post" action="{{ url_for('shipments.resolve', shipment_id=sh.id) }}" class="stack" data-confirm="{{ _('Resolve discrepancy and release settlement?') }}">
+              {{ ui.csrf() }}
+              {{ ui.field('accepted_qty', _('Accepted quantity') ~ ' (' ~ o.unit ~ ')', type='number', value=d.delivered_qty, hint=_('Short quantity is refunded to the buyer and the farmer is settled on the accepted quantity. Leave as sealed quantity to accept in full.'), attrs='step="0.001" min="0"') }}
+              {{ ui.field('note', _('Resolution note'), required=True) }}
+              <button class="btn warn" type="submit">{{ _('Resolve & release settlement') }}</button>
+            </form>
+            {% endif %}
+          {% else %}<div class="alert success">✔ {{ _('Delivery verified. Escrow released and settlements processed.') }}</div>{% endif %}
+        </div>
+      </div>
+    {% elif sh.status in ('DISPATCHED','IN_TRANSIT') and (roles.buyer or (roles.staff and current_user.can('delivery.confirm'))) %}
+      {% if not d or not d.seal_scan_ok %}
+      <form method="post" action="{{ url_for('shipments.delivery_scan', shipment_id=sh.id) }}" class="stack" data-autogeo>
+        {{ ui.csrf() }}
+        <p><strong>{{ _('Step 1') }}:</strong> {{ _('Scan the seal on arrival. If valid, an OTP is sent to the buyer.') }}</p>
+        <div class="form-grid">{{ ui.field('code', _('Seal ID / UID / tag'), required=True) }}{{ ui.field('method', _('Method'), type='select', value='QR', options=['QR','UID','RFID','NFC','MANUAL']) }}</div>
+        {{ ui.geo_capture() }}
+        <button class="btn primary" type="submit">{{ _('Verify seal at destination') }}</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('shipments.delivery_complete', shipment_id=sh.id) }}" enctype="multipart/form-data" class="stack" data-autogeo>
+        {{ ui.csrf() }}
+        <p><strong>{{ _('Step 2') }}:</strong> {{ _('Seal verified at destination. Enter the OTP and confirm quantity and quality.') }}</p>
+        <div class="form-grid">
+          {{ ui.field('otp', _('Delivery OTP'), required=True, attrs='inputmode="numeric" maxlength="6" autocomplete="one-time-code"') }}
+          {{ ui.field('delivered_qty', _('Delivered quantity') ~ ' (' ~ o.unit ~ ')', type='number', value=o.quantity, required=True, attrs='step="0.001" min="0"') }}
+          {{ ui.field('receiver_name', _('Receiver name'), required=True, value=o.buyer.contact_name) }}
+          {{ ui.field('receiver_mobile', _('Receiver mobile'), type='tel', value=o.buyer.mobile) }}
+          {{ ui.field('quality_ok', _('Quality as per seal / grade?'), type='select', value='1', options=[('1', _('Yes - matches')), ('0', _('No - quality issue'))], required=True) }}
+          {{ ui.field('issue_type', _('Other issue (optional)'), type='select', options=[('DAMAGE', _('Damaged bags')), ('SEAL', _('Seal tampered / broken')), ('WRONG_ITEM', _('Wrong produce'))]) }}
+          {{ ui.field('quality_remarks', _('Remarks'), type='textarea', cls='full') }}
+          <div class="field full"><label>{{ _('Receiver signature') }}</label>
+            <canvas class="sig-pad" data-target="signature_data"></canvas><input type="hidden" name="signature_data">
+            <button type="button" class="btn sm ghost" data-clear-sig="signature_data">{{ _('Clear') }}</button></div>
+          {{ ui.field('photo', _('Delivery photograph'), type='file', attrs='accept="image/*" capture="environment"') }}
+          <div class="field"><label>{{ _('Location') }}</label>{{ ui.geo_capture() }}</div>
+        </div>
+        <button class="btn primary lg" type="submit">{{ _('Confirm delivery') }}</button>
+      </form>
+      <form method="post" action="{{ url_for('shipments.delivery_scan', shipment_id=sh.id) }}" class="mt-s" data-no-lock>
+        {{ ui.csrf() }}<input type="hidden" name="code" value="{{ sh.seal.seal_id }}"><button class="btn sm ghost" type="submit">{{ _('Re-scan & resend OTP') }}</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <p class="muted">{{ _('Delivery confirmation becomes available to the buyer once the consignment is dispatched.') }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card"><div class="card-h"><h3>🕑 {{ _('Shipment event history') }}</h3></div><div class="card-b">
+  {% if events %}<ul class="timeline">
+    {% for e in events %}<li class="{{ 'bad' if e.validation in ('BLOCKED','MISMATCH','INVALID','REVOKED','NOT_FOUND','SUSPENDED') else 'warn' if e.validation == 'ALERT' or e.event_type in ('DELAY','DEVIATION') else '' }}">
+      <strong>{{ e.event_type|replace('_',' ')|title }}</strong>{% if e.validation %} {{ ui.badge(e.validation) }}{% endif %} — {{ e.description }}
+      <div class="when">{{ e.created_at|dt }}{% if e.actor %} · {{ e.actor.full_name }}{% endif %}{% if e.location_label %} · {{ e.location_label }}{% endif %}{% if e.lat is not none %} · {{ '%.4f'|format(e.lat) }}, {{ '%.4f'|format(e.lng) }}{% endif %}</div></li>{% endfor %}
+  </ul>{% else %}{{ ui.empty() }}{% endif %}
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  const url = {{ url_for('shipments.track_json', shipment_id=sh.id)|tojson }};
+  const postUrl = {{ url_for('shipments.post_point', shipment_id=sh.id)|tojson }};
+  let map, route, trail, marker, inited = false;
+  function fmt(iso){ if(!iso) return '-'; const d = new Date(iso); return d.toLocaleString([], {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); }
+  function render(t){
+    if (!window.L) { document.getElementById('map').innerHTML = '<div class="empty">Map library unavailable offline.</div>'; return; }
+    if (!inited) {
+      map = L.map('map');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);
+      route = L.polyline(t.route, {color:'#16a34a', weight:4, dashArray:'6 6'}).addTo(map);
+      if (t.origin[0] !== null) L.marker(t.origin, {title:'Origin'}).addTo(map).bindPopup('Origin (seal point)');
+      if (t.destination[0] !== null) L.circleMarker(t.destination, {radius:8, color:'#b45309'}).addTo(map).bindPopup('Destination');
+      trail = L.polyline([], {color:'#2563eb', weight:3}).addTo(map);
+      const b = route.getBounds(); if (b.isValid()) map.fitBounds(b.pad(0.2)); else map.setView([20.93, 77.75], 9);
+      inited = true;
+    }
+    trail.setLatLngs(t.points.map(p => [p.lat, p.lng]));
+    t.points.filter(p => p.dev > 10).forEach(p => L.circleMarker([p.lat, p.lng], {radius:5, color:'#dc2626'}).addTo(map));
+    if (t.last) { if (!marker) marker = L.marker(t.last, {title:'Vehicle'}).addTo(map).bindPopup('🚚 Last position'); else marker.setLatLng(t.last); }
+    document.getElementById('k-rem').textContent = (t.remaining_km != null ? t.remaining_km + ' km' : '-');
+    document.getElementById('k-eta').textContent = fmt(t.eta);
+    document.getElementById('k-dev').textContent = t.deviations;
+    document.getElementById('trk-meta').textContent = t.last_ping ? ('Last ping ' + fmt(t.last_ping) + ' · ' + t.points.length + ' points') : 'No GPS points yet';
+  }
+  function poll(){ fetch(url, {credentials:'same-origin'}).then(r => r.json()).then(render).catch(()=>{}); }
+  poll();
+  if ({{ (sh.status in ('ASSIGNED','CONFIRMED','PICKUP_VERIFIED','DISPATCHED','IN_TRANSIT'))|tojson }}) setInterval(poll, 10000);
+
+  const btn = document.getElementById('share-btn');
+  if (btn) {
+    let watch = null; const st = document.getElementById('share-status');
+    btn.addEventListener('click', () => {
+      if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; btn.textContent = '▶ Start sharing location'; st.textContent = 'Stopped'; return; }
+      if (!navigator.geolocation) { alert('Geolocation not available'); return; }
+      let last = 0;
+      watch = navigator.geolocation.watchPosition((p) => {
+        if (Date.now() - last < 15000) return; last = Date.now();
+        APMC.post(postUrl, {lat: p.coords.latitude, lng: p.coords.longitude, speed: p.coords.speed ? p.coords.speed * 3.6 : null, accuracy: p.coords.accuracy, source: 'BROWSER'})
+          .then(r => { st.textContent = 'Sent ' + new Date().toLocaleTimeString() + ' · deviation ' + r.deviation_km + ' km'; poll(); })
+          .catch(e => { st.textContent = (e && e.message) || 'Send failed'; });
+      }, (e) => { st.textContent = e.message; }, {enableHighAccuracy: true, maximumAge: 10000});
+      btn.textContent = '■ Stop sharing'; st.textContent = 'Sharing…';
+    });
+  }
+})();
+</script>
+{% endblock %}

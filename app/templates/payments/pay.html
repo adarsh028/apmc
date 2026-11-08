@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Pay') }} {{ o.order_no }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Pay for sale order') ~ ' ' ~ o.order_no, _('Funds are held in APMC escrow and released to the farmer only after verified delivery.'), [(_('Sale orders'), url_for('orders.index')), (o.order_no, url_for('orders.detail', order_id=o.id))]) }}
+<div class="grid g-2-1">
+  <div class="card">
+    {% if pending %}
+      <div class="card-b"><div class="alert info">{{ _('A payment is already in progress') }}: {{ pending.txn_no }} ({{ pending.method }}).</div>
+      <a class="btn primary" href="{{ url_for('payments.gateway', payment_id=pending.id) }}">{{ _('Continue payment') }} →</a></div>
+    {% elif o.status != 'PAYMENT_PENDING' %}
+      <div class="card-b"><div class="alert warning">{{ _('This order is not awaiting payment') }} ({{ o.status }}).</div></div>
+    {% else %}
+    <form method="post">{{ ui.csrf() }}
+      <div class="card-h"><h3>{{ _('Choose payment method') }}</h3></div>
+      <div class="card-b stack">
+        {% for m, label, hint in [('UPI','UPI', _('Instant · up to ₹5,00,000')), ('NEFT','NEFT', _('Bank transfer · any amount')), ('RTGS','RTGS', _('Bank transfer · ₹2,00,000 and above')), ('NETBANK',_('Net banking'), _('Bank login'))] %}
+          <label class="check card" style="padding:.7rem;margin:0"><input type="radio" name="method" value="{{ m }}" required {{ 'checked' if loop.first and o.buyer_payable < 500000 or (m == 'RTGS' and o.buyer_payable >= 500000) }}><div><strong>{{ label }}</strong><br><small class="muted">{{ hint }}</small></div></label>
+        {% endfor %}
+        {{ ui.field('payer_vpa', _('Your UPI ID (for UPI collect)'), hint='name@bank') }}
+        {% if failed %}<div class="alert warning">{{ failed|length }} {{ _('previous attempt(s) failed') }}: {{ failed[-1].failure_reason }}</div>{% endif %}
+      </div>
+      <div class="card-f row end"><button class="btn primary lg" type="submit">{{ _('Proceed to pay') }} {{ o.buyer_payable|inr }}</button></div>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card"><div class="card-h"><h3>{{ _('Amount payable') }}</h3></div><div class="card-b">
+    {{ ui.kv([(_('Produce value'), o.gross_amount|inr), (_('Market fee'), o.market_fee|inr), (_('Cess'), o.statutory_charges|inr), (_('GST on fee'), o.gst_on_fee|inr), (_('Transport'), o.transport_charges|inr), (_('Total'), o.buyer_payable|inr), (_('Due by'), o.payment_due_at|dt)]) }}
+  </div></div>
+</div>
+{% endblock %}

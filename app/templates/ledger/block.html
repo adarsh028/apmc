@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Block') }} #{{ b.height }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Block') ~ ' #' ~ b.height, b.created_at|dt, [(_('Ledger'), url_for('ledger.index'))]) }}
+<div class="card mb"><div class="card-b">
+  {{ ui.kv([(_('Block hash'), b.block_hash), (_('Previous block hash'), b.prev_block_hash), (_('Merkle root'), b.merkle_root),
+            (_('Merkle root recomputed'), ui.badge('VALID' if merkle_ok else 'INVALID')), (_('Signature (Ed25519)'), ui.badge('VALID' if sig_ok else 'INVALID')),
+            (_('Signer key'), b.signer_key_id), (_('Entries'), b.entry_count)]) }}
+</div></div>
+<div class="card"><table class="t"><tr><th>#</th><th>{{ _('Event') }}</th><th>{{ _('Entity') }}</th><th>{{ _('Entry hash') }}</th><th>{{ _('Prev hash') }}</th></tr>
+  {% for e in entries %}<tr><td class="mono">{{ e.seq }}</td><td>{{ e.event_type }}</td><td><a href="{{ url_for('ledger.entity', ref=e.entity_ref) }}">{{ e.entity_ref }}</a></td><td class="mono" style="font-size:.72rem">{{ e.entry_hash }}</td><td class="mono" style="font-size:.72rem">{{ e.prev_hash[:16] }}…</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

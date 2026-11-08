@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Notifications') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Notifications')) %}
+  <a class="btn sm" href="{{ url_for('notifications.preferences') }}">⚙️ {{ _('Preferences') }}</a>
+  {% if current_user.role == 'admin' %}<a class="btn sm" href="{{ url_for('notifications.templates') }}">📝 {{ _('Templates') }}</a>{% endif %}
+{% endcall %}
+<div class="tabs">
+  <a class="{{ 'active' if tab == 'inbox' }}" href="{{ url_for('notifications.index') }}">{{ _('Inbox') }}{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+  {% if current_user.role in Role.STAFF %}<a class="{{ 'active' if tab == 'log' }}" href="{{ url_for('notifications.index', tab='log') }}">{{ _('Delivery log (SMS / email / push)') }}</a>{% endif %}
+</div>
+
+{% if tab == 'inbox' %}
+<div class="card">
+  <div class="toolbar">
+    <a class="btn sm {{ 'primary' if request.args.get('unread') != '1' }}" href="{{ url_for('notifications.index') }}">{{ _('All') }}</a>
+    <a class="btn sm {{ 'primary' if request.args.get('unread') == '1' }}" href="{{ url_for('notifications.index', unread=1) }}">{{ _('Unread') }}</a>
+    <span style="flex:1"></span>
+    <form method="post" action="{{ url_for('notifications.mark_read') }}">{{ ui.csrf() }}<input type="hidden" name="all" value="1"><button class="btn sm" type="submit">✓ {{ _('Mark all read') }}</button></form>
+  </div>
+  {% if page.items %}
+  <div>{% for n in page.items %}
+    <a href="{{ url_for('notifications.open_', nid=n.id) }}" style="display:flex;gap:.8rem;padding:.75rem 1rem;border-bottom:1px solid var(--border);color:inherit;{{ 'background:var(--brand-50)' if not n.read_at }}">
+      <span style="font-size:1.1rem">{{ '🔵' if not n.read_at else '⚪' }}</span>
+      <span style="flex:1"><strong>{{ n.title }}</strong><br><span class="muted">{{ n.body }}</span></span>
+      <small class="muted" style="white-space:nowrap">{{ n.created_at|dt }}</small>
+    </a>{% endfor %}</div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('You are all caught up.')) }}{% endif %}
+</div>
+
+{% else %}
+<div class="grid g4 mb">{% for s in ['DELIVERED','SENT','FAILED','READ'] %}{{ ui.stat(s|title, stats.get(s, 0)) }}{% endfor %}</div>
+<div class="card">
+  {% call ui.search_bar(_('Title, recipient, event'), [('channel', channels), ('status', ['QUEUED','SENT','DELIVERED','FAILED','READ']), ('event', events)]) %}
+    <span style="flex:1"></span>
+    {% if current_user.can('admin.system') or current_user.can('payment.manage') or current_user.can('compliance.manage') %}<button class="btn sm" type="submit" form="retry-all">↻ {{ _('Retry failed') }}</button>{% endif %}
+  {% endcall %}
+  <form id="retry-all" method="post" action="{{ url_for('notifications.retry') }}">{{ ui.csrf() }}</form>
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Time'), 'created') }}<th>{{ _('Channel') }}</th><th>{{ _('Recipient') }}</th><th>{{ _('Event') }}</th><th>{{ _('Message') }}</th>{{ ui.sort_th(_('Status'), 'status') }}<th>{{ _('Attempts') }}</th><th>{{ _('Provider ref / error') }}</th><th></th></tr>
+    {% for n in page.items %}<tr><td>{{ n.created_at|dt }}</td><td>{{ n.channel }}</td><td><small>{{ n.user.full_name if n.user else '' }}<br>{{ n.recipient or '' }}</small></td><td class="mono"><small>{{ n.event }}</small></td><td><small>{{ n.title }}</small></td><td>{{ ui.badge(n.status) }}</td><td>{{ n.attempts }}</td><td><small class="mono">{{ n.provider_ref or '' }}</small><small style="color:var(--bad)">{{ n.error or '' }}</small></td>
+      <td>{% if n.status == 'FAILED' %}<form method="post" action="{{ url_for('notifications.retry') }}">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ n.id }}"><button class="btn sm" type="submit">↻</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty() }}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

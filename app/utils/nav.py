@@ -31,6 +31,7 @@ NAV = [
     ("Governance", "Blockchain Ledger", "⛓️", "ledger.index", [R.APMC_OFFICER, R.AUDITOR, R.ADMIN, R.ACCOUNTS], None),
     ("Governance", "Compliance", "📋", "compliance.index", [R.APMC_OFFICER, R.AUDITOR, R.ADMIN], None),
     ("Governance", "Grievances", "⚖️", "grievances.index", None, None),
+    ("Governance", "Show-cause Notices", "📨", "compliance.my_notices", [R.FARMER, R.BUYER, R.TRANSPORTER], None),
     ("Governance", "Reports & Analytics", "📊", "reports.index", STAFF, None),
     ("Governance", "My Statements", "📄", "reports.my_statements", [R.FARMER], None),
     ("Governance", "Audit Trail", "🧭", "audit.index", [R.AUDITOR, R.ADMIN, R.APMC_OFFICER], None),

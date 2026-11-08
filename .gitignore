@@ -15,4 +15,4 @@ app/static/qr_seals/*
 .pytest_cache/
 .coverage
 htmlcov/
-*.mo
+messages.pot

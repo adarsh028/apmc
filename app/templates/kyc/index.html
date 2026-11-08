@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('KYC verifications') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Government UID & KYC verifications'), _('Only masked values and irreversible tokens are stored — raw ID numbers never persist.')) %}
+  {% if current_user.can('kyc.verify') %}{{ ui.confirm_form(url_for('kyc.run_expiry'), _('Run expiry check'), 'btn sm', _('Mark expired verifications and send reminders?')) }}{% endif %}
+{% endcall %}
+<div class="grid g4 mb">
+  {% for s in ['VERIFIED','PENDING','REJECTED','EXPIRED'] %}<div class="card stat"><span class="label">{{ s|title }} ({{ _('current') }})</span><span class="value">{{ stats.get(s, 0) }}</span></div>{% endfor %}
+</div>
+<div class="tabs">
+  {% for k, l in [('all', _('All verifications')), ('review', _('Needs review')), ('expiring', _('Expiring ≤ 60 days')), ('consents', _('Consent records'))] %}
+  <a class="{{ 'active' if tab == k }}" href="{{ url_for('kyc.index', tab=k) }}">{{ l }}</a>{% endfor %}
+</div>
+{% if tab == 'consents' %}
+<div class="card">{% if consents.items %}<div class="table-wrap"><table class="t">
+  <tr><th>#</th><th>{{ _('Subject') }}</th><th>{{ _('Purpose') }}</th><th>{{ _('Version') }}</th><th>{{ _('Given at') }}</th><th>IP</th><th>{{ _('Revoked') }}</th></tr>
+  {% for c in consents.items %}<tr><td>{{ c.id }}</td><td>{{ c.subject_type }} #{{ c.subject_id }}</td><td>{{ c.purpose }}<br><small class="muted" title="{{ c.consent_text }}">{{ c.consent_text[:90] }}…</small></td><td>{{ c.consent_version }}</td><td>{{ c.given_at|dt }}</td><td class="mono">{{ c.ip or '-' }}</td><td>{{ c.revoked_at|dt }}</td></tr>{% endfor %}
+</table></div>{{ ui.pagination(consents) }}{% else %}{{ ui.empty() }}{% endif %}</div>
+{% else %}
+<div class="card">
+  {{ ui.search_bar(_('Masked value, reference, name on record'), [('status', ['VERIFIED','PENDING','REJECTED','EXPIRED']), ('id_type', KycIdType.ALL|labeled(KycIdType.LABELS)), ('subject_type', subjects), ('method', ['ONLINE','DIGILOCKER','OFFLINE_XML','MANUAL'])]) }}
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('When'), 'created') }}<th>{{ _('Subject') }}</th>{{ ui.sort_th(_('ID type'), 'type') }}<th>{{ _('Masked') }}</th><th>{{ _('Method / provider') }}</th><th>{{ _('Name on record / match') }}</th>{{ ui.sort_th(_('Status'), 'status') }}{{ ui.sort_th(_('Valid to'), 'expires') }}<th></th></tr>
+    {% for k in page.items %}{% set nm = names[k.id] %}<tr>
+      <td>{{ k.created_at|dt }}</td>
+      <td>{% if nm[1] %}<a href="{{ nm[1] }}">{{ nm[0] }}</a>{% else %}{{ nm[0] }}{% endif %}<br><small>{{ k.subject_type }} #{{ k.subject_id }}</small></td>
+      <td>{{ KycIdType.LABELS[k.id_type] }}</td><td class="mono">{{ k.masked_value }}</td>
+      <td>{{ k.method }}<br><small>{{ k.provider or '' }} {{ k.reference or '' }}</small></td>
+      <td>{{ k.name_on_record or '-' }}<br><small>{{ (k.name_match_score ~ '%') if k.name_match_score is not none else '' }}</small></td>
+      <td>{{ ui.badge(k.status) }}{% if not k.is_current %}<br><small>{{ _('superseded') }}</small>{% endif %}<br><small>{{ k.remarks or '' }}</small></td>
+      <td>{{ k.expires_at|d }}</td>
+      <td>{% if current_user.can('kyc.verify') and k.is_current and k.status != 'VERIFIED' %}
+        <form method="post" action="{{ url_for('kyc.review', kv_id=k.id) }}" class="row" data-confirm="{{ _('Record manual KYC decision?') }}">{{ ui.csrf() }}
+          <input type="text" name="reason" placeholder="{{ _('Review remarks') }}" required style="width:150px">
+          <button class="btn sm primary" name="decision" value="approve">{{ _('Approve') }}</button><button class="btn sm danger" name="decision" value="reject">{{ _('Reject') }}</button></form>
+      {% endif %}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}
+  {% else %}{{ ui.empty() }}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

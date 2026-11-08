@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ seal.seal_id }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Digital seal') ~ ' ' ~ seal.seal_id, seal.lot.commodity.name ~ ' · ' ~ payload.net_qty ~ ' ' ~ payload.unit ~ ' · ' ~ _('grade') ~ ' ' ~ (payload.grade or '-'), [(_('Seals'), url_for('seals.index')), (seal.lot.lot_no, url_for('lots.detail', lot_id=seal.lot_id))]) %}
+  {{ ui.badge(seal.status) }}
+  <a class="btn" href="{{ url_for('public.verify', seal_id=seal.seal_id, h=seal.payload_hash[:16]) }}" target="_blank">🔍 {{ _('Public verification') }}</a>
+  {% if current_user.role in Role.STAFF or current_user.role == 'farmer' %}<a class="btn" href="{{ url_for('seals.labels', seal_id=seal.seal_id) }}">🏷️ {{ _('Labels') }}</a>{% endif %}
+{% endcall %}
+
+<div class="card mb"><div class="card-b">{{ ui.seal_stepper(seal) }}</div></div>
+
+{% if nxt and staff %}
+<div class="alert {{ 'success' if not nxt[1] else 'warning' }} mb">
+  <strong>{{ _('Next step') }}: {{ nxt[0]|replace('_',' ')|title }}</strong> —
+  {% if nxt[1] %}{{ _('blocked until') }}: <ul>{% for e in nxt[1] %}<li>{{ e }}</li>{% endfor %}</ul>{% else %}{{ _('all conditions satisfied') }}{% endif %}
+</div>
+{% endif %}
+
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Seal record') }}</h3><small>{{ _('version') }} {{ seal.version }}</small></div><div class="card-b">
+      {{ ui.kv([(_('Seal ID'), seal.seal_id), (_('UID code'), seal.uid_code), (_('Encoding'), seal.encoding ~ (' · ' ~ seal.tag_id if seal.tag_id else '')),
+                (_('Produce lot'), payload.lot_no), (_('Farmer'), payload.farmer_code), (_('APMC'), payload.apmc_code),
+                (_('Commodity / variety'), payload.commodity ~ ' / ' ~ (payload.variety or '-')), (_('Grade'), payload.grade),
+                (_('Verified quantity'), payload.net_qty ~ ' ' ~ payload.unit), (_('Bags'), payload.bags),
+                (_('Inspection report'), payload.inspection_report), (_('Geo reference'), payload.geo|join(', ') if payload.geo else '-'),
+                (_('Issued by'), seal.issued_by.full_name ~ ' · ' ~ (seal.created_at|dt)), (_('Labels attached'), (seal.attached_at|dt) ~ ' · ' ~ (seal.labels_printed or 0) ~ ' ' ~ _('label(s)') if seal.attached_at else _('not yet')),
+                (_('Activated'), seal.activated_at|dt), (_('Replaces seal'), seal.previous_seal.seal_id if seal.previous_seal else '-'),
+                (_('Replaced by'), successors|map(attribute='seal_id')|join(', ') or '-'), (_('Revocation reason'), seal.revocation_reason)]) }}
+    </div></div>
+
+    {% if staff %}
+    <div class="card"><div class="card-h"><h3>⚙️ {{ _('Seal actions') }}</h3></div><div class="card-b stack">
+      {% if seal.status in ('GENERATED','VERIFIED') and not seal.attached_at and current_user.can('seal.issue') %}
+      <form method="post" action="{{ url_for('seals.attach', seal_id=seal.seal_id) }}" class="row" data-autogeo>{{ ui.csrf() }}
+        <strong>1. {{ _('Record physical attachment') }}</strong>
+        <input type="number" name="labels" value="{{ seal.lot.bags_count or 1 }}" min="1" style="max-width:90px" title="{{ _('labels') }}">
+        <input type="hidden" name="lat"><input type="hidden" name="lng">
+        <input type="text" name="note" placeholder="{{ _('Note (bags, container, storage unit)') }}" style="max-width:280px">
+        <button class="btn primary sm" type="submit">{{ _('Labels attached') }}</button></form>
+      {% endif %}
+      {% for t, errs in targets %}
+        {% if t in ('VERIFIED','ACTIVE') %}
+          <form method="post" action="{{ url_for('seals.transition', seal_id=seal.seal_id) }}" class="row">{{ ui.csrf() }}<input type="hidden" name="target" value="{{ t }}">
+            <button class="btn primary sm" type="submit" {{ 'disabled' if errs }}>{{ _('Verify seal') if t == 'VERIFIED' else _('Activate seal') }}</button>
+            {% if errs %}<small style="color:var(--bad)">{{ errs|join('; ') }}</small>{% endif %}</form>
+        {% elif t == seal.status_before_suspension %}
+          {{ ui.confirm_form(url_for('seals.transition', seal_id=seal.seal_id), _('Reinstate seal'), 'btn primary sm', _('Reinstate this seal?'), fields={'target': t}, reason=True, reason_label=_('Reinstatement note')) }}
+        {% elif t == 'SUSPENDED' %}
+          {{ ui.confirm_form(url_for('seals.transition', seal_id=seal.seal_id), _('Suspend'), 'btn warn sm', _('Suspend this seal? All transactions stop.'), fields={'target': t}, reason=True, reason_label=_('Suspension reason')) }}
+        {% elif t == 'REVOKED' %}
+          {{ ui.confirm_form(url_for('seals.transition', seal_id=seal.seal_id), _('Revoke'), 'btn danger sm', _('Permanently revoke this seal?'), fields={'target': t}, reason=True, reason_label=_('Revocation reason')) }}
+        {% endif %}
+      {% endfor %}
+      {% if current_user.can('seal.revoke') and seal.status in ('GENERATED','VERIFIED','ACTIVE','LISTED','SUSPENDED') %}
+      <form method="post" action="{{ url_for('seals.reissue', seal_id=seal.seal_id) }}" class="row" data-confirm="{{ _('Revoke this seal and issue a replacement?') }}">{{ ui.csrf() }}
+        <strong>{{ _('Reissue') }}</strong>
+        <select name="encoding" style="max-width:110px">{% for e in ['QR','UID','RFID','NFC'] %}<option {{ 'selected' if e == seal.encoding }}>{{ e }}</option>{% endfor %}</select>
+        <input type="text" name="tag_id" placeholder="{{ _('new tag (RFID/NFC)') }}" style="max-width:160px">
+        <input type="text" name="reason" placeholder="{{ _('Reason (label damaged, tag lost…)') }}" required style="max-width:260px">
+        <button class="btn sm" type="submit">{{ _('Reissue') }}</button></form>
+      {% endif %}
+      {% if current_user.can('seal.revoke') and seal.status not in ('REVOKED','COMPLETED') %}
+      <form method="post" action="{{ url_for('seals.repack', seal_id=seal.seal_id) }}" class="row">{{ ui.csrf() }}
+        <strong>{{ _('Authorise opening / transfer / repacking') }}</strong>
+        <input type="text" name="reason" placeholder="{{ _('Reason') }}" required style="max-width:300px"><button class="btn sm" type="submit">{{ _('Record') }}</button></form>
+      {% endif %}
+      {% if seal.status == 'ACTIVE' and current_user.can('auction.manage') %}
+        <a class="btn primary" href="{{ url_for('auctions.new', seal_id=seal.seal_id) }}">🔨 {{ _('List for auction / offers') }}</a>
+      {% endif %}
+    </div></div>
+    {% endif %}
+
+    <div class="card"><div class="card-h"><h3>🕒 {{ _('Lifecycle events') }}</h3></div><div class="card-b">
+      <ul class="timeline">{% for e in events|reverse %}
+        <li class="{{ 'bad' if e.to_status in ('SUSPENDED','REVOKED') or e.validation not in ('OK','VALID') else '' }}">
+          <strong>{{ e.event_type|replace('_',' ')|title }}</strong>{% if e.from_status != e.to_status and e.from_status %} <small>{{ e.from_status }} → {{ e.to_status }}</small>{% endif %}
+          {% if e.note %} — {{ e.note }}{% endif %}
+          <div class="when">{{ e.created_at|dt }} · {{ e.actor.full_name if e.actor else (e.actor_role or 'system') }}{% if e.location_label %} · {{ e.location_label }}{% endif %}{% if e.lat %} · {{ '%.4f'|format(e.lat) }},{{ '%.4f'|format(e.lng) }}{% endif %}{% if e.ledger_entry %} · ⛓ #{{ e.ledger_entry.seq }}{% endif %}{% if e.validation and e.validation != 'OK' %} · {{ e.validation }}{% endif %}</div></li>
+      {% endfor %}</ul>
+    </div></div>
+  </div>
+
+  <div class="stack">
+    <div class="card"><div class="card-b" style="text-align:center">
+      {% if seal.qr_path %}<div class="qr"><img src="{{ url_for('static', filename=seal.qr_path) }}" alt="QR"></div>{% endif %}
+      <div class="seal-badge mt-s">{{ seal.uid_code }}</div>
+      <p class="mono" style="font-size:.7rem;word-break:break-all;margin-top:.5rem">{{ verify_url }}</p>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>🔐 {{ _('Integrity') }}</h3>{{ ui.badge('VALID' if integ.ok else 'INVALID') }}</div><div class="card-b">
+      <ul class="checklist">
+        <li><span class="ic {{ 'ok' if integ.hash_ok else 'bad' }}">{{ '✓' if integ.hash_ok else '✕' }}</span><div>SHA-256<br><span class="mono" style="font-size:.68rem;word-break:break-all">{{ seal.payload_hash }}</span></div></li>
+        <li><span class="ic {{ 'ok' if integ.signature_ok else 'bad' }}">{{ '✓' if integ.signature_ok else '✕' }}</span><div>Ed25519 · {{ seal.key_id }}<br><span class="mono" style="font-size:.68rem;word-break:break-all">{{ seal.signature[:44] }}…</span></div></li>
+      </ul>
+      <details class="mt-s"><summary>{{ _('Signed payload') }}</summary><pre class="mono" style="font-size:.7rem;white-space:pre-wrap">{{ payload|tojson(indent=2) }}</pre></details>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>⛓ {{ _('Ledger anchors') }}</h3><small>{{ ledger|length }}</small></div>
+      <table class="t">{% for e in ledger %}<tr><td>#{{ e.seq }}</td><td>{{ e.event_type|replace('SEAL_','')|replace('_',' ')|title }}<br><span class="mono" style="font-size:.65rem">{{ e.tx_ref[:22] }}…</span></td><td>{{ ('blk ' ~ e.block.height) if e.block else _('pending') }}</td></tr>{% endfor %}</table>
+    </div>
+    <div class="card"><div class="card-h"><h3>📷 {{ _('Scan history') }}</h3></div>
+      {% if scans %}<table class="t">{% for sc in scans %}<tr><td>{{ sc.scan_type }}<br><small>{{ sc.method }} · {{ sc.created_at|dt }}</small></td><td>{{ ui.badge(sc.result) }}<br><small>{{ sc.scanned_by.full_name if sc.scanned_by else 'public' }}</small></td></tr>{% endfor %}</table>
+      {% else %}{{ ui.empty(_('No scans yet.')) }}{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

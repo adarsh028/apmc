@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ a.alert_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(a.alert_no ~ ' · ' ~ type_label, _('Detected') ~ ' ' ~ (a.created_at|dt) ~ ' · ' ~ a.detection_method ~ ' · ' ~ _('model') ~ ' ' ~ a.model_version, [(_('Fraud & anomalies'), url_for('fraud.index'))]) %}
+  {{ ui.badge(a.severity) }} {{ ui.badge(a.status) }}
+{% endcall %}
+<div class="grid g-2-1">
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>{{ _('Finding') }}</h3><span class="badge {{ 'bad' if a.risk_score >= 70 else 'warn' }}" style="font-size:.9rem">{{ _('Risk') }} {{ a.risk_score }}/100</span></div>
+      <div class="card-b">
+        <p style="font-size:1rem">{{ a.description }}</p>
+        {{ ui.kv([(_('Entity'), a.entity_type ~ ' · ' ~ (a.entity_ref or a.entity_id)), (_('Recommended action'), a.recommended_action),
+                  (_('Action taken'), a.action_taken), (_('Assigned to'), a.assigned_to.full_name if a.assigned_to else '-'),
+                  (_('Reviewed by'), a.reviewed_by.full_name if a.reviewed_by else '-'), (_('Decision'), a.decision), (_('Closed'), a.closed_at|dt)]) }}
+        {% if endpoint %}<a class="btn mt" href="{{ safe_url(endpoint, **kwargs) }}">{{ _('Open') }} {{ a.entity_type }} →</a>{% endif %}
+      </div></div>
+    <div class="card"><div class="card-h"><h3>{{ _('Evidence') }}</h3></div><div class="card-b"><pre class="mono" style="white-space:pre-wrap;margin:0;font-size:.78rem">{{ evidence }}</pre></div></div>
+    {% if a.decision_notes %}<div class="card"><div class="card-h"><h3>{{ _('Review notes') }}</h3></div><div class="card-b"><pre style="white-space:pre-wrap;margin:0;font-family:inherit">{{ a.decision_notes }}</pre></div></div>{% endif %}
+  </div>
+  <div class="stack">
+    {% if transitions %}
+    <div class="card"><div class="card-h"><h3>{{ _('Review') }}</h3></div>
+      <form method="post" action="{{ url_for('fraud.review', alert_id=a.id) }}" class="card-b stack">
+        {{ ui.csrf() }}
+        {{ ui.field('status', _('Move to'), type='select', options=transitions, required=True) }}
+        {{ ui.field('notes', _('Notes / decision rationale'), type='textarea', hint=_('Required to confirm or dismiss.')) }}
+        {{ ui.field('action_taken', _('Action taken')) }}
+        <button class="btn primary" type="submit">{{ _('Update alert') }}</button>
+      </form></div>
+    {% endif %}
+    {% if seal and seal.status not in ('SUSPENDED','REVOKED','COMPLETED') and current_user.can('seal.revoke') %}
+    <div class="card"><div class="card-h"><h3>🔏 {{ _('Seal') }} {{ seal.seal_id }}</h3>{{ ui.badge(seal.status) }}</div><div class="card-b">
+      <form method="post" action="{{ url_for('fraud.suspend_seal', alert_id=a.id) }}" class="stack" data-confirm="{{ _('Suspend this seal? All further lifecycle steps will be blocked.') }}">
+        {{ ui.csrf() }}<input type="hidden" name="seal_id" value="{{ seal.id }}">
+        <input type="text" name="reason" placeholder="{{ _('Reason') }}" required><button class="btn danger" type="submit">{{ _('Suspend seal') }}</button></form>
+    </div></div>
+    {% endif %}
+    {% if buyer and buyer.status == 'APPROVED' and current_user.can('buyer.manage') %}
+    <div class="card"><div class="card-h"><h3>🏬 {{ buyer.business_name }}</h3>{{ ui.badge(buyer.status) }}</div><div class="card-b">
+      <form method="post" action="{{ url_for('fraud.suspend_buyer', alert_id=a.id) }}" class="stack" data-confirm="{{ _('Change buyer status?') }}">
+        {{ ui.csrf() }}<input type="hidden" name="buyer_id" value="{{ buyer.id }}">
+        <select name="status"><option value="SUSPENDED">{{ _('Suspend') }}</option><option value="BLACKLISTED">{{ _('Blacklist') }}</option></select>
+        <input type="text" name="reason" placeholder="{{ _('Reason') }}" required><button class="btn danger" type="submit">{{ _('Apply') }}</button></form>
+    </div></div>
+    {% endif %}
+    {% if rs %}<div class="card"><div class="card-h"><h3>{{ _('Entity risk score') }}</h3><strong>{{ rs.score }}</strong></div><div class="card-b">
+      <table class="t">{% for k, v in rs.factors.items() %}<tr><td>{{ k|replace('_',' ')|title }}</td><td class="num">{{ v }}</td></tr>{% endfor %}</table>
+      <small class="muted">{{ _('Combined as 1 − Π(1 − rᵢ)') }} · {{ rs.model_version }}</small></div></div>{% endif %}
+    {% if related %}<div class="card"><div class="card-h"><h3>{{ _('Other alerts on this entity') }}</h3></div><table class="t">
+      {% for r in related %}<tr><td><a href="{{ url_for('fraud.detail', alert_id=r.id) }}">{{ r.alert_no }}</a></td><td>{{ r.anomaly_type|replace('_',' ')|title }}</td><td>{{ ui.badge(r.status) }}</td></tr>{% endfor %}</table></div>{% endif %}
+  </div>
+</div>
+{% endblock %}
