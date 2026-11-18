@@ -8,7 +8,7 @@
   <title>{% block title %}{{ app_short_name }}{% endblock %} · APMC e-Seal</title>
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/icon.svg') }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/app.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -27,24 +27,26 @@
     </nav>
     <div class="foot">{{ current_user.apmc.code if current_user.apmc else 'All APMCs' }} · v{{ app_version }}</div>
   </aside>
+  <div class="sidebar-backdrop" data-sidebar-close hidden></div>
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" type="button" aria-label="Menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false" data-sidebar-toggle>☰</button>
+      <a class="topbar-brand" href="/"><span class="logo">🔏</span><span class="hide-xs">APMC e-Seal</span></a>
       {% if has_endpoint('seals.scan') %}
-      <form action="{{ url_for('seals.scan') }}" method="get" class="hide-sm" style="max-width:320px;flex:1">
+      <form action="{{ url_for('seals.scan') }}" method="get" class="hide-sm topbar-search">
         <input type="search" name="code" placeholder="🔎 {{ _('Seal ID / UID / tag…') }}">
       </form>
       {% endif %}
       <div class="spacer"></div>
       <div class="dropdown" data-dropdown>
-        <button class="btn ghost sm" type="button">🌐 {{ languages[current_locale] if current_locale in languages else 'English' }}</button>
+        <button class="btn ghost sm" type="button" aria-label="Language">🌐 <span class="hide-xs">{{ languages[current_locale] if current_locale in languages else 'English' }}</span></button>
         <div class="dropdown-menu">
           {% for code, label in languages.items() %}<a href="?lang={{ code }}">{{ label }}</a>{% endfor %}
         </div>
       </div>
       <a class="btn ghost sm notif-dot" href="{{ url_for('notifications.index') if has_endpoint('notifications.index') else '#' }}" title="Notifications">🔔{% if unread_notifications %}<span class="count">{{ unread_notifications }}</span>{% endif %}</a>
       <div class="dropdown" data-dropdown>
-        <button class="btn ghost" type="button" style="padding:.2rem .4rem">
+        <button class="btn ghost user-btn" type="button">
           <span class="avatar">{{ current_user.full_name[:1] }}</span>
           <span class="hide-sm" style="text-align:left;line-height:1.1"><strong style="font-size:.85rem">{{ current_user.full_name }}</strong><br><small>{{ current_user.role_label }}</small></span>
         </button>
@@ -69,7 +71,7 @@
   <main class="content">{% include "macros/_flashes.html" %}{% block public_content %}{% endblock %}</main>
   {% endblock %}
 {% endif %}
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ asset_url('js/app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

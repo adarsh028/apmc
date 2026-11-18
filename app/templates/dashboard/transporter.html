@@ -3,7 +3,7 @@
 {% block title %}{{ _('Dashboard') }}{% endblock %}
 {% block content %}
 {% if d.profile_missing %}
-  <div class="card" style="max-width:640px;margin:2rem auto"><div class="card-b" style="text-align:center;padding:2rem">
+  <div class="card welcome-card"><div class="card-b welcome-body">
     <div style="font-size:2.5rem">🚛</div><h2>{{ _('Welcome!') }}</h2><p>{{ _('Complete your transporter profile, KYC and bank details, then add drivers and vehicles for APMC approval.') }}</p>
     <a class="btn primary lg" href="{{ url_for('auth.onboarding') }}">{{ _('Complete registration') }}</a></div></div>
 {% else %}

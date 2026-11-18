@@ -19,7 +19,7 @@
   <a class="card stat" href="{{ safe_url('grievances.index') }}"><span class="label">{{ _('Open grievances') }}</span><span class="value">{{ k.open_grievances }}</span><span class="delta">{{ k.settlements_held }} {{ _('settlements on hold') }}</span></a>
 </div>
 
-<div class="grid g-2-1 mb">
+<div class="grid g-2-1 mb dash-charts">
   <div class="card"><div class="card-h"><h3>{{ _('Transaction value & arrivals — last 14 days') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="trend"></canvas></div></div></div>
   <div class="card"><div class="card-h"><h3>{{ _('Seals by status') }}</h3></div><div class="card-b"><div class="chart-box"><canvas id="seals"></canvas></div></div></div>
 </div>
@@ -27,7 +27,7 @@
 <div class="grid g2">
   {% if current_user.role == 'inspector' or d.my_inspections %}
   <div class="card"><div class="card-h"><h3>🔬 {{ _('My scheduled inspections') }}</h3></div>
-    {% if d.my_inspections or d.draft_inspections %}<table class="t">
+    {% if d.my_inspections or d.draft_inspections %}<table class="t list">
       {% for i in d.draft_inspections %}<tr><td><a href="{{ safe_url('quality.inspection', inspection_id=i.id) }}">{{ i.report_no }}</a></td><td>{{ i.lot.lot_no }}</td><td>{{ ui.badge(i.status) }}</td></tr>{% endfor %}
       {% for s in d.my_inspections %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=s.lot_id) }}">{{ s.lot.lot_no }}</a></td><td>{{ s.lot.commodity.name }} · {{ s.lot.farmer.village }}</td><td>{{ s.scheduled_at|dt }}</td></tr>{% endfor %}
     </table>{% else %}{{ ui.empty(_('No inspections scheduled.')) }}{% endif %}
@@ -35,12 +35,12 @@
   {% endif %}
 
   <div class="card"><div class="card-h"><h3>🌾 {{ _('Lots awaiting verification') }}</h3><a href="{{ safe_url('lots.index', status='SUBMITTED') }}" class="btn sm ghost">{{ _('All') }} →</a></div>
-    {% if d.pending_lots %}<table class="t">{% for l in d.pending_lots %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a></td><td>{{ l.farmer.full_name }}</td><td>{{ l.commodity.name }}</td><td class="num">{{ l.declared_qty }} {{ l.unit }}</td></tr>{% endfor %}</table>
+    {% if d.pending_lots %}<table class="t list">{% for l in d.pending_lots %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a></td><td>{{ l.farmer.full_name }}</td><td>{{ l.commodity.name }}</td><td class="num">{{ l.declared_qty }} {{ l.unit }}</td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('Nothing pending.')) }}{% endif %}
   </div>
 
   <div class="card"><div class="card-h"><h3>🔏 {{ _('Seal actions') }}</h3></div>
-    <table class="t">
+    <table class="t list">
       {% for l in d.sealable %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a></td><td>{{ _('Inspected – ready to seal') }}</td><td>{{ ui.badge('INSPECTED') }}</td></tr>{% endfor %}
       {% for s in d.to_activate %}<tr><td><a href="{{ safe_url('seals.detail', seal_id=s.seal_id) }}">{{ s.seal_id }}</a></td><td>{{ _('Verify / activate') }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}
       {% for s in d.listable %}<tr><td><a href="{{ safe_url('seals.detail', seal_id=s.seal_id) }}">{{ s.seal_id }}</a></td><td>{{ _('Active – create auction') }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}
@@ -49,17 +49,17 @@
   </div>
 
   <div class="card"><div class="card-h"><h3>🔨 {{ _('Auction results awaiting APMC approval') }}</h3></div>
-    {% if d.awaiting_auctions %}<table class="t">{% for a in d.awaiting_auctions %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=a.id) }}">{{ a.auction_no }}</a></td><td>{{ a.lot.commodity.name }}</td><td class="num">{{ a.winning_bid.amount|inr }}/{{ a.unit }}</td></tr>{% endfor %}</table>
+    {% if d.awaiting_auctions %}<table class="t list">{% for a in d.awaiting_auctions %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=a.id) }}">{{ a.auction_no }}</a></td><td>{{ a.lot.commodity.name }}</td><td class="num">{{ a.winning_bid.amount|inr }}/{{ a.unit }}</td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('None awaiting approval.')) }}{% endif %}
   </div>
 
   <div class="card"><div class="card-h"><h3>🚧 {{ _('Dispatch queue') }}</h3><a href="{{ safe_url('shipments.gate') }}" class="btn sm ghost">{{ _('Gate') }} →</a></div>
-    {% if d.dispatch_queue %}<table class="t">{% for s in d.dispatch_queue %}<tr><td><a href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a></td><td>{{ s.vehicle.reg_no }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}</table>
+    {% if d.dispatch_queue %}<table class="t list">{% for s in d.dispatch_queue %}<tr><td><a href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ s.shipment_no }}</a></td><td>{{ s.vehicle.reg_no }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('No consignments waiting.')) }}{% endif %}
   </div>
 
   <div class="card"><div class="card-h"><h3>💳 {{ _('Payments & settlements') }}</h3></div>
-    <table class="t">
+    <table class="t list">
       {% for o in d.unpaid_orders %}<tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a></td><td>{{ _('Awaiting buyer payment') }}</td><td class="num">{{ o.buyer_payable|inr }}</td></tr>{% endfor %}
       {% for s in d.held_settlements %}<tr><td><a href="{{ safe_url('orders.detail', order_id=s.order_id) }}">{{ s.settlement_no }}</a></td><td>{{ s.beneficiary_type }} · {{ s.hold_reason or s.failure_reason }}</td><td>{{ ui.badge(s.status) }}</td></tr>{% endfor %}
     </table>
@@ -67,7 +67,7 @@
   </div>
 
   <div class="card"><div class="card-h"><h3>🚨 {{ _('Recent fraud alerts') }}</h3></div>
-    {% if d.recent_alerts %}<table class="t">{% for a in d.recent_alerts %}<tr><td><a href="{{ safe_url('fraud.detail', alert_id=a.id) }}">{{ a.alert_no }}</a></td><td>{{ a.anomaly_type|replace('_',' ')|title }}<br><small>{{ a.entity_ref }}</small></td><td>{{ ui.badge(a.severity) }} <span class="mono">{{ a.risk_score }}</span></td></tr>{% endfor %}</table>
+    {% if d.recent_alerts %}<table class="t list">{% for a in d.recent_alerts %}<tr><td><a href="{{ safe_url('fraud.detail', alert_id=a.id) }}">{{ a.alert_no }}</a></td><td>{{ a.anomaly_type|replace('_',' ')|title }}<br><small>{{ a.entity_ref }}</small></td><td>{{ ui.badge(a.severity) }} <span class="mono">{{ a.risk_score }}</span></td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('No alerts.')) }}{% endif %}
   </div>
 </div>
@@ -84,13 +84,13 @@
   new Chart(document.getElementById('trend'), {data:{labels:t.labels, datasets:[
     {type:'bar', label:'{{ _("Gross value (₹)") }}', data:t.gtv, backgroundColor:brand+'cc', yAxisID:'y'},
     {type:'line', label:'{{ _("Lots registered") }}', data:t.arrivals, borderColor:accent, backgroundColor:accent, yAxisID:'y1', tension:.3}]},
-    options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, scales:{y:{beginAtZero:true}, y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, ticks:{precision:0}}}}});
+    options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{boxWidth:12, font:{size: window.innerWidth < 560 ? 10 : 12}}}}, scales:{x:{ticks:{maxRotation:60, autoSkip:true, maxTicksLimit: window.innerWidth < 560 ? 6 : 14}}, y:{beginAtZero:true}, y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, ticks:{precision:0}}}}});
   const ss = {{ d.seal_status|tojson }};
   const order = ['GENERATED','VERIFIED','ACTIVE','LISTED','AUCTIONED','SOLD','PAYMENT_AUTHORIZED','DISPATCHED','IN_TRANSIT','DELIVERED','COMPLETED','SUSPENDED','REVOKED'];
   const labels = order.filter(s => ss[s]);
   const palette = ['#94a3b8','#64748b','#22c55e','#0ea5e9','#6366f1','#a855f7','#eab308','#f97316','#fb923c','#14b8a6','#15803d','#ef4444','#7f1d1d'];
   new Chart(document.getElementById('seals'), {type:'doughnut', data:{labels:labels.map(s=>s.replace(/_/g,' ')), datasets:[{data:labels.map(s=>ss[s]), backgroundColor:labels.map(s=>palette[order.indexOf(s)])}]},
-    options:{maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{boxWidth:10, font:{size:11}}}}}});
+    options:{maintainAspectRatio:false, plugins:{legend:{position: window.innerWidth < 560 ? 'bottom' : 'right', labels:{boxWidth:10, font:{size:11}}}}}});
 })();
 </script>
 {% endblock %}

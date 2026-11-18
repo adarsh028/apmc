@@ -17,6 +17,11 @@
   </section>
   <section class="auth-panel">
     <div class="auth-card">
+      <div class="auth-mobile-head">
+        <div class="brand-row"><span class="logo">🔏</span><strong>APMC e-Seal</strong></div>
+        <p class="muted">{{ _('Seal at Source. Sell Remotely. Regulate Digitally.') }}</p>
+        <div class="row">{% for code, label in languages.items() %}<a class="btn sm" href="?lang={{ code }}">{{ label }}</a>{% endfor %}</div>
+      </div>
       {% include "macros/_flashes.html" %}
       {% block auth %}{% endblock %}
       <p class="muted mt" style="text-align:center;font-size:.78rem"><a href="{{ url_for('public.verify_lookup') }}">{{ _('Verify a produce seal') }}</a> · {{ _('Helpline') }} 1800-000-0000</p>

@@ -12,6 +12,6 @@
   <a class="btn primary mt" href="{{ safe_url('shipments.detail', shipment_id=s.id) }}">{{ _('Open trip') }} →</a>
 </div></div>
 {% else %}<div class="card">{{ ui.empty(_('No active trips.')) }}</div>{% endfor %}
-{% if d.history %}<div class="card"><div class="card-h"><h3>{{ _('Completed trips') }}</h3></div><table class="t">{% for s in d.history %}<tr><td>{{ s.shipment_no }}</td><td>{{ s.destination_label }}</td><td>{{ s.delivered_at|dt }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if d.history %}<div class="card"><div class="card-h"><h3>{{ _('Completed trips') }}</h3></div><table class="t list">{% for s in d.history %}<tr><td>{{ s.shipment_no }}</td><td>{{ s.destination_label }}</td><td>{{ s.delivered_at|dt }}</td></tr>{% endfor %}</table></div>{% endif %}
 {% endif %}
 {% endblock %}

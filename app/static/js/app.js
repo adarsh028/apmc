@@ -22,6 +22,37 @@
   };
   try { const t = localStorage.getItem("apmc-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) { /* ignore */ }
 
+  // responsive: off-canvas sidebar (mobile / tablet)
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.querySelector(".sidebar-backdrop");
+  const toggles = document.querySelectorAll("[data-sidebar-toggle]");
+  function setSidebar(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle("open", open);
+    document.body.classList.toggle("nav-open", open);
+    if (backdrop) backdrop.hidden = !open;
+    toggles.forEach((b) => b.setAttribute("aria-expanded", open ? "true" : "false"));
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-sidebar-toggle]")) { setSidebar(!sidebar.classList.contains("open")); return; }
+    if (e.target.closest("[data-sidebar-close]") || (e.target.closest(".sidebar a.nav") && window.matchMedia("(max-width: 900px)").matches)) setSidebar(false);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sidebar && sidebar.classList.contains("open")) setSidebar(false); });
+  window.matchMedia("(min-width: 901px)").addEventListener("change", (m) => { if (m.matches) setSidebar(false); });
+
+  // responsive: make every data table horizontally scrollable instead of overflowing the page
+  function wrapTables(root) {
+    (root || document).querySelectorAll("table.t").forEach((t) => {
+      const p = t.parentElement;
+      if (!p || p.classList.contains("table-wrap")) return;
+      const w = document.createElement("div");
+      w.className = "table-wrap";
+      p.insertBefore(w, t); w.appendChild(t);
+    });
+  }
+  APMC.wrapTables = wrapTables;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => wrapTables()); else wrapTables();
+
   // dropdowns
   document.addEventListener("click", function (e) {
     const dd = e.target.closest("[data-dropdown]");

@@ -9,7 +9,7 @@
 {% set has_kyc = kyc|selectattr('status','equalto','VERIFIED')|list|length > 0 %}
 {% set has_bank = banks|selectattr('verified')|list|length > 0 %}
 <div class="card mb"><div class="card-b">
-  <ul class="checklist" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">
+  <ul class="checklist steps-grid">
     <li><span class="ic {{ 'ok' if party else 'bad' }}">{{ '✓' if party else '1' }}</span> {{ _('Profile') }}</li>
     <li><span class="ic {{ 'ok' if has_kyc else 'bad' }}">{{ '✓' if has_kyc else '2' }}</span> {{ _('Government ID (KYC)') }}</li>
     <li><span class="ic {{ 'ok' if has_bank or current_user.role == 'buyer' and has_bank else 'bad' }}">{{ '✓' if has_bank else '3' }}</span> {{ _('Bank account') }}</li>

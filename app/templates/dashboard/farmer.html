@@ -3,7 +3,7 @@
 {% block title %}{{ _('Dashboard') }}{% endblock %}
 {% block content %}
 {% if d.profile_missing %}
-  <div class="card" style="max-width:640px;margin:2rem auto"><div class="card-b" style="text-align:center;padding:2rem">
+  <div class="card welcome-card"><div class="card-b welcome-body">
     <div style="font-size:2.5rem">👨‍🌾</div><h2>{{ _('Welcome!') }}</h2><p>{{ _('Complete your farmer profile, KYC and bank details to start selling through the APMC.') }}</p>
     <a class="btn primary lg" href="{{ url_for('auth.onboarding') }}">{{ _('Complete registration') }}</a></div></div>
 {% else %}
@@ -28,14 +28,14 @@
 
 <div class="grid g2">
   <div class="card"><div class="card-h"><h3>🌾 {{ _('My produce lots') }}</h3><a class="btn sm ghost" href="{{ safe_url('lots.index') }}">{{ _('All') }} →</a></div>
-    {% if d.recent_lots %}<table class="t">{% for l in d.recent_lots %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a><br><small>{{ l.commodity.local_name(current_locale) }}</small></td><td class="num">{{ l.quantity }} {{ l.unit }}</td><td>{{ ui.badge(l.status) }}</td></tr>{% endfor %}</table>
+    {% if d.recent_lots %}<table class="t list">{% for l in d.recent_lots %}<tr><td><a href="{{ safe_url('lots.detail', lot_id=l.id) }}">{{ l.lot_no }}</a><br><small>{{ l.commodity.local_name(current_locale) }}</small></td><td class="num">{{ l.quantity }} {{ l.unit }}</td><td>{{ ui.badge(l.status) }}</td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('No lots yet.')) }}{% endif %}
   </div>
   <div class="card"><div class="card-h"><h3>🔨 {{ _('My live auctions') }}</h3></div>
-    {% if d.live %}<table class="t">{% for a in d.live %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=a.id) }}">{{ a.auction_no }}</a></td><td class="num">{{ a.current_price|inr }}</td><td><span data-countdown="{{ a.end_at.isoformat() }}Z"></span></td></tr>{% endfor %}</table>
+    {% if d.live %}<table class="t list">{% for a in d.live %}<tr><td><a href="{{ safe_url('auctions.detail', auction_id=a.id) }}">{{ a.auction_no }}</a></td><td class="num">{{ a.current_price|inr }}</td><td><span data-countdown="{{ a.end_at.isoformat() }}Z"></span></td></tr>{% endfor %}</table>
     {% else %}{{ ui.empty(_('No live auctions.')) }}{% endif %}
   </div>
-  <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>🧾 {{ _('Recent sales') }}</h3></div>
+  <div class="card span-all"><div class="card-h"><h3>🧾 {{ _('Recent sales') }}</h3></div>
     {% if d.recent_orders %}<div class="table-wrap"><table class="t"><tr><th>{{ _('Order') }}</th><th>{{ _('Commodity') }}</th><th class="num">{{ _('Qty') }}</th><th class="num">{{ _('Price') }}</th><th class="num">{{ _('Net to you') }}</th><th>{{ _('Status') }}</th></tr>
       {% for o in d.recent_orders %}<tr><td><a href="{{ safe_url('orders.detail', order_id=o.id) }}">{{ o.order_no }}</a></td><td>{{ o.commodity.name }}</td><td class="num">{{ o.quantity }} {{ o.unit }}</td><td class="num">{{ o.unit_price|inr }}</td><td class="num">{{ o.farmer_net|inr }}</td><td>{{ ui.badge(o.status) }}</td></tr>{% endfor %}</table></div>
     {% else %}{{ ui.empty(_('No sales yet.')) }}{% endif %}

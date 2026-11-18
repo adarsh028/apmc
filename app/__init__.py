@@ -127,6 +127,20 @@ def _register_template_helpers(app):
     from app.utils.nav import build_nav
 
     app.jinja_env.globals["build_nav"] = build_nav
+
+    def asset_url(filename):
+        """Static URL versioned by file mtime so browsers/service worker never serve a stale CSS/JS."""
+        import os
+
+        from flask import url_for
+
+        try:
+            v = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+        except OSError:
+            v = 0
+        return url_for("static", filename=filename, v=v)
+
+    app.jinja_env.globals["asset_url"] = asset_url
     app.jinja_env.globals["has_endpoint"] = lambda ep: ep in app.view_functions
 
     def safe_url(endpoint, **values):
