@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Stock corrections') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Stock corrections'), _('Loss, damage, shrinkage or found stock. A second officer must approve - nothing changes before approval.'), [(_('Yard Trade'), url_for('yard.index'))]) }}
+{% if current_user.can('yard.stock_adjust') %}
+<form method="post" action="{{ url_for('yard.adjustment_new') }}" class="card mb" data-confirm="{{ _('Submit this correction for approval?') }}">
+  {{ ui.csrf() }}
+  <div class="card-h"><h2>{{ _('Request a correction') }}</h2></div>
+  <div class="card-b"><div class="form-grid cols-4">
+    {{ ui.field('lot_no', _('Lot'), type='select', options=lots|opts('lot_no','lot_no'), required=True, attrs='data-searchable aria-label="Lot"') }}
+    {{ ui.field('reason_code', _('Type'), type='select', options=reasons, required=True) }}
+    {{ ui.field('delta_qty', _('Quantity (±quintal)'), type='number', required=True, attrs='step="0.001"', hint=_('Negative reduces stock')) }}
+    {{ ui.field('reason', _('Reason'), required=True) }}
+  </div></div>
+  <div class="card-f"><button class="btn primary" type="submit">{{ _('Submit for approval') }}</button></div>
+</form>
+{% endif %}
+<div class="tabs">
+  <a href="{{ url_for('yard.adjustments_list') }}" class="{{ 'active' if not request.args.get('status') }}">{{ _('All') }}</a>
+  {% for s in ['PENDING','APPROVED','REJECTED'] %}<a href="{{ url_for('yard.adjustments_list', status=s) }}" class="{{ 'active' if request.args.get('status') == s }}">{{ s|title }}</a>{% endfor %}
+</div>
+<div class="card">
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('No.') }}</th><th>{{ _('Lot') }}</th><th class="num">{{ _('Quantity') }}</th><th>{{ _('Reason') }}</th><th>{{ _('Requested by') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+    {% for a in page.items %}
+    <tr><td>{{ a.adj_no }}</td><td><a href="{{ url_for('yard.lot_detail', lot_no=a.lot.lot_no) }}">{{ a.lot.lot_no }}</a></td>
+      <td class="num {{ 'num-neg' if a.delta_qty < 0 else 'num-pos' }}">{{ y.q(a.delta_qty) }}</td><td>{{ a.reason_code }}: {{ a.reason }}</td>
+      <td>{{ a.requested_by.full_name }}<br><small>{{ a.created_at|dt }}</small></td><td>{{ ui.badge(a.status) }}{% if a.decision_note %}<br><small>{{ a.decision_note }}</small>{% endif %}</td>
+      <td>{% if a.status == 'PENDING' and current_user.can('yard.stock_approve') and a.requested_by_id != current_user.id %}
+        {{ ui.confirm_form(url_for('yard.adjustment_decide', adj_id=a.id), _('Approve'), 'btn sm primary', _('Approve this stock correction? Inventory will change.'), fields={'decision': 'approve'}) }}
+        {{ ui.confirm_form(url_for('yard.adjustment_decide', adj_id=a.id), _('Reject'), 'btn sm', _('Reject this correction?'), fields={'decision': 'reject'}, reason=True) }}
+        {% elif a.status == 'PENDING' and a.requested_by_id == current_user.id %}<small class="muted">{{ _('Needs a second approver') }}</small>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No stock corrections.')) }}{% endif %}
+</div>
+{% endblock %}

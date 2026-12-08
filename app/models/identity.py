@@ -70,12 +70,14 @@ class User(UserMixin, TimestampMixin, SerializeMixin, db.Model):
 
     @property
     def party(self):
-        """The farmer/buyer/transporter/driver profile linked to this user."""
+        """The farmer/buyer/transporter/driver/commission-agent profile linked to this user."""
         from app.models.buyer import Buyer
         from app.models.farmer import Farmer
         from app.models.transport import Driver, Transporter
+        from app.models.yard import CommissionAgent
 
-        model = {"farmer": Farmer, "buyer": Buyer, "transporter": Transporter, "driver": Driver}.get(self.role)
+        model = {"farmer": Farmer, "buyer": Buyer, "transporter": Transporter, "driver": Driver,
+                 "commission_agent": CommissionAgent}.get(self.role)
         if model is None:
             return None
         return model.query.filter_by(user_id=self.id).first()

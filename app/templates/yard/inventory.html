@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Yard stock') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Yard stock'), _('Whose commodity is in the APMC, how much, and under whose custody'), [(_('Yard Trade'), url_for('yard.index'))]) %}
+  <a class="btn" href="{{ url_for('yard.lots_list') }}">🌾 {{ _('Lots') }}</a>
+{% endcall %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+  {{ ui.stat(_('Physical stock in APMC'), y.q(totals.physical), accent=True) }}
+  {{ ui.stat(_('Inward base'), y.q(totals.base_qty), _('verified, else estimated')) }}
+  {{ ui.stat(_('Approved net adjustments'), y.q(totals.net_adjustment)) }}
+  {{ ui.stat(_('Dispatched + returned'), y.q(totals.dispatched + totals.returned)) }}
+</div>
+<div class="card mt"><div class="card-b">{{ y.buckets(totals) }}{{ y.bar(totals) }}
+  <small class="muted">{{ _('Inward base + approved net adjustments = physical stock + dispatched + returned') }}</small>
+  {% if discrepancies %}<div class="alert danger mt-s">{{ discrepancies }} {{ _('lot(s) on this page do not reconcile') }}</div>{% endif %}
+</div></div>
+{% set fl = [('commodity', commodities|opts('id','name')), ('location', locations|opts('id','label'))] %}
+{% if agents %}{% set fl = fl + [('agent', agents|opts('id','business_name'))] %}{% endif %}
+{% if farmers %}{% set fl = fl + [('farmer', farmers|opts('id','full_name'))] %}{% endif %}
+<div class="card mt">
+  {% call ui.search_bar(_('Lot no., farmer…'), fl) %}{% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Lot'), 'lot') }}<th>{{ _('Farmer') }}</th><th>{{ _('Commodity') }}</th><th>{{ _('Agent') }}</th><th>{{ _('Location') }}</th><th>{{ _('Basis') }}</th>
+      <th class="num">{{ _('Base') }}</th><th class="num">{{ _('Unsold') }}</th><th class="num">{{ _('Reserved') }}</th><th class="num">{{ _('Sold · wt') }}</th><th class="num">{{ _('Sold · disp') }}</th>
+      <th class="num">{{ _('Dispatched') }}</th><th class="num">{{ _('Returned') }}</th><th class="num">{{ _('Adj.') }}</th><th class="num">{{ _('In APMC') }}</th><th class="num">Δ</th></tr>
+    {% for b in page.items %}{% set l = b.lot %}
+    <tr>
+      <td><a href="{{ url_for('yard.lot_detail', lot_no=l.lot_no) }}"><strong>{{ l.lot_no }}</strong></a></td>
+      <td>{{ l.farmer.full_name }}</td><td>{{ l.commodity.local_name(current_locale) }}</td><td>{{ l.agent.business_name }}</td>
+      <td>{{ l.location.code if l.location else '–' }}</td>
+      <td>{% if b.base_is_verified %}<span class="badge ok">{{ _('Verified') }}</span>{% else %}<span class="badge warn" title="{{ _('Provisional: based on the gate estimate') }}">{{ _('Estimated') }}</span>{% endif %}</td>
+      <td class="num">{{ y.q(b.base_qty, '') }}</td><td class="num">{{ y.q(b.unsold, '') }}</td><td class="num">{{ y.q(b.reserved, '') }}</td>
+      <td class="num">{{ y.q(b.sold_pending_weighment, '') }}</td><td class="num">{{ y.q(b.sold_pending_dispatch, '') }}</td>
+      <td class="num">{{ y.q(b.dispatched, '') }}</td><td class="num">{{ y.q(b.returned, '') }}</td><td class="num">{{ y.q(b.net_adjustment, '') }}</td>
+      <td class="num"><strong>{{ y.q(b.physical, '') }}</strong></td>
+      <td class="num {{ 'num-neg' if b.discrepancy != 0 }}">{{ '✓' if b.discrepancy == 0 else y.q(b.discrepancy, '') }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No stock matches the filters.')) }}{% endif %}
+</div>
+{% endblock %}

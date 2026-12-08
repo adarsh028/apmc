@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ a.business_name }}{% endblock %}
+{% block content %}
+{% call ui.page_head(a.business_name, a.agent_code, [(_('Commission agents'), url_for('agents.index'))]) %}
+  {{ ui.badge(a.status) }}<a class="btn" href="{{ url_for('agents.edit', agent_id=a.id) }}">✏️ {{ _('Edit') }}</a>
+{% endcall %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  <div class="card"><div class="card-h"><h2>{{ _('Registration') }}</h2></div><div class="card-b">
+    {{ ui.kv([(_('Contact'), a.contact_name), (_('Mobile'), a.mobile), (_('Email'), a.email), (_('Login'), a.user.username if a.user else '-'),
+              (_('Licence'), a.licence_no), (_('Valid'), (a.licence_valid_from|d if a.licence_valid_from else '') ~ ' → ' ~ (a.licence_valid_to|d)),
+              (_('Eligible to hold stock'), _('Yes') if a.eligible else _('No - status or licence')), (_('Note'), a.status_reason)]) }}
+    {% if not a.licence_valid() %}<div class="alert danger mt-s">{{ _('The licence has expired.') }}</div>{% endif %}
+  </div>
+  <div class="card-f row">
+    {% if a.status == 'PENDING' %}{{ ui.confirm_form(url_for('agents.set_status', agent_id=a.id), _('Approve'), 'btn sm primary', _('Approve this agent?'), fields={'status': 'APPROVED'}) }}
+      {{ ui.confirm_form(url_for('agents.set_status', agent_id=a.id), _('Reject'), 'btn sm', _('Reject this agent?'), fields={'status': 'REJECTED'}, reason=True) }}
+    {% elif a.status == 'APPROVED' %}{{ ui.confirm_form(url_for('agents.set_status', agent_id=a.id), _('Suspend'), 'btn sm danger', _('Suspend this agent? They cannot receive new stock.'), fields={'status': 'SUSPENDED'}, reason=True) }}
+    {% elif a.status == 'SUSPENDED' %}{{ ui.confirm_form(url_for('agents.set_status', agent_id=a.id), _('Reinstate'), 'btn sm primary', _('Reinstate this agent?'), fields={'status': 'APPROVED'}) }}
+    {% elif a.status == 'REJECTED' %}{{ ui.confirm_form(url_for('agents.set_status', agent_id=a.id), _('Re-open'), 'btn sm', _('Move back to pending?'), fields={'status': 'PENDING'}) }}{% endif %}
+  </div></div>
+  <div class="card"><div class="card-h"><h2>{{ _('Stock in custody') }}</h2></div><div class="card-b">
+    <div class="stat-big">{{ y.q(stock) }}</div><small class="muted">{{ _('estimated share of available lots') }}</small>
+    <div class="mt-s">{% for l in lots[:8] %}<a class="mono" href="{{ url_for('yard.lot_detail', lot_no=l.lot_no) }}">{{ l.lot_no }}</a>{{ ', ' if not loop.last }}{% else %}{{ _('No lots in custody.') }}{% endfor %}</div>
+  </div></div>
+</div>
+<div class="card mt"><div class="card-h"><h2>{{ _('Authorised yard locations') }}</h2></div>
+  {% if assignments %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Location') }}</th><th>{{ _('From') }}</th><th>{{ _('Until') }}</th><th>{{ _('State') }}</th><th></th></tr>
+    {% for al in assignments %}{% set live = al.valid_from <= today and (al.valid_to is none or al.valid_to >= today) %}
+    <tr><td>{{ al.location.label }}</td><td>{{ al.valid_from|d }}</td><td>{{ al.valid_to|d if al.valid_to else _('open-ended') }}</td>
+      <td>{{ ui.badge('ACTIVE' if live else 'EXPIRED', _('Active') if live else _('Ended')) }}</td>
+      <td>{% if live %}{{ ui.confirm_form(url_for('agents.revoke', agent_id=a.id, al_id=al.id), _('Revoke'), 'btn sm', _('Revoke this authorisation?')) }}{% endif %}</td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No locations authorised yet - the agent cannot receive stock.')) }}{% endif %}
+  <form method="post" action="{{ url_for('agents.authorize', agent_id=a.id) }}" class="card-f row">
+    {{ ui.csrf() }}
+    <select name="location_id" required aria-label="{{ _('Location') }}" style="max-width:260px"><option value="">— {{ _('Authorise a location') }} —</option>{% for l in all_locs %}<option value="{{ l.id }}">{{ l.label }}</option>{% endfor %}</select>
+    <input type="date" name="valid_from" aria-label="{{ _('Valid from') }}"><input type="date" name="valid_to" aria-label="{{ _('Valid until') }}">
+    <button class="btn primary sm" type="submit">{{ _('Authorise') }}</button>
+  </form>
+</div>
+{% endblock %}

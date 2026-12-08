@@ -321,3 +321,18 @@ a.card.stat:hover{text-decoration:none;border-color:var(--brand-500)}
   .card-h h3{font-size:.95rem}
 }
 
+
+/* ---- Yard Trade ---- */
+.qty-bar{display:flex;height:.7rem;border-radius:999px;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);margin:.5rem 0}
+.qty-bar span{min-width:3px}
+.qty-bar .s-unsold{background:var(--ok)} .qty-bar .s-reserved{background:var(--warn)} .qty-bar .s-spw{background:var(--info)}
+.qty-bar .s-spd{background:color-mix(in srgb,var(--info) 55%,var(--ok))} .qty-bar .s-disp{background:var(--muted,#8a94a6)} .qty-bar .s-ret{background:var(--bad)}
+.select-filter{margin-bottom:.3rem}
+.repeat-row{border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem;margin-bottom:.75rem;background:var(--surface-2)}
+.repeat-row .row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.form-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.form-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.form-grid.cols-3,.form-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.form-grid.cols-3,.form-grid.cols-4{grid-template-columns:1fr}}
+.passcard{border:2px dashed var(--border);border-radius:var(--radius);padding:1rem}
+.num-neg{color:var(--bad)} .num-pos{color:var(--ok)}

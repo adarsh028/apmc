@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ lot.lot_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(lot.lot_no, lot.commodity.local_name(current_locale) ~ (' · ' ~ lot.variety.name if lot.variety else ''), [(_('Yard lots'), url_for('yard.lots_list'))]) %}
+  {{ ui.badge(lot.status) }}
+{% endcall %}
+{% set can_lot = current_user.can('yard.lot') and lot.status == 'AVAILABLE' %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <div class="card"><div class="card-h"><h2>{{ _('Ownership & custody') }}</h2></div><div class="card-b">
+    {{ ui.kv([(_('Farmer (owner)'), lot.farmer.full_name ~ ' · ' ~ lot.farmer.farmer_code), (_('Commission agent (custody)'), lot.agent.business_name),
+              (_('Yard location'), lot.location.label if lot.location else '-'), (_('Grade'), lot.grade.code if lot.grade else '-'),
+              (_('Bags'), lot.bags), (_('Days in storage'), lot.days_in_storage)]) }}
+  </div></div>
+  <div class="card"><div class="card-h"><h2>{{ _('Traceability') }}</h2></div><div class="card-b">
+    <table class="kv">
+      <tr><th>{{ _('Inward gate pass') }}</th><td><a href="{{ url_for('yard.inward_detail', pass_no=lot.gate_pass.pass_no) }}">{{ lot.gate_pass.pass_no }}</a></td></tr>
+      <tr><th>{{ _('Vehicle') }}</th><td>{{ lot.gate_pass.vehicle_reg_no }}</td></tr>
+      <tr><th>{{ _('Created') }}</th><td>{{ lot.created_at|dt }}</td></tr>
+      <tr><th>{{ _('Split from') }}</th><td>{% if lot.parent %}<a href="{{ url_for('yard.lot_detail', lot_no=lot.parent.lot_no) }}">{{ lot.parent.lot_no }}</a>{% else %}–{% endif %}</td></tr>
+      <tr><th>{{ _('Split into') }}</th><td>{% for c in children %}<a href="{{ url_for('yard.lot_detail', lot_no=c.lot_no) }}">{{ c.lot_no }}</a>{{ ', ' if not loop.last }}{% else %}–{% endfor %}</td></tr>
+    </table>
+  </div></div>
+  <div class="card"><div class="card-h"><h2>{{ _('Quantity') }}</h2></div><div class="card-b">
+    {{ ui.kv([(_('Estimated at gate'), y.q(lot.estimated_qty)), (_('Verified'), y.q(lot.verified_qty) if lot.verified_qty is not none else _('Not verified yet')),
+              (_('Basis'), _('Verified') if bal.base_is_verified else _('Estimated (provisional)')), (_('Approved adjustments'), y.q(bal.net_adjustment))]) }}
+    {% if bal.discrepancy != 0 %}<div class="alert danger mt-s">{{ _('Inventory discrepancy') }}: {{ y.q(bal.discrepancy) }}</div>{% endif %}
+  </div></div>
+</div>
+
+<div class="card mt">
+  <div class="card-h"><h2>{{ _('Stock position') }}</h2><strong>{{ _('In APMC now') }}: {{ y.q(bal.physical) }}</strong></div>
+  <div class="card-b">{{ y.buckets(bal.bucket_values) }}{{ y.bar(bal.bucket_values) }}</div>
+</div>
+
+{% if can_lot or (current_user.can('yard.weigh') and lot.status == 'AVAILABLE') %}
+<div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <form method="post" action="{{ url_for('yard.lot_verify', lot_no=lot.lot_no) }}" class="card" data-confirm="{{ _('Record this verified quantity? The difference to the estimate is booked in the stock ledger.') }}">
+    {{ ui.csrf() }}{{ y.idem() }}
+    <div class="card-h"><h2>{{ _('Verify quantity') }}</h2></div>
+    <div class="card-b">
+      {{ ui.field('verified_qty', _('Verified quantity (quintal)'), type='number', value=lot.verified_qty, required=True, attrs='step="0.001" min="0.001"', hint=_('Replaces the estimate as the basis; the estimate itself is kept.')) }}
+      {{ ui.field('reason', _('Note'), value='Inward verification weighment') }}
+    </div>
+    <div class="card-f"><button class="btn primary" type="submit">{{ _('Record verified quantity') }}</button></div>
+  </form>
+  {% if can_lot %}
+  <form method="post" action="{{ url_for('yard.lot_transfer', lot_no=lot.lot_no) }}" class="card" data-confirm="{{ _('Move this lot?') }}">
+    {{ ui.csrf() }}{{ y.idem() }}
+    <div class="card-h"><h2>{{ _('Transfer location / custody') }}</h2></div>
+    <div class="card-b">
+      {{ ui.field('location_id', _('New yard location'), type='select', value=lot.location_id, options=locations|opts('id','label')) }}
+      {% if can_agent_change %}{{ ui.field('agent_id', _('Commission agent'), type='select', value=lot.agent_id, options=agents|opts('id','business_name'), hint=_('The new agent must be authorised at the chosen location')) }}{% endif %}
+      {{ ui.field('reason', _('Reason'), required=True) }}
+    </div>
+    <div class="card-f"><button class="btn primary" type="submit">{{ _('Transfer') }}</button></div>
+  </form>
+  <form method="post" action="{{ url_for('yard.lot_quality', lot_no=lot.lot_no) }}" class="card">
+    {{ ui.csrf() }}
+    <div class="card-h"><h2>{{ _('Variety & grade') }}</h2></div>
+    <div class="card-b">
+      {{ ui.field('variety_id', _('Variety'), type='select', value=lot.variety_id, options=varieties|opts('id','name')) }}
+      {{ ui.field('grade_id', _('Grade'), type='select', value=lot.grade_id, options=grades|opts) }}
+    </div>
+    <div class="card-f"><button class="btn" type="submit">{{ _('Save') }}</button></div>
+  </form>
+  {% endif %}
+</div>
+{% if can_lot %}
+<form method="post" action="{{ url_for('yard.lot_split', lot_no=lot.lot_no) }}" class="card mt" data-confirm="{{ _('Split this lot? Ownership and the inward reference are preserved on every new lot.') }}">
+  {{ ui.csrf() }}{{ y.idem() }}
+  <div class="card-h"><h2>{{ _('Split lot') }}</h2><small class="muted">{{ _('Only unsold stock can be split off (available') }} {{ y.q(bal.unsold) }}); {{ _('the parent keeps the remainder') }}</small></div>
+  {% macro part(i) %}
+  <div class="repeat-row" data-repeat-row>
+    <div class="row-head"><strong>{{ _('New lot') }} <span data-row-no></span></strong><button type="button" class="btn sm ghost" data-repeat-remove>✕</button></div>
+    <div class="form-grid cols-4">
+      <div class="field"><label>{{ _('Quantity (quintal)') }} <span class="req">*</span></label><input type="number" step="0.001" min="0.001" name="part_{{ i }}_qty" required></div>
+      <div class="field"><label>{{ _('Variety') }}</label><select name="part_{{ i }}_variety_id"><option value="">{{ _('Same as parent') }}</option>{% for v in varieties %}<option value="{{ v.id }}">{{ v.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Grade') }}</label><select name="part_{{ i }}_grade_id"><option value="">{{ _('Same as parent') }}</option>{% for g in grades %}<option value="{{ g.id }}">{{ g }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Bags') }}</label><input type="number" min="0" step="1" name="part_{{ i }}_bags"></div>
+    </div>
+  </div>
+  {% endmacro %}
+  <div class="card-b" data-repeat data-next="1" data-min="1">
+    <template data-repeat-template>{{ part('__i__') }}</template>
+    <div data-repeat-rows>{{ part(0) }}</div>
+    <button type="button" class="btn" data-repeat-add>➕ {{ _('Another lot') }}</button>
+    {{ ui.field('reason', _('Reason for splitting'), required=True, cls='mt', hint=_('e.g. different variety / quality grade')) }}
+  </div>
+  <div class="card-f"><button class="btn primary" type="submit" {{ 'disabled' if bal.unsold <= 0 }}>{{ _('Split lot') }}</button></div>
+</form>
+{% endif %}
+{% endif %}
+
+<div class="card mt"><div class="card-h"><h2>{{ _('Custody & location history') }}</h2></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('When') }}</th><th>{{ _('Event') }}</th><th>{{ _('Agent') }}</th><th>{{ _('Location') }}</th><th>{{ _('By') }}</th><th>{{ _('Reason') }}</th></tr>
+    {% for h in custody %}<tr><td>{{ h.created_at|dt }}</td><td>{{ h.event|replace('_',' ')|title }}</td>
+      <td>{% if h.from_agent and h.from_agent_id != h.to_agent_id %}{{ h.from_agent.business_name }} → {% endif %}{{ h.to_agent.business_name if h.to_agent else '–' }}</td>
+      <td>{% if h.from_location and h.from_location_id != h.to_location_id %}{{ h.from_location.code }} → {% endif %}{{ h.to_location.code if h.to_location else '–' }}</td>
+      <td>{{ h.user.full_name if h.user else '–' }}</td><td>{{ h.reason or '' }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+<div class="card mt"><div class="card-h"><h2>{{ _('Inventory ledger') }}</h2><small class="muted">{{ _('Append-only: every stock movement with its source, user and reason') }}</small></div>
+  {% if ledger %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('When') }}</th><th>{{ _('Type') }}</th><th>{{ _('From → To') }}</th><th class="num">{{ _('Qty') }}</th><th>{{ _('Source') }}</th><th>{{ _('By') }}</th><th>{{ _('Reason') }}</th></tr>
+    {% for t in ledger %}<tr><td>{{ t.created_at|dt }}</td><td>{{ t.txn_type|replace('_',' ')|title }}</td>
+      <td>{{ (t.from_bucket or '–')|replace('_',' ') }} → {{ (t.to_bucket or '–')|replace('_',' ') }}</td>
+      <td class="num {{ 'num-neg' if t.qty < 0 }}">{{ y.q(t.qty) }}</td><td>{{ t.source_type or '' }}{{ ' #' ~ t.source_id if t.source_id }}</td>
+      <td>{{ t.user.full_name if t.user else '–' }}</td><td>{{ t.reason or '' }}</td></tr>{% endfor %}
+  </table></div>{% else %}{{ ui.empty(_('No movements yet.')) }}{% endif %}
+</div>
+{% if adjustments %}
+<div class="card mt"><div class="card-h"><h2>{{ _('Stock corrections') }}</h2></div>
+  <div class="table-wrap"><table class="t"><tr><th>{{ _('No.') }}</th><th class="num">{{ _('Quantity') }}</th><th>{{ _('Reason') }}</th><th>{{ _('Status') }}</th></tr>
+    {% for a in adjustments %}<tr><td>{{ a.adj_no }}</td><td class="num {{ 'num-neg' if a.delta_qty < 0 }}">{{ y.q(a.delta_qty) }}</td><td>{{ a.reason_code }}: {{ a.reason }}</td><td>{{ ui.badge(a.status) }}</td></tr>{% endfor %}
+  </table></div></div>
+{% endif %}
+{% endblock %}

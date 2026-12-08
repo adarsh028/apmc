@@ -30,7 +30,7 @@ def create_staff_user(admin, data):
     if role not in Role.ALL:
         raise ValidationError("Invalid role")
     apmc_id = int(data["apmc_id"]) if data.get("apmc_id") else None
-    if role in Role.STAFF and role != Role.ADMIN and not apmc_id:
+    if (role in Role.STAFF or role in Role.YARD) and role != Role.ADMIN and not apmc_id:
         raise ValidationError("APMC staff must be assigned to an APMC")
     temp = data.get("password") or ("Tmp@" + secrets.token_hex(4) + "A1")
     u = auth_service.register({**data, "password": temp}, role=role, created_by=admin, apmc_id=apmc_id)

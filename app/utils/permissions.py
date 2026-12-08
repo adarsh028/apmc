@@ -15,8 +15,13 @@ class Role:
     ACCOUNTS = "accounts"
     AUDITOR = "auditor"
     ADMIN = "admin"
+    # Yard Trade roles (physical market-yard lifecycle)
+    COMMISSION_AGENT = "commission_agent"
+    GATE_OPERATOR = "gate_operator"
+    WEIGHMENT_OPERATOR = "weighment_operator"
 
-    ALL = [FARMER, BUYER, TRANSPORTER, DRIVER, APMC_OFFICER, INSPECTOR, ACCOUNTS, AUDITOR, ADMIN]
+    ALL = [FARMER, BUYER, TRANSPORTER, DRIVER, APMC_OFFICER, INSPECTOR, ACCOUNTS, AUDITOR, ADMIN,
+           COMMISSION_AGENT, GATE_OPERATOR, WEIGHMENT_OPERATOR]
     LABELS = {
         FARMER: "Farmer",
         BUYER: "Buyer / Trader",
@@ -27,9 +32,14 @@ class Role:
         ACCOUNTS: "Accounts Officer",
         AUDITOR: "Auditor",
         ADMIN: "System Administrator",
+        COMMISSION_AGENT: "Commission Agent",
+        GATE_OPERATOR: "Gate Operator",
+        WEIGHMENT_OPERATOR: "Weighment Operator",
     }
     SELF_REGISTER = [FARMER, BUYER, TRANSPORTER]
     STAFF = [APMC_OFFICER, INSPECTOR, ACCOUNTS, AUDITOR, ADMIN]
+    # Yard roles are APMC-bound but deliberately NOT in STAFF: the e-Seal screens keyed on STAFF stay closed to them.
+    YARD = [COMMISSION_AGENT, GATE_OPERATOR, WEIGHMENT_OPERATOR]
 
 
 # Default permission matrix; persisted to RolePermission and editable by admin.
@@ -68,11 +78,35 @@ PERMISSIONS = {
     "document.verify": "Verify documents",
     "audit.view": "View audit trail",
     "admin.system": "System administration",
+    # ---- Yard Trade
+    "yard.view": "View yard trade records (agents and farmers see only their own)",
+    "yard.inward": "Register inward gate passes and allocate agents / yard locations",
+    "yard.lot": "Manage yard lots (split, transfer custody / location, verify quantity)",
+    "yard.auction": "Create and run yard auctions, record sales",
+    "yard.bid": "Place bids in yard auctions",
+    "yard.weigh": "Record sale weighments",
+    "yard.weigh_approve": "Approve weighment differences beyond tolerance",
+    "yard.dispatch": "Create transport dispatches and outward gate passes",
+    "yard.exit_verify": "Verify vehicles at the exit gate",
+    "yard.return": "Process farmer returns of unsold stock",
+    "yard.stock_adjust": "Request stock corrections",
+    "yard.stock_approve": "Approve stock corrections (maker-checker)",
+    "yard.payment": "Record buyer payments and reversals",
+    "yard.settle": "Settle farmers",
+    "yard.solvency": "Manage solvency, deposits and limits",
+    "yard.charges": "Configure the charge master",
+    "agent.manage": "Register / approve commission agents and yard locations",
 }
 
+YARD_OFFICER_PERMISSIONS = [
+    "yard.view", "yard.inward", "yard.lot", "yard.auction", "yard.weigh", "yard.weigh_approve", "yard.dispatch",
+    "yard.exit_verify", "yard.return", "yard.stock_adjust", "yard.stock_approve", "yard.solvency", "yard.charges",
+    "agent.manage",
+]
+
 DEFAULT_ROLE_PERMISSIONS = {
-    Role.FARMER: ["lot.register", "grievance.file", "payment.pay"],
-    Role.BUYER: ["auction.bid", "payment.pay", "grievance.file", "delivery.confirm"],
+    Role.FARMER: ["lot.register", "grievance.file", "payment.pay", "yard.view"],
+    Role.BUYER: ["auction.bid", "payment.pay", "grievance.file", "delivery.confirm", "yard.bid"],
     Role.TRANSPORTER: ["shipment.confirm", "tracking.update", "grievance.file", "seal.scan"],
     Role.DRIVER: ["tracking.update", "seal.scan"],
     Role.APMC_OFFICER: [
@@ -81,10 +115,14 @@ DEFAULT_ROLE_PERMISSIONS = {
         "auction.manage", "auction.approve", "sale.manage", "shipment.assign", "dispatch.authorize",
         "fraud.review", "ledger.view", "compliance.manage", "grievance.manage", "report.view",
         "report.approve", "document.verify", "audit.view", "lot.register",
-    ],
+    ] + YARD_OFFICER_PERMISSIONS,
     Role.INSPECTOR: ["inspection.perform", "seal.issue", "seal.scan", "lot.verify", "document.verify", "report.view"],
-    Role.ACCOUNTS: ["payment.manage", "sale.manage", "report.view", "ledger.view"],
-    Role.AUDITOR: ["audit.view", "ledger.view", "report.view", "fraud.review", "compliance.manage"],
+    Role.ACCOUNTS: ["payment.manage", "sale.manage", "report.view", "ledger.view",
+                    "yard.view", "yard.payment", "yard.settle", "yard.solvency", "yard.charges"],
+    Role.AUDITOR: ["audit.view", "ledger.view", "report.view", "fraud.review", "compliance.manage", "yard.view"],
+    Role.COMMISSION_AGENT: ["yard.view", "yard.lot", "yard.auction", "yard.return", "yard.payment", "yard.settle"],
+    Role.GATE_OPERATOR: ["yard.view", "yard.inward", "yard.exit_verify"],
+    Role.WEIGHMENT_OPERATOR: ["yard.view", "yard.weigh"],
     Role.ADMIN: list(PERMISSIONS.keys()),
 }
 

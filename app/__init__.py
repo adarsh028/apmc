@@ -206,7 +206,8 @@ def _register_template_helpers(app):
     def status_class(value):
         v = (value or "").upper()
         if v in ("APPROVED", "VERIFIED", "ACTIVE", "SUCCESS", "PAID", "COMPLETED", "DELIVERED", "PASS", "VALID",
-                 "CONFIRMED", "SETTLED", "CLOSED", "RESOLVED", "FINAL", "HELD", "RELEASED", "LIVE", "WON", "DONE"):
+                 "CONFIRMED", "SETTLED", "CLOSED", "RESOLVED", "FINAL", "HELD", "RELEASED", "LIVE", "WON", "DONE",
+                 "RECEIVED", "AVAILABLE"):
             return "ok"
         if v in ("REJECTED", "FAILED", "REVOKED", "BLACKLISTED", "SUSPENDED", "CANCELLED", "FAIL", "INVALID",
                  "MISMATCH", "CRITICAL", "HIGH", "DISPUTED", "DISCREPANCY", "NOT_FOUND", "NO_SALE", "EXPIRED", "LOST",
@@ -214,7 +215,7 @@ def _register_template_helpers(app):
             return "bad"
         if v in ("PENDING", "SUBMITTED", "DRAFT", "SCHEDULED", "OPEN", "UNDER_REVIEW", "AWAITING_FARMER",
                  "AWAITING_APMC", "PAYMENT_PENDING", "ASSIGNED", "MEDIUM", "PROCESSING", "INITIATED", "IN_TRANSIT",
-                 "INSPECTION_SCHEDULED", "INVESTIGATING", "HEARING", "APPEALED", "ISSUED"):
+                 "INSPECTION_SCHEDULED", "INVESTIGATING", "HEARING", "APPEALED", "ISSUED", "REGISTERED"):
             return "warn"
         return "info"
 

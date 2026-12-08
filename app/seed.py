@@ -60,6 +60,12 @@ COMMODITIES = [
      [("MOISTURE", "Moisture", 0, 30, False, False), ("FOREIGN", "Foreign matter", 0, 20, False, False),
       ("BROKEN", "Shrivelled & broken", 0, 30, False, False)],
      {"FAQ": (1, {"MOISTURE": 12, "FOREIGN": 0.75, "BROKEN": 6}), "B": (2, {"MOISTURE": 14, "FOREIGN": 2, "BROKEN": 10})}),
+    ("RIC", "Rice", "चावल", "तांदूळ", "CEREAL", 2300, ["Basmati", "Sona Masuri", "Kolam"],
+     [("MOISTURE", "Moisture", 0, 30, False, False), ("BROKEN", "Broken grains", 0, 30, False, False)],
+     {"FAQ": (1, {"MOISTURE": 14, "BROKEN": 5}), "B": (2, {"MOISTURE": 16, "BROKEN": 10})}),
+    ("JWR", "Jowar (Sorghum)", "ज्वार", "ज्वारी", "CEREAL", 3371, ["Maldandi", "Hybrid"],
+     [("MOISTURE", "Moisture", 0, 30, False, False), ("FOREIGN", "Foreign matter", 0, 20, False, False)],
+     {"FAQ": (1, {"MOISTURE": 12, "FOREIGN": 2}), "B": (2, {"MOISTURE": 14, "FOREIGN": 4})}),
     ("ONI", "Onion", "प्याज", "कांदा", "VEGETABLE", None, ["Red Nashik", "Pusa Red"],
      [("SIZE", "Bulb size (mm)", 10, 100, True, False), ("DAMAGE", "Damaged / sprouted", 0, 50, False, False)],
      {"A": (1, {"SIZE": 55, "DAMAGE": 2}), "B": (2, {"SIZE": 45, "DAMAGE": 5}), "C": (3, {"SIZE": 35, "DAMAGE": 10})}),
@@ -413,4 +419,7 @@ def run_all(with_samples=True):
     farmers, buyers, t = seed_users(apmc)
     if with_samples:
         seed_lifecycle_samples(apmc, farmers, buyers, t)
+    from app.seed_yard import seed_yard
+
+    seed_yard(apmc, farmers, with_samples=with_samples)
     db.session.commit()

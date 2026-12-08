@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ gp.pass_no }}{% endblock %}
+{% block content %}
+{% call ui.page_head(gp.pass_no, _('Inward gate pass'), [(_('Gate inward'), url_for('yard.inward_list'))]) %}
+  {{ ui.badge(gp.status) }}
+  <button type="button" class="btn" onclick="window.print()">🖨️ {{ _('Print gate pass') }}</button>
+{% endcall %}
+{% if partial %}<div class="alert info mb">{{ _('This vehicle also carried produce of other parties; only your own lines are shown.') }}</div>{% endif %}
+<div class="card passcard">
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div>{{ ui.kv([(_('Gate pass'), gp.pass_no), (_('Vehicle'), gp.vehicle_reg_no ~ (' (' ~ gp.vehicle_type ~ ')' if gp.vehicle_type else '')),
+                   (_('Driver'), (gp.driver_name or '-') ~ (' · ' ~ gp.driver_phone if gp.driver_phone else ''))]) }}</div>
+    <div>{{ ui.kv([(_('Arrived'), gp.arrived_at|dt), (_('Gate'), gp.gate.name if gp.gate else '-'), (_('Registered by'), gp.registered_by.full_name)]) }}</div>
+    <div>{{ ui.kv([(_('Received at yard'), gp.received_at|dt if gp.received_at else '-'), (_('Received by'), gp.received_by.full_name if gp.received_by else '-'),
+                   (_('Remarks'), gp.remarks)]) }}</div>
+  </div>
+  {% if gp.status == 'CANCELLED' %}<div class="alert danger mt-s">{{ _('Cancelled') }}: {{ gp.cancel_reason }}</div>{% endif %}
+</div>
+
+{% set editable = current_user.can('yard.inward') and gp.status in ('REGISTERED','ALLOCATED') and agent_locations is defined %}
+{% if editable %}
+<form method="post" action="{{ url_for('yard.inward_receive', pass_no=gp.pass_no) }}" id="receive-form" data-confirm="{{ _('Receive this vehicle at the yard? Lots are created and stock is credited.') }}">{{ ui.csrf() }}{{ y.idem() }}</form>
+{% endif %}
+<div class="card mt">
+  <div class="card-h"><h2>{{ _('Items') }}</h2><small class="muted">{{ items|length }} {{ _('line(s)') }} · {{ items|sum(attribute='bags') or 0 }} {{ _('bags') }} · {{ y.q(items|map(attribute='estimated_qty')|map('float')|sum) }} {{ _('estimated') }}</small></div>
+  <div class="table-wrap"><table class="t">
+    <tr><th>#</th><th>{{ _('Farmer (owner)') }}</th><th>{{ _('Commodity') }}</th><th>{{ _('Commission agent') }}</th><th>{{ _('Yard location') }}</th><th class="num">{{ _('Bags') }}</th><th class="num">{{ _('Estimated qty') }}</th><th>{{ _('Status') }}</th><th>{{ _('Lots') }}</th></tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ i.farmer.full_name }}<br><small class="mono">{{ i.farmer.farmer_code }}</small></td>
+      <td>{{ i.commodity.local_name(current_locale) }}{% if i.variety %}<br><small>{{ i.variety.name }}</small>{% endif %}</td>
+      <td>{{ i.agent.business_name }}<br><small class="mono">{{ i.agent.agent_code }}</small></td>
+      <td>
+        {% if editable and i.status != 'CANCELLED' %}
+          <form method="post" action="{{ url_for('yard.inward_allocate', pass_no=gp.pass_no, item_id=i.id) }}" class="row" style="flex-wrap:nowrap" data-no-lock>
+            {{ ui.csrf() }}
+            <select name="agent_id" data-agent aria-label="{{ _('Commission agent') }}" style="min-width:9rem">{% for a in agents %}<option value="{{ a.id }}" {{ 'selected' if a.id == i.agent_id }}>{{ a.business_name }}</option>{% endfor %}</select>
+            <select name="location_id" data-loc aria-label="{{ _('Yard location') }}" style="min-width:8rem">
+              <option value="">—</option>{% for l in agent_locations.get(i.agent_id, []) %}<option value="{{ l.id }}" {{ 'selected' if l.id == i.location_id }}>{{ l.label }}</option>{% endfor %}</select>
+            <button class="btn sm" type="submit">{{ _('Save') }}</button>
+          </form>
+        {% else %}{{ i.location.label if i.location else '–' }}{% endif %}
+      </td>
+      <td class="num">{{ i.bags if i.bags is not none else '–' }}</td>
+      <td class="num">{{ y.q(i.estimated_qty) }}</td>
+      <td>{{ ui.badge(i.status) }}</td>
+      <td>{% for l in lots_by_item.get(i.id, []) %}<a href="{{ url_for('yard.lot_detail', lot_no=l.lot_no) }}" class="mono">{{ l.lot_no }}</a><br>{% else %}–{% endfor %}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {% if editable %}
+  <div class="card-f row between">
+    <div class="row">
+      <button class="btn primary" type="submit" form="receive-form" {{ 'disabled' if gp.status != 'ALLOCATED' }}>✅ {{ _('Receive at yard') }}</button>
+      {% if gp.status != 'ALLOCATED' %}<small class="muted">{{ _('Assign an agent and yard location to every line first.') }}</small>{% endif %}
+    </div>
+    {{ ui.confirm_form(url_for('yard.inward_cancel', pass_no=gp.pass_no), _('Cancel gate pass'), 'btn sm danger', _('Cancel this gate pass?'), reason=True, reason_label=_('Reason')) }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if agent_locations is defined %}
+<script type="application/json" id="yard-data">{{ {'agentLocations': agent_locations}|tojson }}</script>
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById("yard-data").textContent).agentLocations;
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches("select[data-agent]")) return;
+    const loc = e.target.closest("form").querySelector("select[data-loc]");
+    loc.innerHTML = ""; loc.add(new Option("—", ""));
+    (data[e.target.value] || []).forEach((l) => loc.add(new Option(l.label, l.id)));
+  });
+})();
+</script>{% endif %}{% endblock %}

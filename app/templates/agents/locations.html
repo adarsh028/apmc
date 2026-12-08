@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Yard locations') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Yard locations'), _('Sheds, platforms and godowns where stock is held'), [(_('Commission agents'), url_for('agents.index'))]) }}
+<form method="post" class="card mb" novalidate>
+  {{ ui.csrf() }}
+  <div class="card-h"><h2>{{ _('Add a location') }}</h2></div>
+  <div class="card-b"><div class="form-grid cols-4">
+    {{ ui.field('yard_id', _('Yard'), type='select', value=data.yard_id, options=yards|opts('id','name'), required=True, errors=errors) }}
+    {{ ui.field('code', _('Code'), value=data.code, required=True, errors=errors, attrs='maxlength="20"') }}
+    {{ ui.field('name', _('Name'), value=data.name, required=True, errors=errors) }}
+    {{ ui.field('location_type', _('Type'), type='select', value=data.location_type, options=types, errors=errors) }}
+    {{ ui.field('capacity_qty', _('Capacity (quintal)'), type='number', value=data.capacity_qty, errors=errors, attrs='step="0.001" min="0"') }}
+  </div></div>
+  <div class="card-f"><button class="btn primary" type="submit">{{ _('Add location') }}</button></div>
+</form>
+<div class="card">
+  {% if page.items %}<div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Code') }}</th><th>{{ _('Name') }}</th><th>{{ _('Yard') }}</th><th>{{ _('Type') }}</th><th class="num">{{ _('Capacity') }}</th><th class="num">{{ _('Stock now') }}</th><th>{{ _('State') }}</th><th></th></tr>
+    {% for l in page.items %}<tr><td><strong>{{ l.code }}</strong></td><td>{{ l.name }}</td><td>{{ l.yard.name }}</td><td>{{ l.location_type|title }}</td>
+      <td class="num">{{ y.q(l.capacity_qty) }}</td><td class="num">{{ y.q(stock[l.id]) }}</td><td>{{ ui.badge('ACTIVE' if l.active else 'SUSPENDED', _('Active') if l.active else _('Inactive')) }}</td>
+      <td>{{ ui.confirm_form(url_for('agents.toggle_location', loc_id=l.id), _('Deactivate') if l.active else _('Activate'), 'btn sm', _('Change this location?')) }}</td></tr>{% endfor %}
+  </table></div>{{ ui.pagination(page) }}{% else %}{{ ui.empty(_('No yard locations yet.')) }}{% endif %}
+</div>
+{% endblock %}

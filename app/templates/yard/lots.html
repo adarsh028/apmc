@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Yard lots') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Yard lots'), _('Each lot belongs to one farmer, is held by one commission agent and sits at one yard location'), [(_('Yard Trade'), url_for('yard.index'))]) %}
+  <a class="btn" href="{{ url_for('yard.inventory_view') }}">📦 {{ _('Stock view') }}</a>
+{% endcall %}
+{% set fl = [('commodity', commodities|opts('id','name')), ('location', locations|opts('id','label'))] %}
+{% if agents %}{% set fl = fl + [('agent', agents|opts('id','business_name'))] %}{% endif %}
+{% if farmers %}{% set fl = fl + [('farmer', farmers|opts('id','full_name'))] %}{% endif %}
+{% set fl = fl + [('status', ['AVAILABLE','CLOSED','CANCELLED'])] %}
+<div class="card">
+  {% call ui.search_bar(_('Lot no., farmer name or code…'), fl) %}{% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Lot'), 'lot') }}<th>{{ _('Farmer (owner)') }}</th><th>{{ _('Commodity') }}</th><th>{{ _('Agent (custody)') }}</th><th>{{ _('Location') }}</th>
+      {{ ui.sort_th(_('Qty'), 'qty', 'num') }}<th class="num">{{ _('Unsold') }}</th><th class="num">{{ _('Sold') }}</th><th class="num">{{ _('In APMC') }}</th><th class="num">{{ _('Days') }}</th>{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for l in page.items %}
+    <tr>
+      <td><a href="{{ url_for('yard.lot_detail', lot_no=l.lot_no) }}"><strong>{{ l.lot_no }}</strong></a>{% if l.parent_lot_id %}<br><small class="muted">{{ _('split lot') }}</small>{% endif %}</td>
+      <td>{{ l.farmer.full_name }}<br><small class="mono">{{ l.farmer.farmer_code }}</small></td>
+      <td>{{ l.commodity.local_name(current_locale) }}{% if l.variety %}<br><small>{{ l.variety.name }}</small>{% endif %}</td>
+      <td>{{ l.agent.business_name }}</td>
+      <td>{{ l.location.code if l.location else '–' }}</td>
+      <td class="num">{{ y.q(l.verified_qty if l.verified_qty is not none else l.estimated_qty) }}<br><small class="muted">{{ _('verified') if l.verified_qty is not none else _('estimated') }}</small></td>
+      <td class="num">{{ y.q(l.available_qty) }}</td>
+      <td class="num">{{ y.q(l.sold_qty) }}</td>
+      <td class="num">{{ y.q(l.physical_qty) }}</td>
+      <td class="num">{{ l.days_in_storage }}</td>
+      <td>{{ ui.badge(l.status) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No lots found. Lots are created when a vehicle is received at the yard.')) }}{% endif %}
+</div>
+{% endblock %}

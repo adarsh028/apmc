@@ -124,6 +124,58 @@
     if (clr) clr.addEventListener("click", () => { ctx.clearRect(0, 0, c.width, c.height); const t = document.querySelector(`[name="${c.dataset.target}"]`); if (t) t.value = ""; });
   });
 
+  // searchable select: <select data-searchable> gets a type-to-filter box (the native select stays for forms / a11y)
+  function enhanceSearchable(root) {
+    (root || document).querySelectorAll("select[data-searchable]:not([data-enhanced])").forEach((sel) => {
+      sel.setAttribute("data-enhanced", "1");
+      const all = Array.from(sel.options).map((o) => ({ value: o.value, text: o.textContent }));
+      if (all.length < 8) return;
+      const box = document.createElement("input");
+      box.type = "search"; box.className = "select-filter"; box.placeholder = "Type to filter…";
+      box.setAttribute("aria-label", (sel.getAttribute("aria-label") || "Filter") + " options");
+      sel.parentNode.insertBefore(box, sel);
+      const refill = () => {
+        const q = box.value.trim().toLowerCase(), keep = sel.value;
+        sel.innerHTML = "";
+        all.filter((o) => o.value === "" || o.value === keep || o.text.toLowerCase().includes(q))
+          .forEach((o) => { const opt = new Option(o.text, o.value); if (o.value === keep) opt.selected = true; sel.add(opt); });
+      };
+      box.addEventListener("input", refill);
+      box.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const first = Array.from(sel.options).find((o) => o.value !== "");
+        if (first) { sel.value = first.value; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
+    });
+  }
+  APMC.enhance = enhanceSearchable;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => enhanceSearchable()); else enhanceSearchable();
+
+  // repeating rows: <div data-repeat> <template data-repeat-template>…name="item___i___field"…</template>
+  //   <div data-repeat-rows>…rows…</div> <button data-repeat-add>
+  function initRepeat(box) {
+    const tpl = box.querySelector("template[data-repeat-template]"), rows = box.querySelector("[data-repeat-rows]");
+    let next = parseInt(box.getAttribute("data-next") || rows.children.length, 10);
+    const min = parseInt(box.getAttribute("data-min") || "1", 10);
+    const renumber = () => rows.querySelectorAll("[data-row-no]").forEach((el, i) => { el.textContent = i + 1; });
+    const sync = () => rows.querySelectorAll("[data-repeat-remove]").forEach((b) => { b.hidden = rows.children.length <= min; });
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("[data-repeat-add]")) {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = tpl.innerHTML.replace(/__i__/g, String(next++)).trim();
+        const row = wrap.firstElementChild;
+        rows.appendChild(row); enhanceSearchable(row); renumber(); sync();
+        row.dispatchEvent(new CustomEvent("repeat:add", { bubbles: true }));
+        const f = row.querySelector("select,input:not([type=hidden])"); if (f) f.focus();
+      }
+      const rm = e.target.closest("[data-repeat-remove]");
+      if (rm && rows.children.length > min) { rm.closest("[data-repeat-row]").remove(); renumber(); sync(); }
+    });
+    renumber(); sync();
+  }
+  document.querySelectorAll("[data-repeat]").forEach(initRepeat);
+
   // PWA service worker
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));

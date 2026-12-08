@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Gate inward') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Gate inward'), _('One gate pass per vehicle arrival, with a line per farmer, commodity and commission agent'), [(_('Yard Trade'), url_for('yard.index'))]) %}
+  {% if current_user.can('yard.inward') %}<a class="btn primary" href="{{ url_for('yard.inward_new') }}">➕ {{ _('Register vehicle') }}</a>{% endif %}
+{% endcall %}
+<div class="tabs">
+  <a href="{{ url_for('yard.inward_list') }}" class="{{ 'active' if not request.args.get('status') }}">{{ _('All') }}</a>
+  {% for s in ['REGISTERED','ALLOCATED','RECEIVED','CANCELLED'] %}{% if counts.get(s) %}
+    <a href="{{ url_for('yard.inward_list', status=s) }}" class="{{ 'active' if request.args.get('status') == s }}">{{ s|title }} <span class="badge neutral">{{ counts[s] }}</span></a>
+  {% endif %}{% endfor %}
+</div>
+<div class="card">
+  {% call ui.search_bar(_('Gate pass, vehicle, driver…') ) %}{% if request.args.get('status') %}<input type="hidden" name="status" value="{{ request.args.get('status') }}">{% endif %}{% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Gate pass'), 'pass') }}{{ ui.sort_th(_('Vehicle'), 'vehicle') }}{{ ui.sort_th(_('Arrived'), 'arrived') }}<th>{{ _('Farmers') }}</th><th class="num">{{ _('Bags') }}</th><th class="num">{{ _('Est. qty') }}</th>{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for p in page.items %}{% set its = visible(p, current_user) %}
+    <tr>
+      <td><a href="{{ url_for('yard.inward_detail', pass_no=p.pass_no) }}"><strong>{{ p.pass_no }}</strong></a></td>
+      <td>{{ p.vehicle_reg_no }}{% if p.driver_name %}<br><small>{{ p.driver_name }}</small>{% endif %}</td>
+      <td>{{ p.arrived_at|dt }}</td>
+      <td>{{ its|map(attribute='farmer_id')|unique|list|length }} <small class="muted">· {{ its|length }} {{ _('line(s)') }}</small></td>
+      <td class="num">{{ its|sum(attribute='bags') or '–' }}</td>
+      <td class="num">{{ y.q(its|map(attribute='estimated_qty')|map('float')|sum) }}</td>
+      <td>{{ ui.badge(p.status) }}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No gate passes found.')) }}{% endif %}
+</div>
+{% endblock %}

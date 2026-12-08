@@ -1,0 +1,32 @@
+{# Yard Trade macros. Import with: {% import "macros/yard.html" as y %} #}
+
+{% macro q(v, unit='Qtl') -%}{% if v is none or v == '' %}–{% else %}{{ '{:,.3f}'.format(v|float) }} {{ unit }}{% endif %}{%- endmacro %}
+
+{# Mutually exclusive stock buckets. `b` is a dict: InventoryBalance.bucket_values or inventory.totals(). #}
+{% macro buckets(b) -%}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))" role="list">
+  {% for key, label, hint in [
+      ('unsold', _('Unsold'), _('Available to auction')),
+      ('reserved', _('Reserved'), _('Held for an open auction')),
+      ('sold_pending_weighment', _('Sold · pending weighment'), _('Sold, still in the yard')),
+      ('sold_pending_dispatch', _('Sold · pending dispatch'), _('Weighed, still in the yard')),
+      ('dispatched', _('Dispatched'), _('Left the APMC to a buyer')),
+      ('returned', _('Returned'), _('Back to the farmer'))] %}
+  <div class="card stat" role="listitem" title="{{ hint }}"><span class="label">{{ label }}</span><span class="value" style="font-size:1.15rem">{{ q(b[key]) }}</span></div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Proportional bar of the six buckets. #}
+{% macro bar(b) -%}
+{% set keys = ['unsold','reserved','sold_pending_weighment','sold_pending_dispatch','dispatched','returned'] %}
+{% set classes = ['s-unsold','s-reserved','s-spw','s-spd','s-disp','s-ret'] %}
+{% set ns = namespace(tot=0) %}{% for k in keys %}{% set ns.tot = ns.tot + (b[k]|float) %}{% endfor %}
+{% if ns.tot > 0 %}
+<div class="qty-bar" role="img" aria-label="{{ _('Stock distribution') }}">
+  {% for k in keys %}{% if (b[k]|float) > 0 %}<span class="{{ classes[loop.index0] }}" style="flex:{{ b[k]|float }}" title="{{ k|replace('_',' ') }}: {{ '%.3f'|format(b[k]|float) }}"></span>{% endif %}{% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro idem() -%}<input type="hidden" name="idem_key" value="{{ idem_key or '' }}">{%- endmacro %}

@@ -41,6 +41,9 @@ def seeded_db(tmp_path_factory):
         from app.services import audit_service
 
         audit_service.install_db_triggers()
+        from app.services.yard import inventory as yard_inventory
+
+        yard_inventory.install_db_triggers()
         from app.seed import run_all
 
         run_all(with_samples=True)
@@ -225,3 +228,53 @@ def flow(app, users):
 
     _ = _db
     return Flow()
+
+
+# ---------------------------------------------------------------- Yard Trade helpers
+@pytest.fixture()
+def yard(app, users):
+    """Handles for the seeded yard data plus helpers that drive the real yard services."""
+    from datetime import timedelta
+    from itertools import count
+
+    from app.extensions import db as _db
+    from app.models import Commodity
+    from app.models.yard import CommissionAgent, YardLocation
+    from app.services.yard import gate
+    from app.utils.helpers import utcnow
+
+    n = count(1)
+
+    class Y:
+        pass
+
+    y = Y()
+    y.officer, y.officer2, y.gateop, y.weigher = users.officer, users.officer2, users.gateop, users.weigher
+    y.agents = {a.user.username: a for a in CommissionAgent.query.all() if a.user}
+    y.a1, y.a2, y.a3 = y.agents["agent1"], y.agents["agent2"], y.agents["agent3"]
+    y.loc = {loc.code: loc for loc in YardLocation.query.all()}
+    y.farmers = [users.farmer.party, users.farmer2.party, users.farmer3.party]
+    y.fa, y.fb, y.fc = y.farmers
+    y.c = {c.code: c for c in Commodity.query.all()}
+
+    def register(items, vehicle=None, actor=None, key=None, **data):
+        vehicle = vehicle or f"MH-31-ZZ-{1000 + next(n)}"
+        return gate.register_inward(actor or y.gateop, {"vehicle_reg_no": vehicle, "arrived_at": utcnow() - timedelta(minutes=5),
+                                                         **data}, items, idem_key=key)
+
+    def item(farmer, code, agent, loc=None, qty=10, bags=None, **kw):
+        d = {"farmer_id": farmer.id, "commodity_id": y.c[code].id, "agent_id": agent.id, "estimated_qty": qty,
+             "bags": bags}
+        if loc:
+            d["location_id"] = y.loc[loc].id
+        d.update(kw)
+        return d
+
+    def lot(qty=100, code="WHT", farmer=None, agent=None, loc="A1"):
+        gp = register([item(farmer or y.fa, code, agent or y.a1, loc, qty)])
+        gate.receive(y.gateop, gp)
+        _db.session.flush()
+        return gp.items[0].lots[0]
+
+    y.register, y.item, y.lot = register, item, lot
+    return y

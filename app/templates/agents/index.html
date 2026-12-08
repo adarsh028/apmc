@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Commission agents') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Commission agents'), _('Licensed agents who hold farmers\' produce in the yard and run the auction'), [(_('Yard Trade'), url_for('yard.index'))]) %}
+  <a class="btn" href="{{ url_for('agents.locations') }}">📍 {{ _('Yard locations') }}</a>
+  <a class="btn primary" href="{{ url_for('agents.new') }}">➕ {{ _('Register agent') }}</a>
+{% endcall %}
+<div class="card">
+  {% call ui.search_bar(_('Name, code, licence…'), [('status', statuses)]) %}{% endcall %}
+  {% if page.items %}
+  <div class="table-wrap"><table class="t">
+    <tr>{{ ui.sort_th(_('Agent'), 'name') }}<th>{{ _('Contact') }}</th><th>{{ _('Licence') }}</th>{{ ui.sort_th(_('Valid until'), 'licence') }}<th class="num">{{ _('Locations') }}</th>{{ ui.sort_th(_('Status'), 'status') }}</tr>
+    {% for a in page.items %}<tr>
+      <td><a href="{{ url_for('agents.detail', agent_id=a.id) }}"><strong>{{ a.business_name }}</strong></a><br><small class="mono">{{ a.agent_code }}</small></td>
+      <td>{{ a.contact_name }}<br><small>{{ a.mobile or '' }}</small></td><td>{{ a.licence_no }}</td>
+      <td>{{ a.licence_valid_to|d }}{% if not a.licence_valid() %} <span class="badge bad">{{ _('Expired') }}</span>{% endif %}</td>
+      <td class="num">{{ a.authorized_locations()|length }}</td><td>{{ ui.badge(a.status) }}</td></tr>{% endfor %}
+  </table></div>
+  {{ ui.pagination(page) }}
+  {% else %}{{ ui.empty(_('No commission agents registered yet.')) }}{% endif %}
+</div>
+{% endblock %}

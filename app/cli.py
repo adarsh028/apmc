@@ -17,6 +17,9 @@ def register_cli(app):
             db.drop_all()
         db.create_all()
         audit_service.install_db_triggers()
+        from app.services.yard import inventory as yard_inventory
+
+        yard_inventory.install_db_triggers()
         click.echo("Database initialised.")
 
     @app.cli.command("seed")
@@ -29,6 +32,8 @@ def register_cli(app):
         run_all(with_samples=not no_samples)
         click.echo(f"Seed complete. Demo users (password {DEMO_PASSWORD}): admin, officer, officer2, inspector, "
                    "inspector2, accounts, auditor, farmer, farmer2, farmer3, buyer, buyer2, buyer3, transporter, driver")
+        click.echo("Yard Trade users: gateop (gate operator), weigher (weighment operator), "
+                   "agent1 / agent2 / agent3 (commission agents)")
 
     @app.cli.command("run-jobs")
     @click.argument("names", nargs=-1)

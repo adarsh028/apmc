@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Register vehicle') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Register vehicle arrival'), _('One vehicle can carry several farmers and commodities. Each line keeps its own owner and commission agent. Weights here are estimates - verified weights come later.'), [(_('Gate inward'), url_for('yard.inward_list'))]) }}
+
+{% macro row_fields(i, r) %}
+<div class="repeat-row" data-repeat-row>
+  <div class="row-head"><strong>{{ _('Line') }} <span data-row-no>{{ loop.index if loop is defined else '' }}</span></strong>
+    <button type="button" class="btn sm ghost" data-repeat-remove>✕ {{ _('Remove') }}</button></div>
+  {% set E = errors or {} %}
+  <div class="form-grid cols-3">
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_farmer_id') }}"><label>{{ _('Farmer') }} <span class="req">*</span></label>
+      <select name="item_{{ i }}_farmer_id" data-searchable data-f="farmer" aria-label="{{ _('Farmer') }}" required>
+        <option value="">— {{ _('Select') }} —</option>
+        {% for f in farmers %}<option value="{{ f.id }}" {{ 'selected' if r.get('farmer_id') == f.id|string }}>{{ f.full_name }} · {{ f.farmer_code }}{% if f.village %} · {{ f.village }}{% endif %}</option>{% endfor %}
+      </select>{% if E.get('item_' ~ i ~ '_farmer_id') %}<div class="err">{{ E.get('item_' ~ i ~ '_farmer_id') }}</div>{% endif %}</div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_commodity_id') }}"><label>{{ _('Commodity') }} <span class="req">*</span></label>
+      <select name="item_{{ i }}_commodity_id" data-f="commodity" required>
+        <option value="">— {{ _('Select') }} —</option>
+        {% for c in commodities %}<option value="{{ c.id }}" {{ 'selected' if r.get('commodity_id') == c.id|string }}>{{ c.local_name(current_locale) }}</option>{% endfor %}
+      </select>{% if E.get('item_' ~ i ~ '_commodity_id') %}<div class="err">{{ E.get('item_' ~ i ~ '_commodity_id') }}</div>{% endif %}</div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_variety_id') }}"><label>{{ _('Variety') }}</label>
+      <select name="item_{{ i }}_variety_id" data-f="variety"><option value="">— {{ _('Any') }} —</option>
+        {% for v in varieties.get(r.get('commodity_id')|int(0), []) %}<option value="{{ v.id }}" {{ 'selected' if r.get('variety_id') == v.id|string }}>{{ v.name }}</option>{% endfor %}
+      </select>{% if E.get('item_' ~ i ~ '_variety_id') %}<div class="err">{{ E.get('item_' ~ i ~ '_variety_id') }}</div>{% endif %}</div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_agent_id') }}"><label>{{ _('Commission agent') }} <span class="req">*</span></label>
+      <select name="item_{{ i }}_agent_id" data-searchable data-f="agent" aria-label="{{ _('Commission agent') }}" required>
+        <option value="">— {{ _('Select') }} —</option>
+        {% for a in agents %}<option value="{{ a.id }}" {{ 'selected' if r.get('agent_id') == a.id|string }}>{{ a.business_name }} · {{ a.agent_code }}</option>{% endfor %}
+      </select>{% if E.get('item_' ~ i ~ '_agent_id') %}<div class="err">{{ E.get('item_' ~ i ~ '_agent_id') }}</div>{% endif %}</div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_location_id') }}"><label>{{ _('Yard location') }}</label>
+      <select name="item_{{ i }}_location_id" data-f="location"><option value="">— {{ _('Assign later') }} —</option>
+        {% for l in agent_locations.get(r.get('agent_id')|int(0), []) %}<option value="{{ l.id }}" {{ 'selected' if r.get('location_id') == l.id|string }}>{{ l.label }}</option>{% endfor %}
+      </select><div class="hint">{{ _('Only locations authorised for the chosen agent') }}</div>
+      {% if E.get('item_' ~ i ~ '_location_id') %}<div class="err">{{ E.get('item_' ~ i ~ '_location_id') }}</div>{% endif %}</div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_bags') }}"><label>{{ _('Bags') }}</label>
+      <input type="number" min="0" step="1" name="item_{{ i }}_bags" value="{{ r.get('bags','') }}">
+      {% if E.get('item_' ~ i ~ '_bags') %}<div class="err">{{ E.get('item_' ~ i ~ '_bags') }}</div>{% endif %}</div>
+    <div class="field"><label>{{ _('Weight per bag (kg)') }}</label>
+      <input type="number" min="0" step="0.001" name="item_{{ i }}_bag_weight_kg" value="{{ r.get('bag_weight_kg','') }}"><div class="hint">{{ _('Used when no quantity is entered') }}</div></div>
+    <div class="field {{ 'has-err' if E.get('item_' ~ i ~ '_estimated_qty') or E.get('item_' ~ i ~ '_unit') }}"><label>{{ _('Estimated quantity') }}</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="number" min="0" step="0.001" name="item_{{ i }}_estimated_qty" value="{{ r.get('estimated_qty','') }}" aria-label="{{ _('Estimated quantity') }}">
+        <select name="item_{{ i }}_unit" style="max-width:5.5rem" aria-label="{{ _('Unit') }}">{% for u in ['QTL','KG','MT'] %}<option {{ 'selected' if r.get('unit','QTL') == u }}>{{ u }}</option>{% endfor %}</select></div>
+      {% if E.get('item_' ~ i ~ '_estimated_qty') %}<div class="err">{{ E.get('item_' ~ i ~ '_estimated_qty') }}</div>{% endif %}
+      {% if E.get('item_' ~ i ~ '_unit') %}<div class="err">{{ E.get('item_' ~ i ~ '_unit') }}</div>{% endif %}</div>
+    <div class="field full"><label>{{ _('Remarks') }}</label><input type="text" maxlength="255" name="item_{{ i }}_remarks" value="{{ r.get('remarks','') }}"></div>
+  </div>
+</div>
+{% endmacro %}
+
+<form method="post" class="card" novalidate>
+  {{ ui.csrf() }}{{ y.idem() }}
+  <div class="card-h"><h2>{{ _('Vehicle & driver') }}</h2></div>
+  <div class="card-b">
+    {% if errors.get('items') %}<div class="alert danger mb">{{ errors.get('items') }}</div>{% endif %}
+    <div class="form-grid cols-3">
+      {{ ui.field('vehicle_reg_no', _('Vehicle registration no.'), value=data.vehicle_reg_no, required=True, errors=errors, hint='MH-12-AB-1234', attrs='autocapitalize="characters" maxlength="20"') }}
+      {{ ui.field('vehicle_type', _('Vehicle type'), type='select', value=data.vehicle_type, options=['TRUCK','PICKUP','TEMPO','TRACTOR','BULLOCK_CART','OTHER'], errors=errors) }}
+      {{ ui.field('gate_id', _('Inward gate'), type='select', value=data.gate_id, options=gates|opts('id','name'), errors=errors) }}
+      {{ ui.field('driver_name', _('Driver name'), value=data.driver_name, errors=errors) }}
+      {{ ui.field('driver_phone', _('Driver mobile'), type='tel', value=data.driver_phone, errors=errors, attrs='inputmode="numeric" maxlength="10"') }}
+      {{ ui.field('arrived_at', _('Arrival time (UTC)'), type='datetime-local', value=(data.arrived_at.strftime('%Y-%m-%dT%H:%M') if data.arrived_at else now.strftime('%Y-%m-%dT%H:%M')), errors=errors) }}
+      {{ ui.field('remarks', _('Remarks'), value=data.remarks, cls='full', errors=errors) }}
+    </div>
+  </div>
+  <div class="card-h" style="border-top:1px solid var(--border)"><h2>{{ _('Farmers & commodities on this vehicle') }}</h2></div>
+  <div class="card-b" data-repeat data-next="{{ (rows|map(attribute=0)|max) + 1 }}" data-min="1">
+    <template data-repeat-template>{{ row_fields('__i__', {}) }}</template>
+    <div data-repeat-rows>{% for i, r in rows %}{{ row_fields(i, r) }}{% endfor %}</div>
+    <button type="button" class="btn" data-repeat-add>➕ {{ _('Add another farmer / commodity') }}</button>
+  </div>
+  <div class="card-f row end">
+    <a class="btn ghost" href="{{ url_for('yard.inward_list') }}">{{ _('Cancel') }}</a>
+    <button class="btn primary" type="submit">{{ _('Register & generate gate pass') }}</button>
+  </div>
+</form>
+<script type="application/json" id="yard-data">{{ {'varieties': varieties, 'agentLocations': agent_locations}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById("yard-data").textContent);
+  const fill = (sel, items, label, text) => {
+    sel.innerHTML = "";
+    sel.add(new Option("— " + label + " —", ""));
+    (items || []).forEach((it) => sel.add(new Option(text(it), it.id)));
+  };
+  document.addEventListener("change", (e) => {
+    const row = e.target.closest("[data-repeat-row]");
+    if (!row) return;
+    if (e.target.matches('[data-f="commodity"]')) fill(row.querySelector('[data-f="variety"]'), data.varieties[e.target.value], "Any", (v) => v.name);
+    if (e.target.matches('[data-f="agent"]')) fill(row.querySelector('[data-f="location"]'), data.agentLocations[e.target.value], "Assign later", (l) => l.label);
+  });
+})();
+</script>
+{% endblock %}

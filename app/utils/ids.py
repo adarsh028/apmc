@@ -30,6 +30,19 @@ PREFIXES = {
     "weighbridge": "WB",
     "apmc_reg": "APMCREG",
     "licence": "LIC",
+    # Yard Trade
+    "agent": "CA",
+    "inward": "IGP",
+    "outward": "OGP",
+    "yardlot": "YLT",
+    "yardauction": "YAU",
+    "yardsale": "YSL",
+    "weighslip": "WSL",
+    "tdispatch": "TDS",
+    "freturn": "FRT",
+    "bpayment": "BPY",
+    "fsettlement": "FST",
+    "stockadj": "ADJ",
 }
 
 

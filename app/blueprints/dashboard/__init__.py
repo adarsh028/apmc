@@ -1,5 +1,5 @@
 """Role-specific dashboards."""
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app.services import dashboard_service
@@ -12,6 +12,8 @@ bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
 @login_required
 def index():
     r = current_user.role
+    if r in Role.YARD:
+        return redirect(url_for("yard.index"))
     if r == Role.FARMER:
         return render_template("dashboard/farmer.html", d=dashboard_service.farmer(current_user))
     if r == Role.BUYER:

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% block title %}{{ _('Edit agent') if agent else _('Register agent') }}{% endblock %}
+{% block content %}
+{{ ui.page_head(_('Edit commission agent') if agent else _('Register commission agent'), _('Licence details drive eligibility to hold stock'), [(_('Commission agents'), url_for('agents.index'))]) }}
+<form method="post" class="card" novalidate>
+  {{ ui.csrf() }}
+  <div class="card-b"><div class="form-grid">
+    {{ ui.field('business_name', _('Business name'), value=data.business_name, required=True, errors=errors) }}
+    {{ ui.field('contact_name', _('Contact person'), value=data.contact_name, required=True, errors=errors) }}
+    {{ ui.field('mobile', _('Mobile'), type='tel', value=data.mobile, errors=errors, attrs='inputmode="numeric" maxlength="10"') }}
+    {{ ui.field('email', _('Email'), type='email', value=data.email, errors=errors) }}
+    {{ ui.field('licence_no', _('Licence number'), value=data.licence_no, required=True, errors=errors) }}
+    {{ ui.field('address', _('Address'), value=data.address, errors=errors) }}
+    {{ ui.field('licence_valid_from', _('Licence valid from'), type='date', value=data.licence_valid_from, errors=errors) }}
+    {{ ui.field('licence_valid_to', _('Licence valid until'), type='date', value=data.licence_valid_to, required=True, errors=errors) }}
+    {% if not agent %}{{ ui.field('username', _('Login username'), value=data.username, errors=errors, hint=_('Optional. Creates a commission-agent login with a temporary password.')) }}{% endif %}
+  </div></div>
+  <div class="card-f row end"><a class="btn ghost" href="{{ url_for('agents.index') }}">{{ _('Cancel') }}</a><button class="btn primary" type="submit">{{ _('Save') }}</button></div>
+</form>
+{% endblock %}

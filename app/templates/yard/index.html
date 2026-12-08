@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
+{% import "macros/yard.html" as y %}
+{% block title %}{{ _('Yard Trade') }}{% endblock %}
+{% block content %}
+{% call ui.page_head(_('Yard Trade'), _('Gate inward, commission-agent custody and live yard stock')) %}
+  {% if current_user.can('yard.inward') %}<a class="btn primary" href="{{ url_for('yard.inward_new') }}">🚪 {{ _('Register vehicle') }}</a>{% endif %}
+  <a class="btn" href="{{ url_for('yard.inventory_view') }}">📦 {{ _('Stock') }}</a>
+  <a class="btn" href="{{ url_for('yard.lots_list') }}">🌾 {{ _('Lots') }}</a>
+{% endcall %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+  {{ ui.stat(_('Physical stock in APMC'), y.q(totals.physical), accent=True) }}
+  {{ ui.stat(_('Vehicles today'), stats.passes_today) }}
+  {{ ui.stat(_('Awaiting receipt'), stats.awaiting) }}
+  {{ ui.stat(_('Lots in yard'), stats.lots) }}
+  {% if current_user.can('yard.stock_approve') %}{{ ui.stat(_('Corrections to approve'), stats.pending_adjustments) }}{% endif %}
+</div>
+<div class="card mt">
+  <div class="card-h"><h2>{{ _('Stock position') }}</h2><small class="muted">{{ _('Buckets never overlap; physical stock = unsold + reserved + sold pending weighment + sold pending dispatch') }}</small></div>
+  <div class="card-b">{{ y.buckets(totals) }}{{ y.bar(totals) }}</div>
+</div>
+<div class="card mt">
+  <div class="card-h"><h2>{{ _('Recent gate passes') }}</h2><a class="btn sm" href="{{ url_for('yard.inward_list') }}">{{ _('All') }} →</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table class="t">
+    <tr><th>{{ _('Gate pass') }}</th><th>{{ _('Vehicle') }}</th><th>{{ _('Arrived') }}</th><th class="num">{{ _('Lines') }}</th><th class="num">{{ _('Est. qty') }}</th><th>{{ _('Status') }}</th></tr>
+    {% for p in recent %}{% set its = visible(p) %}
+    <tr><td><a href="{{ url_for('yard.inward_detail', pass_no=p.pass_no) }}"><strong>{{ p.pass_no }}</strong></a></td>
+        <td>{{ p.vehicle_reg_no }}</td><td>{{ p.arrived_at|dt }}</td><td class="num">{{ its|length }}</td>
+        <td class="num">{{ y.q(its|map(attribute='estimated_qty')|map('float')|sum) }}</td><td>{{ ui.badge(p.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ ui.empty(_('No vehicles have been registered yet.')) }}{% endif %}
+</div>
+{% endblock %}
